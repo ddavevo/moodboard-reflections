@@ -18,7 +18,11 @@ Use Node 25.8 or later with built-in SQLite. Run `npm ci`, then `npm run dev` an
 
 The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or choose any date and click **Show week**. Click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports. Opening a week reads local data. Reimport unfinished weeks to apply new channel settings.
 
-Keep the ignored `data/` directory for the SQLite database and downloaded previews. If a preview cannot be cached the app tries the remote image, then a text card. This local preview has no passcode. Keep it on localhost. Vercel deployment requires durable database and image storage.
+Keep the ignored `data/` directory for the SQLite database and downloaded previews. If a preview cannot be cached the app tries the remote image, then a text card. This local preview has no passcode. Keep it on localhost or protect the deployment before adding a personal token.
+
+### Vercel preview
+
+With VERCEL=1, SQLite and previews use the temporary directory on each function instance. Requests can reach different instances, so imports, images and reflections may disappear even during one session. Use a persistent volume on a single server or migrate to a shared database and object storage before relying on saves. Local data is not deployed.
 
 ## Step 2 — Reflection preview
 

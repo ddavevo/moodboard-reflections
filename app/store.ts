@@ -1,3 +1,4 @@
+import { imageDirectory, databasePath } from './storage.ts'
 import { channelBlocks } from './arena.ts'
 import { validSelection } from './selection.ts'
 import { blank, complete, type Annotation } from './annotation.ts'
@@ -5,8 +6,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { localDay, shift } from './week.ts'
 
-mkdirSync('data/images', { recursive: true })
-const db = new DatabaseSync('data/reflection.sqlite', { timeout: 5000 })
+mkdirSync(imageDirectory, { recursive: true })
+const db = new DatabaseSync(databasePath, { timeout: 5000 })
 db.exec(`
   CREATE TABLE IF NOT EXISTS weeks (
     id INTEGER PRIMARY KEY, start_date TEXT UNIQUE NOT NULL,
@@ -54,7 +55,7 @@ async function cacheImage(id: number, url: string | null) {
     const response = await fetch(url, { signal: AbortSignal.timeout(15000), redirect: 'error' })
     const format = response.headers.get('content-type')?.split(';')[0].split('/')[1]
     if (response.ok && format && ['jpeg','png','webp','gif','avif'].includes(format))
-      writeFileSync(`data/images/${id}.${format}`, Buffer.from(await response.arrayBuffer()))
+      writeFileSync(`${imageDirectory}/${id}.${format}`, Buffer.from(await response.arrayBuffer()))
   } catch {
     // Keep the remote URL when the preview download fails.
     console.warn('Could not cache image', id)

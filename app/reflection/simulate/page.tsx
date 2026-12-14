@@ -1,3 +1,4 @@
+import { imageDirectory } from '../../storage.ts'
 import { readdirSync } from 'node:fs'
 import { notFound } from 'next/navigation'
 import { pinsFor, savedWeeks } from '../../store'
@@ -41,7 +42,7 @@ export default async function Simulate({searchParams}:{searchParams:Promise<{wee
   }))
 
   return <Walkthrough key={selected.join(',')} simulation board={'/?week='+start}
-    dates={selected.length>1 ? selected.length+' weeks combined' : imported.length ? label(start) : 'Sample pins'} files={readdirSync('data/images')}
+    dates={selected.length>1 ? selected.length+' weeks combined' : imported.length ? label(start) : 'Sample pins'} files={readdirSync(imageDirectory)}
     pins={source.map(pin=>({...pin,category_id:null,rank:null}))}
     categories={[{id:1,name:'Miscellaneous',is_misc:1,rank:null}]}
     initial="" drafts={{}}/>

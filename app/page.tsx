@@ -1,3 +1,4 @@
+import { imageDirectory } from './storage.ts'
 import { Board } from './board'
 import { SimulationBoard } from './reflection/simulate/summary'
 import { readdirSync } from 'node:fs'
@@ -29,7 +30,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{week?:s
   const {week,result,view,simulation} = await searchParams
   const start = monday(week)
   const weeks = savedWeeks().map(date => ({start:date,label:label(date)}))
-  const props = {start,dates:label(start),weeks,files:readdirSync('data/images'),result,view}
+  const props = {start,dates:label(start),weeks,files:readdirSync(imageDirectory),result,view}
   if (process.env.NODE_ENV === 'development' && simulation === 'true') {
     return <SimulationBoard {...props}/>
   }
