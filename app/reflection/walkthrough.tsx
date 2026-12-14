@@ -25,7 +25,7 @@ export function Walkthrough(props:Props) {
   const [{pins,categories},setChoices] = useState({pins:props.pins,categories:props.categories})
   const [drafts,setDrafts] = useState(props.drafts)
   const [text,setText] = useState(props.initial)
-  const [finished,setFinished] = useState(false)
+  const [error,setError] = useState(false)
   const [current,go] = useState('sort:'+pins[0].id)
   const groups = categories.filter(c=>!c.is_misc).map(c=>({
     ...c,pins:pins.filter(p=>p.category_id===c.id)
@@ -56,6 +56,18 @@ export function Walkthrough(props:Props) {
     step<=2 ? !validSelection(selected.length,maximum) :
     note ? !complete(note.draft) : step===4 && !text.trim()
   )
+
+  function finishSimulation() {
+    try {
+      sessionStorage.setItem('simulation:'+board,JSON.stringify({
+        dates,takeaway:text,pins,categories,state:{notes,top}
+      }))
+    } catch {
+      setError(true)
+      return
+    }
+    window.location.assign(board+'&simulation=true&result=completed')
+  }
 
   function assign(data:FormData) {
     const name = String(data.get('name') ?? '').trim()
@@ -110,17 +122,17 @@ export function Walkthrough(props:Props) {
         <AnnotationFields key={current} item={note} number={noteIndex+1} total={notes.length}
           src={file ? '/images/'+file : note.pin.image_url} leaving={!simulation} draft={note.draft}
           edit={change=>setDrafts({...drafts,[note.pin.id]:{...note.draft,...change}})}/>
-      </div> : <TakeawayFields text={text} busy={!simulation || finished} edit={setText}>
+      </div> : <TakeawayFields text={text} busy={!simulation} edit={setText}>
         <WeekThumbnails state={state} files={files}/>
       </TakeawayFields>}
-    {finished ? <p role="status">Simulation complete. Refresh to start again.</p> :
+    {error && <p role="alert">Unable to open the summary. Allow session storage and try again.</p>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
       <button className="secondary" disabled={!index} onClick={()=>go(path[index-1])}>Back</button>
       <p role="status">{step===1 || step===2 ? selected.length+' of '+maximum+' selected' : 'Step '+(step+1)+' of 5'}</p>
       {index<path.length-1 ? <button disabled={blocked} onClick={()=>go(path[index+1])}>
         Next
-      </button> : simulation ? <button disabled={blocked} onClick={()=>setFinished(true)}>Complete week</button> :
+      </button> : simulation ? <button disabled={blocked} onClick={finishSimulation}>Complete week</button> :
         <a href={board}>Back to Board</a>}
-    </div>}
+    </div>
   </main>
 }

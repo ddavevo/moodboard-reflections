@@ -1,3 +1,4 @@
+import { SimulationReview } from './simulate/summary'
 import { WeekThumbnails } from './week-thumbnails'
 import { Takeaway, TakeawayExit } from './takeaway'
 import { Annotate } from './annotate'
@@ -12,11 +13,14 @@ import { Walkthrough } from './walkthrough'
 import { choose, pick, move } from './actions'
 
 export default async function Reflection({searchParams}: {
-  searchParams: Promise<{week?:string,review?:string}>
+  searchParams: Promise<{week?:string,review?:string,simulation?:string}>
 }) {
-  const {week,review} = await searchParams
+  const {week,review,simulation} = await searchParams
   const start = monday(week)
   const board = '/?week=' + start
+  if (process.env.NODE_ENV === 'development' && simulation === 'true' && review === 'true') {
+    return <SimulationReview board={board} files={readdirSync('data/images')}/>
+  }
   const state = sorting(start)
   const {completed,takeaway} = weekResult(start)
   const dates = new Intl.DateTimeFormat('en-US', {
