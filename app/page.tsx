@@ -1,3 +1,4 @@
+import { Agentation } from "agentation";
 import { readdirSync } from 'node:fs'
 import { redirect } from 'next/navigation'
 import { begin } from './reflection/actions'
@@ -101,5 +102,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{week?:s
           : <article key={pin.id}>{card}</article>
       })}
     </div>}
+    {process.env.NODE_ENV === "development" && <Agentation />}
   </main>
 }
