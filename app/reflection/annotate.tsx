@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { complete, type Annotation } from '../annotation'
 import type { sorting } from '../store'
 import { Preview } from '../preview'
@@ -85,6 +85,32 @@ export function Annotate({start,item,number,total,src}:Props) {
   </form>
 }
 
+function navigateFields(event:KeyboardEvent<HTMLFieldSetElement>) {
+  const {key,target,currentTarget} = event
+  if (key!=='ArrowUp' && key!=='ArrowDown') return
+  if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing) return
+  const up = key==='ArrowUp'
+  if (target instanceof HTMLTextAreaElement) {
+    // Keep vertical cursor movement available inside longer answers.
+    if (target.selectionStart!==target.selectionEnd ||
+        target.selectionStart!==(up ? 0 : target.value.length)) return
+  }
+
+  const radio = target instanceof HTMLInputElement ? target : currentTarget.querySelector<HTMLInputElement>('input:checked') ??
+    currentTarget.querySelector<HTMLInputElement>('input[type=radio]')
+  const fields = Array.from(currentTarget.querySelectorAll<HTMLElement>('textarea, input'))
+    .filter(field=>field instanceof HTMLTextAreaElement || field===radio)
+  const index = fields.findIndex(field=>field===target)
+  if (index<0) return
+  event.preventDefault()
+  const next = fields[index+(up ? -1 : 1)]
+  next?.focus()
+  if (next instanceof HTMLTextAreaElement) {
+    const position = up ? next.value.length : 0
+    next.setSelectionRange(position,position)
+  }
+}
+
 export function AnnotationFields({item,number,total,src,draft,edit,leaving}:Omit<Props,'start'> & {
   draft:Annotation, edit:(change:Partial<Annotation>)=>void, leaving:boolean
 }) {
@@ -101,7 +127,7 @@ export function AnnotationFields({item,number,total,src,draft,edit,leaving}:Omit
         {src && <div className="mt-3 line-clamp-2">{title}</div>}
         {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
       </div>
-      <fieldset disabled={leaving} className="flex min-w-0 flex-col gap-4">
+      <fieldset disabled={leaving} onKeyDown={navigateFields} className="flex min-w-0 flex-col gap-4">
         {questions.map(([field,label])=><label key={field}>{label}
           <textarea required rows={2} value={draft[field]} onChange={e=>edit({[field]:e.target.value})}/>
         </label>)}
