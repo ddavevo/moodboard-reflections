@@ -95,7 +95,7 @@ export function AnnotationFields({item,number,total,src,draft,edit,leaving}:Omit
   return (
     <div className="my-auto grid gap-8 py-8 md:grid-cols-2 md:gap-12">
       <div>
-        <p>Step 4 of 6 · Pin {number} of {total}</p>
+        <p>Step 4 of 5 · Pin {number} of {total}</p>
         <h1 className="mb-5 mt-2">{category}</h1>
         <Preview src={src} title={title}/>
         {src && <div className="mt-3 line-clamp-2">{title}</div>}

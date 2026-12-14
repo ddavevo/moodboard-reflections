@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { saveTakeaway, move } from './actions'
+import { saveTakeaway, move, finish } from './actions'
 import { steps } from './steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
@@ -41,10 +41,18 @@ export function Takeaway({start,initial,children}:{start:string,initial:string,c
     event.preventDefault()
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const direction = button?.value
-    if (busy || !direction || (direction === 'next' && !text.trim())) return
+    if (busy || !direction || (direction === 'finish' && !text.trim())) return
     clearTimeout(timer.current)
     setBusy(true)
     try {
+      if (direction === 'finish') {
+        version.current++
+        setStatus('Completing…')
+        const error = await finish(start,text)
+        if (error) setStatus(error)
+        else window.location.assign('/?week='+start+'&result=completed')
+        return
+      }
       if (!await save(text)) return
       if (direction === 'exit') {
         window.location.assign('/?week='+start)
@@ -65,7 +73,7 @@ export function Takeaway({start,initial,children}:{start:string,initial:string,c
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
       <button className="secondary" value="back" disabled={busy} formNoValidate>Back</button>
       <p role="status">{status}</p>
-      <button value="next" disabled={busy || !text.trim()}>Reveal recap</button>
+      <button value="finish" disabled={busy || !text.trim()}>Complete week</button>
     </div>
   </form>
 }
@@ -75,7 +83,7 @@ export function TakeawayFields({text,busy,edit,children}:{
 }) {
   return (
     <section className="my-auto py-7">
-      <p className="mb-5">Step 5 of 6 · Weekly takeaway</p>
+      <p className="mb-5">Step 5 of 5 · Weekly takeaway</p>
       {children}
       <h1><label htmlFor="answer">{steps[4].hint}</label></h1>
       <textarea id="answer" autoComplete="off" rows={4} required value={text} disabled={busy}

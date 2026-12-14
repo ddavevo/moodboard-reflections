@@ -42,11 +42,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{week?:s
     <header className="flex flex-wrap items-center justify-between gap-4 py-7">
       <strong>Friday reflection <span className="ml-3 font-normal text-stone-500">Board</span></strong>
       <div className="flex flex-wrap gap-3">
-      <form action={save}>
+      {!completed && <form action={save}>
         <input type="hidden" name="week" value={start}/>
         <button className="secondary">Import week</button>
-      </form>
-      {process.env.NODE_ENV === 'development' && <a className="self-center text-sm underline underline-offset-4" href={'/reflection?week='+start+'&preview=true'}>Preview reflection</a>}
+      </form>}
       {completed ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week='+start+'&review=true'}>Review reflection</a> : <form action={begin.bind(null, start)}>
         <button disabled={!pins.length}>{reflectionStep(start) ? "Resume reflection" : "Start reflection"}</button>
       </form>}
@@ -81,9 +80,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{week?:s
     </div>}
     {result==='error' && <p role="alert">Import failed. Check your connection and Are.na settings. Saved pins are still available.</p>}
     {result==='saved' && <p role="status" className="mb-5">Import complete.</p>}
-    {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were created this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
+    {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were saved this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
     {summary && state ? <div className="max-w-4xl">
-      <Recap state={state} takeaway={takeaway} files={files} completed embedded/>
+      <Recap state={state} takeaway={takeaway} files={files}/>
     </div> : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin=>{
         const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))

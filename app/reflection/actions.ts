@@ -32,7 +32,6 @@ export async function move(start:string, current:string, form:FormData) {
   const {notes,saved,pins,position,missing,screen,top,group,ready} = sorting(start)
   const direction = form.get('direction')
   if (!saved || current !== screen || (direction !== 'back' && direction !== 'next')) return
-  if (current === 'takeaway' && direction === 'next' && !weekResult(start).takeaway.trim()) return
   const delta = direction === 'next' ? 1 : -1
   if (position >= 0) {
     const pin = pins[position]
@@ -44,7 +43,7 @@ export async function move(start:string, current:string, form:FormData) {
   } else {
     // Use the same ordered screens for Next and Back, including each category.
     const path = ['sort:'+pins[pins.length-1].id, 'categories',
-      ...top.map(c => 'pins:'+c.id), ...notes.map(n => n.key), 'takeaway', 'recap']
+      ...top.map(c => 'pins:'+c.id), ...notes.map(n => n.key), 'takeaway']
     const index = path.indexOf(current)
     if (delta === 1 && (current === 'categories' || group) && !ready) return
     const note = notes.find(n => n.key === current)
@@ -59,12 +58,12 @@ export async function saveTakeaway(start:string, text:string) {
   return writeTakeaway(start,text)
 }
 
-export async function finish(start:string) {
+export async function finish(start:string,text:string) {
   try {
-    completeWeek(start)
+    completeWeek(start,text)
     if (!weekResult(start).completed) return 'Review your answers and takeaway before completing this week.'
   } catch {
     return 'Could not save your reflection. Please try again.'
   }
-  redirect('/?week='+encodeURIComponent(start)+'&result=completed')
+  return null
 }

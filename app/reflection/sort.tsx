@@ -17,7 +17,7 @@ export function Sort({state,files,submit,readOnly=false}:{files:string[],submit?
       </figcaption>
     </figure>
     <div>
-      <p aria-live="polite">Step 1 of 6 · Pin {position+1} of {pins.length}</p>
+      <p aria-live="polite">Step 1 of 5 · Pin {position+1} of {pins.length}</p>
       <h1 className="mt-3 mb-6">Where does this belong?</h1>
       <form action={submit} className="flex flex-wrap gap-2">
         {categories.map(category=>
