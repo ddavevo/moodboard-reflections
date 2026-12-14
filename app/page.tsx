@@ -46,7 +46,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{week?:s
         <input type="hidden" name="week" value={start}/>
         <button className="secondary">Import week</button>
       </form>
-      {!completed && <form action={begin.bind(null, start)}>
+      {process.env.NODE_ENV === 'development' && <a className="self-center text-sm underline underline-offset-4" href={'/reflection?week='+start+'&preview=true'}>Preview reflection</a>}
+      {completed ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week='+start+'&review=true'}>Review reflection</a> : <form action={begin.bind(null, start)}>
         <button disabled={!pins.length}>{reflectionStep(start) ? "Resume reflection" : "Start reflection"}</button>
       </form>}
       </div>
@@ -82,7 +83,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{week?:s
     {result==='saved' && <p role="status" className="mb-5">Import complete.</p>}
     {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were created this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
     {summary && state ? <div className="max-w-4xl">
-      <Recap state={state} takeaway={takeaway} completed embedded/>
+      <Recap state={state} takeaway={takeaway} files={files} completed embedded/>
     </div> : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin=>{
         const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))

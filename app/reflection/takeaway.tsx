@@ -61,6 +61,19 @@ export function Takeaway({start,initial,children}:{start:string,initial:string,c
   }
 
   return <form id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
+    <TakeawayFields text={text} busy={busy} edit={edit}>{children}</TakeawayFields>
+    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+      <button className="secondary" value="back" disabled={busy} formNoValidate>Back</button>
+      <p role="status">{status}</p>
+      <button value="next" disabled={busy || !text.trim()}>Reveal recap</button>
+    </div>
+  </form>
+}
+
+export function TakeawayFields({text,busy,edit,children}:{
+  text:string, busy:boolean, edit:(value:string)=>void, children:React.ReactNode
+}) {
+  return (
     <section className="my-auto py-7">
       <p className="mb-5">Step 5 of 6 · Weekly takeaway</p>
       {children}
@@ -69,10 +82,5 @@ export function Takeaway({start,initial,children}:{start:string,initial:string,c
         className="mt-5 w-full rounded-lg border border-stone-300 bg-white p-5 text-lg"
         onChange={event=>edit(event.target.value)}/>
     </section>
-    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-      <button className="secondary" value="back" disabled={busy} formNoValidate>Back</button>
-      <p role="status">{status}</p>
-      <button value="next" disabled={busy || !text.trim()}>Reveal recap</button>
-    </div>
-  </form>
+  )
 }

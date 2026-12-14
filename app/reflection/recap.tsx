@@ -1,11 +1,9 @@
-import { readdirSync } from 'node:fs'
 import type { sorting } from '../store'
 import { Preview } from '../preview'
 
-export function Recap({state,takeaway,completed,embedded=false}:{
-  state:ReturnType<typeof sorting>, takeaway:string, completed:boolean, embedded?:boolean
+export function Recap({state,files,takeaway,completed,embedded=false}:{
+  files:string[], state:Pick<ReturnType<typeof sorting>,'notes'|'top'>, takeaway:string, completed:boolean, embedded?:boolean
 }) {
-  const files = readdirSync('data/images')
   return <section className="recap py-10">
     {!embedded && <><p role="status">{completed ? 'Week complete' : 'Step 6 of 6'}</p>
     <h1 className="mt-2">Your weekly recap</h1></>}

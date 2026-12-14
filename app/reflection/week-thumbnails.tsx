@@ -1,9 +1,8 @@
-import { readdirSync } from 'node:fs'
 import { Preview } from '../preview'
 import type { sorting } from '../store'
 
-export function WeekThumbnails({state}:{state:ReturnType<typeof sorting>}) {
-  const files = new Map(readdirSync('data/images').map(file => [file.split('.')[0],file]))
+export function WeekThumbnails({state,files}:{files:string[],state:Pick<ReturnType<typeof sorting>,'groups'>}) {
+  const images = new Map(files.map(file => [file.split('.')[0],file]))
   return <div className="week-thumbnails" role="region" tabIndex={0} aria-label="This week’s pins by category">
     {state.groups.map(category => {
       const pins = category.pins
@@ -16,7 +15,7 @@ export function WeekThumbnails({state}:{state:ReturnType<typeof sorting>}) {
             return <div key={row} className="pin-row">
               {items.map((pin,i) => {
                 const offset = i - (items.length-1)/2
-                const file = files.get(String(pin.arena_block_id))
+                const file = images.get(String(pin.arena_block_id))
                 const title = pin.title || (pin.source_url && new URL(pin.source_url).hostname) || pin.type
                 return <div key={pin.id} title={title} className="pin-thumb" style={{
                   zIndex: 5 - Math.round(Math.abs(offset)*2),
