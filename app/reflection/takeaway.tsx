@@ -82,7 +82,7 @@ export function TakeawayFields({text,busy,edit,children}:{
   text:string, busy:boolean, edit:(value:string)=>void, children:React.ReactNode
 }) {
   return (
-    <section className="my-auto py-7">
+    <section className="takeaway-fields my-auto py-7">
       <p className="mb-5">Step 5 of 5 · Weekly takeaway</p>
       {children}
       <h1><label htmlFor="answer">{steps[4].hint}</label></h1>

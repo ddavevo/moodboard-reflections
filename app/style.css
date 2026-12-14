@@ -29,10 +29,11 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .recap dt {font-size:13px;color:#686961;margin-bottom:4px}
 .recap dd {white-space:pre-wrap;margin-bottom:18px}
 
-#takeaway h1 {font-size:clamp(30px,3.5vw,46px)}
-.week-thumbnails {display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:8px;margin-bottom:22px}
+.takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
+.week-thumbnails {display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:8px;margin-bottom:22px}
+.week-thumbnails::-webkit-scrollbar {display:none}
 .week-thumbnails figure {display:flex;flex-direction:column;flex:0 0 min(82%,300px);min-width:0;container-type:inline-size;scroll-snap-align:start}
-.pin-stack {display:grid;align-content:center;gap:18px;flex:1;padding:18px 0 25px;background:#ebe9e4;border-radius:14px}
+.pin-stack {display:grid;align-content:center;max-height:140px;flex:1;padding:18px 0 25px;background:#ebe9e4;border-radius:14px}
 .pin-row {display:flex;justify-content:center;isolation:isolate}
 .pin-thumb {width:min(31cqw,92px);aspect-ratio:1;box-shadow:0 2px 6px #26231a26;border:2px solid white;border-radius:9px;background:white;overflow:hidden}
 .pin-thumb + .pin-thumb {margin-left:max(-13cqw,-38px)}
