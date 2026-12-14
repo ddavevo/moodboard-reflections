@@ -1,0 +1,114 @@
+'use client'
+
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { complete, type Annotation } from '../annotation'
+import type { sorting } from '../store'
+import { Preview } from '../preview'
+import { move, saveDraft } from './actions'
+
+const questions = [
+  ['creative_language','What is the creative language or decision?'],
+  ['why_effective','Why is it effective or not effective?'],
+  ['how_to_expand','How could the idea be expanded or improved?']
+] as const
+
+type Props = {
+  start:string
+  item:ReturnType<typeof sorting>['notes'][number]
+  number:number
+  total:number
+  src:string|null
+}
+
+export function Annotate({start,item,number,total,src}:Props) {
+  const {pin,category,key} = item
+  const [draft,setDraft] = useState(item.draft)
+  const [status,setStatus] = useState('Autosave on')
+  const [leaving,setLeaving] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const revision = useRef(0)
+  const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
+  const title = pin.title || domain || pin.type
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  async function persist(value:Annotation) {
+    const version = ++revision.current
+    try {
+      const ok = await saveDraft(start,key,value)
+      if (version === revision.current) setStatus(ok ? 'Saved' : 'Session changed. Reload to resume.')
+      return ok
+    } catch {
+      if (version === revision.current) setStatus('Save failed. Retry before leaving.')
+      return false
+    }
+  }
+
+  function edit(change:Partial<Annotation>) {
+    const value = {...draft,...change}
+    setDraft(value)
+    setStatus('Saving…')
+    revision.current++
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => persist(value),300)
+  }
+
+  async function navigate(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    const direction = button?.value
+    if (!direction || leaving || (direction === 'next' && !complete(draft))) return
+    setLeaving(true)
+    clearTimeout(timer.current)
+    // Flush the most recent keystroke before changing the saved pin or exiting.
+    if (!await persist(draft)) return setLeaving(false)
+    if (direction === 'exit') {
+      window.location.assign('/?week='+start)
+      return
+    }
+    const data = new FormData()
+    data.set('direction',direction)
+    try {
+      await move(start,key,data)
+    } catch {
+      setStatus('Navigation failed. Try again.')
+    } finally {
+      setLeaving(false)
+    }
+  }
+
+  return <form id="annotation" onSubmit={navigate} className="annotation flex flex-1 flex-col">
+    <div className="my-auto grid gap-8 py-8 md:grid-cols-2 md:gap-12">
+      <div>
+        <p>Step 4 of 6 · Pin {number} of {total}</p>
+        <h1 className="mb-5 mt-2">{category}</h1>
+        <Preview src={src} title={title}/>
+        {src && <div className="mt-3 line-clamp-2">{title}</div>}
+        {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
+      </div>
+      <fieldset disabled={leaving} className="flex min-w-0 flex-col gap-4">
+        {questions.map(([field,label])=><label key={field}>{label}
+          <textarea required rows={2} value={draft[field]} onChange={e=>edit({[field]:e.target.value})}/>
+        </label>)}
+        <fieldset>
+          <legend>Do I want to integrate this into my own work?</legend>
+          {([1,0] as const).map(choice=><label key={choice} className="mr-6 mt-2 inline-flex items-center gap-2">
+            <input type="radio" name="integrate" required checked={draft.integrate===choice}
+              onChange={()=>edit({integrate:choice,integrate_specifics:''})}/>
+            {choice ? 'Yes' : 'No'}
+          </label>)}
+        </fieldset>
+        {draft.integrate===1 && <label>What specifically? (required)
+          <textarea required rows={2} value={draft.integrate_specifics}
+            onChange={e=>edit({integrate_specifics:e.target.value})}/>
+        </label>}
+      </fieldset>
+    </div>
+    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+      <button className="secondary" value="back" formNoValidate disabled={leaving}>Back</button>
+      <p role="status">{status}</p>
+      {status.startsWith('Save failed') && <button type="button" onClick={()=>persist(draft)}>Retry</button>}
+      <button value="next" disabled={leaving || !complete(draft)}>Next</button>
+    </div>
+  </form>
+}

@@ -1,0 +1,78 @@
+'use client'
+
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { saveTakeaway, move } from './actions'
+import { steps } from './steps'
+
+// Avoid native form submissions before the autosave handlers are attached.
+export function TakeawayExit() {
+  const [ready,setReady] = useState(false)
+  useEffect(() => setReady(true),[])
+  return <button className="secondary" form="takeaway" value="exit" disabled={!ready} formNoValidate>Exit</button>
+}
+
+export function Takeaway({start,initial,children}:{start:string,initial:string,children:React.ReactNode}) {
+  const [text,setText] = useState(initial)
+  const [status,setStatus] = useState(initial ? 'Saved' : 'Autosave on')
+  const [busy,setBusy] = useState(true)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const version = useRef(0)
+  useEffect(() => {
+    setBusy(false)
+    return () => clearTimeout(timer.current)
+  }, [])
+
+  async function save(value:string) {
+    const id = ++version.current
+    const ok = await saveTakeaway(start,value).catch(() => false)
+    if (version.current === id) setStatus(ok ? 'Saved' : 'Could not save. Try again.')
+    return ok
+  }
+
+  function edit(value:string) {
+    setText(value)
+    setStatus('Saving…')
+    version.current++
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => save(value),300)
+  }
+
+  async function navigate(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    const direction = button?.value
+    if (busy || !direction || (direction === 'next' && !text.trim())) return
+    clearTimeout(timer.current)
+    setBusy(true)
+    try {
+      if (!await save(text)) return
+      if (direction === 'exit') {
+        window.location.assign('/?week='+start)
+        return
+      }
+      const form = new FormData()
+      form.set('direction',direction)
+      await move(start,'takeaway',form)
+    } catch {
+      setStatus('Navigation failed. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <form id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
+    <section className="my-auto py-7">
+      <p className="mb-5">Step 5 of 6 · Weekly takeaway</p>
+      {children}
+      <h1><label htmlFor="answer">{steps[4].hint}</label></h1>
+      <textarea id="answer" autoComplete="off" rows={4} required value={text} disabled={busy}
+        className="mt-5 w-full rounded-lg border border-stone-300 bg-white p-5 text-lg"
+        onChange={event=>edit(event.target.value)}/>
+    </section>
+    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+      <button className="secondary" value="back" disabled={busy} formNoValidate>Back</button>
+      <p role="status">{status}</p>
+      <button value="next" disabled={busy || !text.trim()}>Reveal recap</button>
+    </div>
+  </form>
+}
