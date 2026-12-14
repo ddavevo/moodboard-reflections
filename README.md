@@ -1,22 +1,22 @@
 # Friday reflection
 
-## Step 0 — inspect a channel
+## Step 0 — inspect your channels
 
-Use Node.js 22 or newer. No packages are required.
+Use Node.js 25.8 or newer. No packages are required.
 
 1. Copy `.env.example` to `.env.local` if the local file is missing.
-2. Set `ARENA_CHANNEL_SLUG` to the channel slug and `ARENA_TOKEN` to a [personal access token](https://www.are.na/developers) with read access. Keep this file private.
+2. Set `ARENA_TOKEN` to a [personal access token](https://www.are.na/developers) with read access. Keep this file private.
 3. Run `node --env-file=.env.local inspect.mjs` from this directory.
 
-The script prints all blocks newest first, skipping nested channels. Missing previews appear as null. Output can include private URLs. Nothing is imported or saved. Weekly import starts in Step 1.
+The script prints your connections by channel, skipping nested channels. Each import discovers your channels automatically. To limit imports, set `ARENA_CHANNEL_SLUGS=typography,illustration` with your preferred slugs. Leave it blank for discovery. The legacy `ARENA_CHANNEL_SLUG` applies only when the plural setting is absent. Missing previews appear as null. Output can include private URLs. Nothing is imported or saved. Weekly import starts in Step 1.
 
 ## Step 1 — Board
 
 The Board keeps the original week status and tracks reflection progress separately.
 
-Use Node 25.8 or later with built-in SQLite. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Use the same two environment variables as above.
+Use Node 25.8 or later with built-in SQLite. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Use the settings above.
 
-The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or choose any date and click **Show week**. Click **Import week** to fetch blocks created that week. Repeat imports update matching IDs and keep previously saved pins. Opening a week reads local data.
+The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or choose any date and click **Show week**. Click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports. Opening a week reads local data. Reimport unfinished weeks to apply new channel settings.
 
 Keep the ignored `data/` directory for the SQLite database and downloaded previews. If a preview cannot be cached the app tries the remote image, then a text card. This local preview has no passcode. Keep it on localhost. Vercel deployment requires durable database and image storage.
 
@@ -38,10 +38,19 @@ Click again to deselect. Selection order sets rank. Each change saves immediatel
 
 Review each prioritized pin in rank order. Answer all three written prompts and select Yes or No. Yes requires specifics. Choosing No clears the specifics. Drafts save to SQLite after a short pause. Back and Exit save immediately, even for incomplete answers. Next requires a complete answer and opens the takeaway screen after the final pin.
 
-## Step 6 — Takeaway and recap
+## Step 6 — Takeaway and completion
 
-Write your takeaway and choose **Reveal recap**. The draft autosaves. Back and Exit save immediately. The recap shows your takeaway, integration decisions and annotated pins by category. Use Back to revise, or Exit to resume later. **Complete week** records the completion time and makes the recap read-only, then returns to the Board with a save confirmation. Use **Summary** on the Board to reopen it.
+Write your takeaway and choose **Complete week** to save it and return to the Board. The draft autosaves. Back and Exit save immediately. Open **Summary** on the Board to read your takeaway, integration decisions and annotated pins by category.
 
 ## Step 7 — Review past weeks
 
 Use **Saved weeks** to jump to an imported week, or use the arrows or date picker. Completed weeks have two views. **All pins** marks prioritized pins and includes Miscellaneous. **Summary** shows the takeaway, integration decisions, and annotated pins grouped by category. Switching between completed weeks keeps the selected view. Unfinished weeks open on the grid with Start or Resume.
+
+## Simulate a reflection locally
+
+With `npm run dev` running, open [the simulation](http://127.0.0.1:3000/reflection/simulate).
+Select one or more saved weeks and choose **Start simulation**. The latest week is preselected.
+Combined runs keep the newest occurrence of each pin. **Change weeks** discards the run.
+Direct links accept repeated dates, for example `?week=2026-12-14&week=2026-12-07`.
+Empty weeks use three sample pins. Each run starts with unsorted pins and blank answers.
+Progress lives in the tab, including completion. Reload to start over. Production returns 404.

@@ -1,0 +1,81 @@
+import { Recap } from './reflection/recap'
+import { SavedWeeks } from './saved-weeks'
+import { Preview } from './preview'
+import type { ComponentProps, ReactNode } from 'react'
+import type { pinsFor } from './store'
+import { shift } from './week'
+
+export type BoardProps = {
+  start:string, dates:string, files:string[], weeks:ComponentProps<typeof SavedWeeks>['weeks'],
+  result?:string, view?:string
+}
+
+export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,simulation,children}:BoardProps & {
+  pins:ReturnType<typeof pinsFor>, state:ComponentProps<typeof Recap>['state'] | null,
+  takeaway:string, simulation?:boolean, children?:ReactNode
+}) {
+  const completed = !!state
+  const summary = completed && view === 'summary'
+  const prioritized = new Set(state?.notes.map(note => note.pin.id))
+  const viewQuery = summary ? '&view=summary' : ''
+  const simulationQuery = simulation ? '&simulation=true' : ''
+  return <main className="mx-auto max-w-[1600px] px-[5vw] pb-20">
+    <header className="flex flex-wrap items-center justify-between gap-4 py-7">
+      <strong>Friday reflection <span className="ml-3 font-normal text-stone-500">Board</span></strong>
+      <div className="flex flex-wrap gap-3">
+      {completed ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week='+start+'&review=true'+simulationQuery}>Review reflection</a> : children}
+      </div>
+    </header>
+    <section className="flex flex-wrap items-end justify-between gap-5 pt-12 pb-8">
+      <div>
+        <nav className="flex items-center gap-4">
+          <h1>{dates}</h1>
+          <div className="flex gap-2">
+            <a aria-label="Previous week" href={'/?week='+shift(start,-7)+viewQuery}>‹</a>
+            <a aria-label="Next week" href={'/?week='+shift(start,7)+viewQuery}>›</a>
+          </div>
+        </nav>
+        <p className="mt-2">{pins.length} {pins.length===1?'pin':'pins'} from Are.na{completed && ' · Week complete'}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {weeks.length > 0 && <SavedWeeks weeks={weeks} summary={summary}/>}
+        <form action="/" className="flex flex-wrap items-center gap-3">
+        {summary && <input type="hidden" name="view" value="summary"/>}
+        <input aria-label="Choose a date in the week" type="date" name="week" defaultValue={start} required/>
+        <button className="secondary">Show week</button>
+        </form>
+      </div>
+    </section>
+    {completed && result === 'completed' && <p role="status" className="mb-5 rounded-lg bg-[#e8efe4] px-4 py-3 text-sm text-[#31442b]">
+      <strong>{simulation ? 'Simulation complete.' : 'Reflection saved.'}</strong> This week is complete. You can revisit it in Summary.
+    </p>}
+    {completed && <div className="week-views" role="group" aria-label="Week view">
+      <a aria-current={!summary ? 'page' : undefined} href={'/?week='+start+simulationQuery}>All pins</a>
+      <a aria-current={summary ? 'page' : undefined} href={'/?week='+start+simulationQuery+'&view=summary'}>Summary</a>
+    </div>}
+    {result==='error' && <p role="alert">Import failed. Check your connection and Are.na settings. Saved pins are still available.</p>}
+    {result==='saved' && <p role="status" className="mb-5">Import complete.</p>}
+    {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were saved this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
+    {summary && state ? <div className="max-w-4xl">
+      <Recap state={state} takeaway={takeaway} files={files}/>
+    </div> : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
+      {pins.map(pin=>{
+        const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))
+        const src = file ? '/images/'+file : pin.image_url
+        const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
+        const title = pin.title || domain || pin.type
+        const card = <>
+          <div className="relative">
+            <Preview key={src} src={src} title={title}/>
+            {prioritized.has(pin.id) && <span className="absolute left-2 top-2 rounded bg-stone-900 px-2 py-1 text-xs text-white">Prioritized</span>}
+          </div>
+          {src && <div className="truncate mt-3" title={title}>{title}</div>}
+          {domain && <p className="mt-1">{domain} ↗</p>}
+        </>
+        return pin.source_url
+          ? <a className="min-w-0" key={pin.id} href={pin.source_url} target="_blank" rel="noreferrer">{card}</a>
+          : <article key={pin.id}>{card}</article>
+      })}
+    </div>}
+  </main>
+}

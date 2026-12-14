@@ -4,5 +4,4 @@ export const steps = [
   { id: 'pins', title: 'Choose three pins per category', hint: 'Which pins best capture what draws you to each group?' },
   { id: 'annotate', title: 'Reflect on each pin', hint: 'Look closely at one creative decision and consider how it could inform your work.' },
   { id: 'takeaway', title: 'Write your takeaway', hint: 'What do these have in common, and what does that say about the work I want to make?' },
-  { id: 'recap', title: 'Your weekly recap', hint: 'Your selected pins, notes, and takeaway will appear here.' }
 ]

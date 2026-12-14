@@ -1,10 +1,12 @@
+import { channelBlocks } from './arena.ts'
+import { validSelection } from './selection.ts'
 import { blank, complete, type Annotation } from './annotation.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { localDay, shift } from './week.ts'
 
 mkdirSync('data/images', { recursive: true })
-const db = new DatabaseSync('data/reflection.sqlite')
+const db = new DatabaseSync('data/reflection.sqlite', { timeout: 5000 })
 db.exec(`
   CREATE TABLE IF NOT EXISTS weeks (
     id INTEGER PRIMARY KEY, start_date TEXT UNIQUE NOT NULL,
@@ -41,7 +43,7 @@ type Pin = {
 
 export function pinsFor(start: string) {
   return db.prepare(`SELECT pins.* FROM pins JOIN weeks ON weeks.id = pins.week_id
-    WHERE start_date = ? ORDER BY created_at DESC, arena_block_id DESC`).all(start) as (Pin & {id:number})[]
+    WHERE start_date = ? ${activePins()} ORDER BY created_at DESC, arena_block_id DESC`).all(start) as (Pin & {id:number})[]
 }
 
 async function cacheImage(id: number, url: string | null) {
@@ -59,48 +61,84 @@ async function cacheImage(id: number, url: string | null) {
   }
 }
 
-export async function importWeek(start: string) {
-  const { ARENA_CHANNEL_SLUG: slug, ARENA_TOKEN: token } = process.env
-  if (!slug || !token) throw Error('Missing Are.na configuration')
-  const end = shift(start, 7)
-  const pins: Pin[] = []
-  for (let page = 1; ; page++) {
-    const url = new URL(`https://api.are.na/v3/channels/${encodeURIComponent(slug)}/contents`)
-    url.search = new URLSearchParams({page: String(page), per:'100', sort:'created_at_desc'}).toString()
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` }, cache:'no-store', signal: AbortSignal.timeout(30000)
-    })
-    if (!response.ok) throw Error(`Are.na HTTP ${response.status}`)
-    const {data, meta} = await response.json()
-    if (!Array.isArray(data) || typeof meta?.has_more_pages !== 'boolean') throw Error('Unexpected response')
-    for (const block of data) {
-      if (block.base_type === 'Channel' || block.type === 'Channel') continue
-      const day = localDay(new Date(block.created_at))
-      if (day < start || day >= end) continue
-      const source = block.source?.url ?? block.embed?.source_url ?? block.embed?.url
-      const image = block.image?.medium?.src ?? block.image?.src ?? block.embed?.thumbnail_url
-      pins.push({
-        arena_block_id: block.id, type: block.type, title: block.title ?? null,
-        source_url: /^https?:\/\//i.test(source) && URL.canParse(source) ? source : null,
-        image_url: /^https:\/\//i.test(image) && URL.canParse(image) ? image : null,
-        created_at: block.created_at
-      })
-    }
-    if (!meta.has_more_pages) break
-  }
+function hasWeeklyPins() {
+  return db.prepare('PRAGMA table_info(pins)').all().some(c=>c.name==='active')
+}
 
-  for (const pin of pins) await cacheImage(pin.arena_block_id, pin.image_url)
+function activePins() {
+  return hasWeeklyPins() ? 'AND pins.active=1' : ''
+}
 
-  // Save only after all pages arrive. Reimporting preserves pin IDs.
-  db.exec('BEGIN')
+// Old databases enforced a single occurrence per block across all weeks.
+// Rebuild on import only, retaining the pin IDs used by annotations and picks.
+function ensureWeeklyPins() {
+  if (hasWeeklyPins()) return
+  db.exec('PRAGMA foreign_keys=OFF')
   try {
+    db.exec('BEGIN IMMEDIATE')
+    if (hasWeeklyPins()) {
+      db.exec('COMMIT')
+      return
+    }
+    db.exec(`
+      CREATE TABLE weekly_pins (
+        id INTEGER PRIMARY KEY, arena_block_id INTEGER NOT NULL,
+        type TEXT, title TEXT, source_url TEXT, image_url TEXT,
+        created_at TEXT NOT NULL, week_id INTEGER REFERENCES weeks(id),
+        active INTEGER NOT NULL DEFAULT 1, UNIQUE(week_id,arena_block_id)
+      );
+      INSERT INTO weekly_pins(id,arena_block_id,type,title,source_url,image_url,created_at,week_id)
+        SELECT id,arena_block_id,type,title,source_url,image_url,created_at,week_id FROM pins;
+      DROP TABLE pins;
+      ALTER TABLE weekly_pins RENAME TO pins;
+    `)
+    if (db.prepare('PRAGMA foreign_key_check').get()) throw Error('Invalid pin references')
+    db.exec('COMMIT')
+  } catch (error) {
+    if (db.isTransaction) db.exec('ROLLBACK')
+    throw error
+  } finally {
+    db.exec('PRAGMA foreign_keys=ON')
+  }
+}
+
+export async function importWeek(start: string) {
+  if (weekResult(start).completed) return
+  const end = shift(start, 7)
+  const pins = new Map<number,Pin>()
+  for await (const {block,added} of channelBlocks()) {
+    const day = localDay(new Date(added))
+    if (day < start || day >= end) continue
+    const previous = pins.get(block.id)
+    if (previous && previous.created_at >= added) continue
+    const source = block.source?.url ?? block.embed?.source_url ?? block.embed?.url
+    const image = block.image?.medium?.src ?? block.image?.src ?? block.embed?.thumbnail_url
+    pins.set(block.id,{
+      arena_block_id:block.id, type:block.type, title:block.title ?? null,
+      source_url:/^https?:\/\//i.test(source) && URL.canParse(source) ? source : null,
+      image_url:/^https:\/\//i.test(image) && URL.canParse(image) ? image : null,
+      created_at:added
+    })
+  }
+  for (const pin of pins.values()) await cacheImage(pin.arena_block_id,pin.image_url)
+
+  ensureWeeklyPins()
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    // A reflection may have finished while Are.na was responding.
+    if (weekResult(start).completed) {
+      db.exec('ROLLBACK')
+      return
+    }
     db.prepare('INSERT OR IGNORE INTO weeks(start_date) VALUES (?)').run(start)
+    db.prepare(`UPDATE pins SET active=0 WHERE week_id IN
+      (SELECT id FROM weeks WHERE start_date=? AND completed_at IS NULL)`).run(start)
     const save = db.prepare(`INSERT INTO pins
       (arena_block_id,type,title,source_url,image_url,created_at,week_id)
       VALUES (?,?,?,?,?,?,(SELECT id FROM weeks WHERE start_date=?))
-      ON CONFLICT(arena_block_id) DO UPDATE SET title=excluded.title, type=excluded.type,
-        source_url=excluded.source_url, image_url=excluded.image_url`)
-    for (const p of pins)
+      ON CONFLICT(week_id,arena_block_id) DO UPDATE SET title=excluded.title, type=excluded.type,
+        source_url=excluded.source_url, image_url=excluded.image_url,created_at=excluded.created_at,active=1`)
+    for (const p of pins.values())
       save.run(p.arena_block_id,p.type,p.title,p.source_url,p.image_url,p.created_at,start)
     db.exec('COMMIT')
   } catch (error) {
@@ -150,17 +188,12 @@ db.exec(`
   END;
 `)
 
-function validSelection(count:number, available:number) {
-  if (available === 2) return count === 1 || count === 2
-  return available > 0 && count === Math.min(3, available)
-}
-
 export function sorting(start: string) {
   const pins = db.prepare(`SELECT pins.*, pin_assignments.category_id, prioritized_pins.rank FROM pins
     JOIN weeks ON weeks.id = pins.week_id
     LEFT JOIN pin_assignments ON pins.id = pin_assignments.pin_id
     LEFT JOIN prioritized_pins ON pins.id = prioritized_pins.pin_id
-    WHERE start_date = ? ORDER BY created_at DESC, arena_block_id DESC`).all(start) as
+    WHERE start_date = ? ${activePins()} ORDER BY created_at DESC, arena_block_id DESC`).all(start) as
     (Pin & {id:number, category_id:number|null, rank:number|null})[]
   const categories = db.prepare(`SELECT id,name,is_misc,rank FROM categories
     WHERE week_id=(SELECT id FROM weeks WHERE start_date=?) ORDER BY is_misc,id`)
@@ -175,7 +208,7 @@ export function sorting(start: string) {
   }))
   const available = groups.filter(c => c.pins.length > 0)
   const categoryCount = Math.min(3, available.length)
-  const top = groups.filter(c => c.rank !== null).sort(byRank)
+  const top = available.filter(c => c.rank !== null).sort(byRank)
   const active = top.find(c => saved === 'pins:' + c.id)
   const incomplete = top.find(c => !validSelection(c.pins.filter(p => p.rank !== null).length, c.pins.length))
   const notes = top.flatMap(category => category.pins.filter(p => p.rank !== null)
@@ -192,7 +225,8 @@ export function sorting(start: string) {
     const unfinished = notes.find(note => !complete(note.draft))
     if (unfinished || saved.startsWith('annotate')) screen = (unfinished ?? notes[0]).key
   }
-  if (screen === 'recap' && !weekResult(start).takeaway.trim()) screen = 'takeaway'
+  // Resume sessions paused on the former recap step.
+  if (screen === 'recap') screen = 'takeaway'
   const groupIndex = top.findIndex(c => screen === 'pins:' + c.id)
   const group = top[groupIndex]
   const selected = group ? group.pins.filter(p => p.rank !== null).sort(byRank) : top
@@ -323,18 +357,19 @@ export function writeTakeaway(start:string, text:string) {
     .run(text,start,saved).changes === 1
 }
 
-export function completeWeek(start:string) {
-  // Recheck the persisted choices before closing the week.
-  const {screen, notes} = sorting(start)
-  if (screen !== 'recap' || !notes.length || !notes.every(n => complete(n.draft))) return
-  if (!weekResult(start).takeaway.trim()) return
-  db.prepare(`UPDATE weeks SET reflection_status='complete', status='complete', completed_at=?
-    WHERE start_date=? AND reflection_status='in_progress' AND current_step='recap'`)
-    .run(new Date().toISOString(),start)
+export function completeWeek(start:string, text:string) {
+  const {screen,saved,notes} = sorting(start)
+  if (screen !== 'takeaway' || !saved || !notes.length || !notes.every(n => complete(n.draft))) return
+  if (typeof text !== 'string' || !text.trim()) return
+  // Commit the latest keystroke and close the week in one write.
+  db.prepare(`UPDATE weeks SET takeaway_text=?, current_step='takeaway',
+    reflection_status='complete', status='complete', completed_at=?
+    WHERE start_date=? AND reflection_status='in_progress' AND current_step=?`)
+    .run(text,new Date().toISOString(),start,saved)
 }
 
 export function savedWeeks() {
   return db.prepare(`SELECT start_date FROM weeks
-    WHERE EXISTS (SELECT 1 FROM pins WHERE pins.week_id=weeks.id)
+    WHERE EXISTS (SELECT 1 FROM pins WHERE pins.week_id=weeks.id ${activePins()})
     ORDER BY start_date DESC`).all().map(row => String(row.start_date))
 }

@@ -21,15 +21,12 @@ type Props = {
 }
 
 export function Annotate({start,item,number,total,src}:Props) {
-  const {pin,category,key} = item
+  const {key} = item
   const [draft,setDraft] = useState(item.draft)
   const [status,setStatus] = useState('Autosave on')
   const [leaving,setLeaving] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const revision = useRef(0)
-  const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
-  const title = pin.title || domain || pin.type
-
   useEffect(() => () => clearTimeout(timer.current), [])
 
   async function persist(value:Annotation) {
@@ -78,9 +75,27 @@ export function Annotate({start,item,number,total,src}:Props) {
   }
 
   return <form id="annotation" onSubmit={navigate} className="annotation flex flex-1 flex-col">
+    <AnnotationFields item={item} number={number} total={total} src={src} draft={draft} edit={edit} leaving={leaving}/>
+    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+      <button className="secondary" value="back" formNoValidate disabled={leaving}>Back</button>
+      <p role="status">{status}</p>
+      {status.startsWith('Save failed') && <button type="button" onClick={()=>persist(draft)}>Retry</button>}
+      <button value="next" disabled={leaving || !complete(draft)}>Next</button>
+    </div>
+  </form>
+}
+
+export function AnnotationFields({item,number,total,src,draft,edit,leaving}:Omit<Props,'start'> & {
+  draft:Annotation, edit:(change:Partial<Annotation>)=>void, leaving:boolean
+}) {
+  const {pin,category} = item
+  const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
+  const title = pin.title || domain || pin.type
+
+  return (
     <div className="my-auto grid gap-8 py-8 md:grid-cols-2 md:gap-12">
       <div>
-        <p>Step 4 of 6 · Pin {number} of {total}</p>
+        <p>Step 4 of 5 · Pin {number} of {total}</p>
         <h1 className="mb-5 mt-2">{category}</h1>
         <Preview src={src} title={title}/>
         {src && <div className="mt-3 line-clamp-2">{title}</div>}
@@ -104,11 +119,5 @@ export function Annotate({start,item,number,total,src}:Props) {
         </label>}
       </fieldset>
     </div>
-    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-      <button className="secondary" value="back" formNoValidate disabled={leaving}>Back</button>
-      <p role="status">{status}</p>
-      {status.startsWith('Save failed') && <button type="button" onClick={()=>persist(draft)}>Retry</button>}
-      <button value="next" disabled={leaving || !complete(draft)}>Next</button>
-    </div>
-  </form>
+  )
 }
