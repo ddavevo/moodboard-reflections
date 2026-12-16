@@ -86,16 +86,17 @@ function PinGrid({pins}:{pins:ReturnType<typeof pinsFor>}) {
   return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin=>{
         const src = pin.image_url
-        const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
-        const title = pin.title || domain || pin.type
+        const href = pin.source_url || (pin.arena_block_id > 0 ? 'https://www.are.na/block/'+pin.arena_block_id : null)
+        const domain = href && new URL(href).hostname.replace(/^www\./,'')
+        const title = pin.title || (pin.source_url && domain) || pin.type
         const card = <>
           <Preview key={src} src={src} title={title}/>
-          {src && <div className="truncate mt-3" title={title}>{title}</div>}
+          <div className="truncate mt-3" title={title}>{title}</div>
           {domain && <p className="mt-1">{domain} ↗</p>}
         </>
-        return pin.source_url
-          ? <a className="min-w-0" key={pin.id} href={pin.source_url} target="_blank" rel="noreferrer">{card}</a>
-          : <article key={pin.id}>{card}</article>
+        return href
+          ? <a className="min-w-0" key={pin.id} href={href} target="_blank" rel="noreferrer">{card}</a>
+          : <article className="min-w-0" key={pin.id}>{card}</article>
       })}
     </div>
 }
