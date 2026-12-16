@@ -1,8 +1,8 @@
 import type { sorting } from '../store'
 import { Preview } from '../preview'
 
-export function Recap({state,files,takeaway}:{
-  files:string[], state:Pick<ReturnType<typeof sorting>,'notes'|'top'>, takeaway:string
+export function Recap({state,takeaway}:{
+  state:Pick<ReturnType<typeof sorting>,'notes'|'top'>, takeaway:string
 }) {
   return <section className="recap py-10">
     <h2>My takeaway</h2>
@@ -18,8 +18,7 @@ export function Recap({state,files,takeaway}:{
     {state.top.map(category=><section key={category.id}>
       <h2>{category.name}</h2>
       {state.notes.filter(n=>n.pin.category_id===category.id).map(({pin,draft})=>{
-        const file = files.find(f=>f.startsWith(pin.arena_block_id+'.'))
-        const src = file ? '/images/'+file : pin.image_url
+        const src = pin.image_url
         const title = pin.title || pin.type
         return <article key={pin.id} id={'pin-'+pin.id} className="grid gap-7 border-t border-stone-200 py-7 sm:grid-cols-2">
           <figure>

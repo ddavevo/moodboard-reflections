@@ -1,15 +1,20 @@
-import { previewFiles } from '../../storage.ts'
+'use client'
+
+import { use } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { notFound } from 'next/navigation'
-import { pinsFor, savedWeeks } from '../../store'
+import { pinsFor, db } from '../../store'
 import { WeekPicker } from './week-picker'
 import { monday, shift } from '../../week'
 import { Walkthrough } from '../walkthrough'
 
-export default async function Simulate({searchParams}:{searchParams:Promise<{week?:string|string[]}>}) {
+export default function Simulate({searchParams}:{searchParams:Promise<{week?:string|string[]}>}) {
   if (process.env.NODE_ENV !== 'development') notFound()
 
-  const {week} = await searchParams
-  const weeks = savedWeeks()
+  const {week} = use(searchParams)
+  const data = useLiveQuery(()=>db.weeks.orderBy('start').reverse().toArray())
+  if (!data) return null
+  const weeks = data.filter(w=>w.pins.some(p=>p.active)).map(w=>w.start)
   const dates = new Intl.DateTimeFormat('en-US',{
     month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   })
@@ -29,7 +34,7 @@ export default async function Simulate({searchParams}:{searchParams:Promise<{wee
   const selected = weeks.filter(start=>requested.has(start))
   // Saved weeks are newest first. Keep the latest occurrence of each block.
   const seen = new Set<number>()
-  const imported = selected.flatMap(pinsFor).filter(pin=>{
+  const imported = data.filter(w=>selected.includes(w.start)).flatMap(pinsFor).filter(pin=>{
     if (seen.has(pin.arena_block_id)) return false
     seen.add(pin.arena_block_id)
     return true
@@ -41,8 +46,8 @@ export default async function Simulate({searchParams}:{searchParams:Promise<{wee
   }))
 
   return <Walkthrough key={selected.join(',')} simulation board={'/?week='+start}
-    dates={selected.length>1 ? selected.length+' weeks combined' : imported.length ? label(start) : 'Sample pins'} files={previewFiles()}
-    pins={source.map(pin=>({...pin,category_id:null,rank:null}))}
+    dates={selected.length>1 ? selected.length+' weeks combined' : imported.length ? label(start) : 'Sample pins'}
+    pins={source.map(pin=>({...pin,id:pin.arena_block_id,active:true,category_id:null,rank:null}))}
     categories={[{id:1,name:'Miscellaneous',is_misc:1,rank:null}]}
     initial="" drafts={{}}/>
 }

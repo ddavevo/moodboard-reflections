@@ -1,18 +1,18 @@
-import { previewFiles } from './storage.ts'
+'use client'
+
+import { use } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, emptyWeek, importWeek, missingPinCount, pinsFor, sorting } from './store'
+import { arenaPins } from './import-pins'
 import { PinImport } from './pin-import'
 import { Board } from './board'
 import { SimulationBoard } from './reflection/simulate/summary'
-import { redirect } from 'next/navigation'
 import { begin } from './reflection/actions'
-import { missingPinCount, importWeek, pinsFor, reflectionStep, weekResult, sorting, savedWeeks } from './store'
 import { monday, shift } from './week'
 
-export const dynamic = 'force-dynamic'
-
 async function check(start:string) {
-  'use server'
   try {
-    const count = await missingPinCount(start)
+    const count = await missingPinCount(start,await arenaPins(start))
     return count ? count+' new '+(count === 1 ? 'pin' : 'pins')+' to import' : 'No new pins'
   } catch {
     return 'Couldn’t check Are.na. Try again.'
@@ -20,14 +20,13 @@ async function check(start:string) {
 }
 
 async function save(start:string) {
-  'use server'
   try {
-    await importWeek(start)
+    await importWeek(start,await arenaPins(start))
   } catch (error) {
     console.error(error)
-    redirect('/?week='+start+'&result=error')
+    return window.location.assign('/?week='+start+'&result=error')
   }
-  redirect('/?week='+start+'&result=saved')
+  window.location.assign('/?week='+start+'&result=saved')
 }
 
 function label(start:string) {
@@ -35,20 +34,23 @@ function label(start:string) {
     .formatRange(new Date(start),new Date(shift(start,6)))
 }
 
-export default async function Home({searchParams}:{searchParams:Promise<{week?:string,result?:string,view?:string,simulation?:string}>}) {
-  const {week,result,view,simulation} = await searchParams
+export default function Home({searchParams}:{searchParams:Promise<{week?:string,result?:string,view?:string,simulation?:string}>}) {
+  const {week,result,view,simulation} = use(searchParams)
   const start = monday(week)
-  const weeks = savedWeeks().map(date => ({start:date,label:label(date)}))
-  const props = {start,dates:label(start),weeks,files:previewFiles(),result,view}
+  const data = useLiveQuery(()=>db.weeks.orderBy('start').reverse().toArray())
+  if (!data) return <p className="p-8">Loading board…</p>
+  const current = data.find(w=>w.start===start) ?? emptyWeek(start)
+  const weeks = data.filter(w=>w.pins.some(p=>p.active)).map(w=>w.start).map(date => ({start:date,label:label(date)}))
+  const props = {start,dates:label(start),weeks,result,view}
   if (process.env.NODE_ENV === 'development' && simulation === 'true') {
     return <SimulationBoard {...props}/>
   }
-  const {completed,takeaway} = weekResult(start)
-  const pins = pinsFor(start)
-  return <Board {...props} pins={pins} state={completed ? sorting(start) : null} takeaway={takeaway}
+  const {completedAt:completed,takeaway} = current
+  const pins = pinsFor(current)
+  return <Board {...props} pins={pins} state={completed ? sorting(current) : null} takeaway={takeaway}
     pinImport={!completed && <PinImport key={start} check={check.bind(null,start)} save={save.bind(null,start)}/>}>
     <form action={begin.bind(null, start)}>
-      <button disabled={!pins.length}>{reflectionStep(start) ? "Resume reflection" : "Start reflection"}</button>
+      <button disabled={!pins.length}>{current.saved ? "Resume reflection" : "Start reflection"}</button>
     </form>
   </Board>
 }

@@ -12,7 +12,7 @@ import { WeekThumbnails } from './week-thumbnails'
 
 type State = ReturnType<typeof sorting>
 type Props = Pick<State,'pins'|'categories'> & {
-  board:string, dates:string, files:string[], simulation?:boolean,
+  board:string, dates:string, simulation?:boolean,
   initial:string, drafts:Record<number,Annotation>
 }
 
@@ -21,7 +21,7 @@ function byRank(a:{rank:number|null},b:{rank:number|null}) {
 }
 
 export function Walkthrough(props:Props) {
-  const {board,dates,files,simulation} = props
+  const {board,dates,simulation} = props
   const [{pins,categories},setChoices] = useState({pins:props.pins,categories:props.categories})
   const [drafts,setDrafts] = useState(props.drafts)
   const [text,setText] = useState(props.initial)
@@ -49,7 +49,6 @@ export function Walkthrough(props:Props) {
   const state = {pins,categories,groups,top,notes,position,group,groupIndex,selected,maximum}
   const noteIndex = sections[3].indexOf(current)
   const note = notes[noteIndex]
-  const file = note && files.find(f=>f.startsWith(note.pin.arena_block_id+'.'))
 
   const blocked = simulation && (
     step===0 ? !pins[position].category_id :
@@ -116,14 +115,14 @@ export function Walkthrough(props:Props) {
         <button key={label} className={step===i ? '' : 'secondary'} aria-current={step===i ? 'step' : undefined}
           disabled={!sections[i].length} onClick={()=>go(sections[i][0])}>{label}</button>)}
     </nav>}
-    {step===0 ? <Sort state={state} files={files} readOnly={!simulation} submit={simulation ? assign : undefined}/> :
-      step<=2 ? <Narrow state={state} files={files} readOnly={!simulation} submit={simulation ? toggle : undefined}/> :
+    {step===0 ? <Sort state={state} readOnly={!simulation} submit={simulation ? assign : undefined}/> :
+      step<=2 ? <Narrow state={state} readOnly={!simulation} submit={simulation ? toggle : undefined}/> :
       note ? <div className="annotation flex flex-1 flex-col">
         <AnnotationFields key={current} item={note} number={noteIndex+1} total={notes.length}
-          src={file ? '/images/'+file : note.pin.image_url} leaving={!simulation} draft={note.draft}
+          src={note.pin.image_url} leaving={!simulation} draft={note.draft}
           edit={change=>setDrafts({...drafts,[note.pin.id]:{...note.draft,...change}})}/>
       </div> : <TakeawayFields text={text} busy={!simulation} edit={setText}>
-        <WeekThumbnails state={state} files={files}/>
+        <WeekThumbnails state={state}/>
       </TakeawayFields>}
     {error && <p role="alert">Unable to open the summary. Allow session storage and try again.</p>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">

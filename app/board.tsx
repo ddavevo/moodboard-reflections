@@ -1,3 +1,4 @@
+import { DataBackup } from './data-backup'
 import { Recap } from './reflection/recap'
 import { SavedWeeks } from './saved-weeks'
 import { Preview } from './preview'
@@ -6,11 +7,11 @@ import type { pinsFor } from './store'
 import { monday, shift } from './week'
 
 export type BoardProps = {
-  start:string, dates:string, files:string[], weeks:ComponentProps<typeof SavedWeeks>['weeks'],
+  start:string, dates:string, weeks:ComponentProps<typeof SavedWeeks>['weeks'],
   result?:string, view?:string
 }
 
-export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,simulation,pinImport,children}:BoardProps & {
+export function Board({start,dates,weeks,result,view,pins,state,takeaway,simulation,pinImport,children}:BoardProps & {
   pins:ReturnType<typeof pinsFor>, state:ComponentProps<typeof Recap>['state'] | null,
   takeaway:string, simulation?:boolean, pinImport?:ReactNode, children?:ReactNode
 }) {
@@ -25,6 +26,7 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
     <header className="flex flex-wrap items-center justify-between gap-4 py-7">
       <strong>Friday reflection <span className="ml-3 font-normal text-stone-500">Board</span></strong>
       <div className="flex flex-wrap gap-3">
+      {!simulation && <DataBackup/>}
       {completed ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week='+start+'&review=true'+simulationQuery}>Review reflection</a> : children}
       </div>
     </header>
@@ -66,25 +68,24 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
     {result==='saved' && <p role="status" className="mb-5">Import complete.</p>}
     {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were saved this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
     {summary && state ? <div className="max-w-4xl">
-      <Recap state={state} takeaway={takeaway} files={files}/>
+      <Recap state={state} takeaway={takeaway}/>
     </div> : priorityPins.length ? <>
       <section>
         <h2 className="mb-4 text-xl font-semibold">Prioritized pins</h2>
-        <PinGrid pins={priorityPins} files={files}/>
+        <PinGrid pins={priorityPins}/>
       </section>
       {otherPins.length > 0 && <section className="mt-12 [&_img]:opacity-30">
         <h2 className="mb-4 text-xl font-semibold">Other pins</h2>
-        <PinGrid pins={otherPins} files={files} />
+        <PinGrid pins={otherPins} />
       </section>}
-    </> : <PinGrid pins={pins} files={files}/>}
+    </> : <PinGrid pins={pins}/>}
   </main>
 }
 
-function PinGrid({pins,files}:{pins:ReturnType<typeof pinsFor>, files:string[]}) {
+function PinGrid({pins}:{pins:ReturnType<typeof pinsFor>}) {
   return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin=>{
-        const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))
-        const src = file ? '/images/'+file : pin.image_url
+        const src = pin.image_url
         const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
         const title = pin.title || domain || pin.type
         const card = <>

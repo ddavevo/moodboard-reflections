@@ -1,7 +1,7 @@
 import type { sorting } from '../store'
 import { Preview } from '../preview'
 
-export function Narrow({state,files,submit,readOnly=false}:{files:string[],submit?:(data:FormData)=>void,readOnly?:boolean,state:Pick<ReturnType<typeof sorting>,'groups'|'group'|'groupIndex'|'selected'|'maximum'|'top'>}) {
+export function Narrow({state,submit,readOnly=false}:{submit?:(data:FormData)=>void,readOnly?:boolean,state:Pick<ReturnType<typeof sorting>,'groups'|'group'|'groupIndex'|'selected'|'maximum'|'top'>}) {
   const {groups,group,groupIndex,selected,maximum,top} = state
   const full = selected.length === maximum
   const count = ['zero','one','one or two','three'][maximum]
@@ -15,8 +15,7 @@ export function Narrow({state,files,submit,readOnly=false}:{files:string[],submi
       <p>{group ? 'Select the pins you want to reflect on.' : 'Miscellaneous and empty categories are excluded.'} Select again to undo.</p>}
     <form action={submit} className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
       {group ? group.pins.map(pin => {
-        const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))
-        const src = file ? '/images/'+file : pin.image_url
+        const src = pin.image_url
         const title = pin.title || (pin.source_url && new URL(pin.source_url).hostname) || pin.type
         return <button key={pin.id} className="secondary" name="pick" value={pin.id}
           aria-pressed={!!pin.rank} disabled={readOnly || full && !pin.rank}>

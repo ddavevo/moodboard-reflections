@@ -1,11 +1,10 @@
 import { Preview } from '../preview'
 import type { sorting } from '../store'
 
-export function Sort({state,files,submit,readOnly=false}:{files:string[],submit?:(data:FormData)=>void,readOnly?:boolean,state:Pick<ReturnType<typeof sorting>,'pins'|'position'|'categories'>}) {
+export function Sort({state,submit,readOnly=false}:{submit?:(data:FormData)=>void,readOnly?:boolean,state:Pick<ReturnType<typeof sorting>,'pins'|'position'|'categories'>}) {
   const {pins,position,categories} = state
   const pin = pins[position]
-  const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))
-  const src = file ? '/images/'+file : pin.image_url
+  const src = pin.image_url
   const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
   const title = pin.title || domain || pin.type
   return <section className="sorting my-auto grid items-center gap-8 py-9 md:grid-cols-2 md:gap-12">

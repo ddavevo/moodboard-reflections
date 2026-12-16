@@ -1,20 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import 'fake-indexeddb/auto'
+import { arenaPins } from './app/import-pins.ts'
+import { db, emptyWeek, importWeek, missingPinCount, pinsFor, restore, sorting } from './app/store.ts'
+import { blank } from './app/annotation.ts'
 
 test('weekly imports isolate saves and preserve existing pin references',async t=>{
-  const cwd = process.cwd()
-  process.chdir(mkdtempSync(join(tmpdir(),'weekly-pins-')))
-  t.after(()=>process.chdir(cwd))
-  const store = await import('./app/store.ts')
-  const db = new DatabaseSync('data/reflection.sqlite')
-  t.after(()=>db.close())
-  db.exec(`INSERT INTO weeks(id,start_date) VALUES(1,'2026-12-07');
-    INSERT INTO pins(id,arena_block_id,created_at,week_id) VALUES(42,1,'2026-12-07',1),(43,5,'2026-12-08',1);
-    INSERT INTO annotations VALUES(42,'a','b','c',0,'')`)
+  const start = '2026-12-07'
+  const week = emptyWeek(start)
+  const draft = {...blank,creative_language:'a'}
+  week.pins = [5,1].map((arena_block_id,i)=>({id:43-i,arena_block_id,draft,active:true,
+    type:'Image',title:null,created_at:start,category_id:null,rank:null,source_url:null,image_url:null}))
+  await db.weeks.add(week)
+  const load = async day=>importWeek(day,await arenaPins(day))
+  const read = async day=>pinsFor(await db.weeks.get(day))
   process.env.ARENA_CHANNEL_SLUGS = 'a, b,a'
   process.env.ARENA_TOKEN = 'test'
   const pin = (id,connected_at)=>({id,type:'Image',created_at:'2019-01-01',connection:{connected_at}})
@@ -42,41 +41,47 @@ test('weekly imports isolate saves and preserve existing pin references',async t
       [pin(1,'2026-12-08T08:00:00Z'),pin(3,'2026-12-14T08:00:00Z'),{type:'Channel'}]
     return Response.json({data,meta:{has_more_pages:a && first}})
   })
-  const start = '2026-12-07'
-  assert.equal(await store.missingPinCount(start),1)
-  assert.deepEqual(store.pinsFor(start).map(pin=>pin.arena_block_id),[5,1])
+  assert.equal(await missingPinCount(start,await arenaPins(start)),1)
+  assert.deepEqual((await read(start)).map(pin=>pin.arena_block_id),[5,1])
   calls.length = 0
-  await store.importWeek(start)
+  await load(start)
   assert.equal(calls.length,3)
-  assert.equal(await store.missingPinCount(start),0)
+  assert.equal(await missingPinCount(start,await arenaPins(start)),0)
   assert.equal(discoveries,0)
-  await store.importWeek('2026-12-14')
-  await store.importWeek(start)
-  const pins = store.sorting(start).pins
+  await load('2026-12-14')
+  await load(start)
+  const pins = sorting(await db.weeks.get(start)).pins
   assert.deepEqual(pins.map(p=>p.arena_block_id),[3,1])
   assert.equal(pins[1].id,42)
-  assert.equal(db.prepare('SELECT pin_id FROM annotations').get().pin_id,42)
-  assert.equal(db.prepare('PRAGMA foreign_key_check').get(),undefined)
-  const next = store.pinsFor('2026-12-14')
+  assert.deepEqual(pins[1].draft,draft)
+  const next = await read('2026-12-14')
   assert.deepEqual(next.map(p=>p.arena_block_id),[3])
-  assert.notEqual(next[0].id,pins[0].id)
   fail = true
-  await assert.rejects(store.importWeek(start),/503/)
-  assert.deepEqual(store.pinsFor(start).map(p=>p.arena_block_id),[3,1])
+  await assert.rejects(load(start),/503/)
+  assert.deepEqual((await read(start)).map(p=>p.arena_block_id),[3,1])
 
   fail = false
   process.env.ARENA_CHANNEL_SLUGS = ''
   calls.length = 0
-  await store.importWeek(start)
+  await load(start)
   assert.equal(calls.length,3)
   assert.equal(discoveries,1)
   delete process.env.ARENA_CHANNEL_SLUGS
   delete process.env.ARENA_CHANNEL_SLUG
-  await store.importWeek(start)
+  await load(start)
   assert.equal(discoveries,2)
   assert.equal(calls.at(-1),'/v3/channels/new/contents')
-  db.prepare("UPDATE weeks SET completed_at='done',reflection_status='complete' WHERE start_date=?").run(start)
-  await store.importWeek(start)
-  assert.equal(discoveries,2)
-  assert.deepEqual(store.pinsFor(start).map(p=>p.arena_block_id),[3,1])
+  await db.weeks.update(start,{completedAt:new Date().toISOString()})
+  await importWeek(start,[])
+  assert.deepEqual((await read(start)).map(p=>p.arena_block_id),[3,1])
+  const weeks = await db.weeks.toArray()
+  for (const data of [{version:2,weeks},{version:1,weeks:[week,week]},
+    {version:1,weeks:[{...week,pins:[{...week.pins[0],source_url:'javascript:alert(1)'}]}]}]) {
+    await assert.rejects(restore(data))
+    assert.deepEqual(await db.weeks.toArray(),weeks)
+  }
+  await restore({version:1,weeks:[]})
+  assert.equal(await db.weeks.count(),0)
+  await restore({version:1,weeks})
+  assert.deepEqual(await db.weeks.toArray(),weeks)
 })

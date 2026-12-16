@@ -14,19 +14,23 @@ The script prints your connections by channel, skipping nested channels. Each im
 
 The Board keeps the original week status and tracks reflection progress separately.
 
-Use Node 25.8 or later with built-in SQLite. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Use the settings above.
+Use Node 25.8 or later. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Use the settings above.
 
 The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or open **Browse weeks** to select a saved week or date. Beside the pin count, **Check for new pins** counts missing Are.na blocks without changing the board. Click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports. Opening a week reads local data. Reimport unfinished weeks to apply new channel settings.
 
-Keep the ignored `data/` directory for the SQLite database and downloaded previews. If a preview cannot be cached the app tries the remote image, then a text card. This local preview has no passcode. Keep it on localhost or protect the deployment before adding a personal token.
+### Browser storage and backups
 
-### Vercel preview
+The board saves each week in IndexedDB on this browser and origin. Use the same protocol, hostname and port to reopen it. A new Vercel deployment on the same domain can read existing weeks. Preview domains, other devices and other browser profiles have separate histories. Private browsing, eviction or clearing site data can remove your history.
 
-With VERCEL=1, browsers load previews directly from the URLs supplied by Are.na. Expired or removed images may stop loading. SQLite still uses temporary storage on each function instance, so imports and reflections may disappear even during one session. Use a persistent volume on a single server or migrate to a shared database and object storage before relying on saves. Local data is not deployed.
+Use **Data & backup → Export JSON** to keep a private copy. **Import JSON** validates a versioned file and replaces all weeks after confirmation. Export before switching sites or browsers. The displayed size estimates the JSON payload. The last export date records a download request, not whether the file was retained.
+
+For existing local SQLite boards, run `node export-sqlite.mjs` from the repo. Import the resulting private `data/friday-*.json` file on the desired site. The script opens SQLite read-only. No history is bundled in the app.
+
+The server uses ARENA_TOKEN to fetch pin metadata. Protect the deployment before adding a personal token. Anyone with site access can request imports from the configured channels. Previews load from remote URLs and may expire. Backups contain private links and notes, with no image files or API token.
 
 ## Step 2 — Reflection preview
 
-Select a week with pins, then **Start reflection**. Back and Next save your position in SQLite. Exit returns to that week. **Resume reflection** continues from the saved screen.
+Select a week with pins, then **Start reflection**. Back and Next save your position in IndexedDB. Exit returns to that week. **Resume reflection** continues from the saved screen.
 
 ## Step 3 — Sort
 
@@ -40,7 +44,7 @@ Click again to deselect. Selection order sets rank. Each change saves immediatel
 
 ## Step 5 — Annotate
 
-Review each prioritized pin in rank order. Answer all three written prompts and select Yes or No. Yes requires specifics. Choosing No clears the specifics. Drafts save to SQLite after a short pause. Back and Exit save immediately, even for incomplete answers. Next requires a complete answer and opens the takeaway screen after the final pin.
+Review each prioritized pin in rank order. Answer all three written prompts and select Yes or No. Yes requires specifics. Choosing No clears the specifics. Drafts save to IndexedDB after a short pause. Back and Exit save immediately, even for incomplete answers. Next requires a complete answer and opens the takeaway screen after the final pin.
 
 ## Step 6 — Takeaway and completion
 

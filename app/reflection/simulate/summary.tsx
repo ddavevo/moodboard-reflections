@@ -25,11 +25,11 @@ export function SimulationBoard(props:BoardProps) {
   return <Board {...props} {...simulation} simulation/>
 }
 
-export function SimulationReview({board,files}:{board:string,files:string[]}) {
+export function SimulationReview({board}:{board:string}) {
   const simulation = useSimulation(board)
   if (!simulation) return null
   const {pins,categories,dates,takeaway,state} = simulation
-  return <Walkthrough board={board+'&simulation=true'} files={files} dates={dates}
+  return <Walkthrough board={board+'&simulation=true'} dates={dates}
     pins={pins} categories={categories} initial={takeaway}
     drafts={Object.fromEntries(state.notes.map(note=>[note.pin.id,note.draft]))}/>
 }
