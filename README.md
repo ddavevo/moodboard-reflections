@@ -16,7 +16,7 @@ The Board keeps the original week status and tracks reflection progress separate
 
 Use Node 25.8 or later with built-in SQLite. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Use the settings above.
 
-The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or choose any date and click **Show week**. Click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports. Opening a week reads local data. Reimport unfinished weeks to apply new channel settings.
+The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or open **Browse weeks** to select a saved week or date. Beside the pin count, **Check for new pins** counts missing Are.na blocks without changing the board. Click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports. Opening a week reads local data. Reimport unfinished weeks to apply new channel settings.
 
 Keep the ignored `data/` directory for the SQLite database and downloaded previews. If a preview cannot be cached the app tries the remote image, then a text card. This local preview has no passcode. Keep it on localhost or protect the deployment before adding a personal token.
 

@@ -3,16 +3,16 @@ import { SavedWeeks } from './saved-weeks'
 import { Preview } from './preview'
 import type { ComponentProps, ReactNode } from 'react'
 import type { pinsFor } from './store'
-import { shift } from './week'
+import { monday, shift } from './week'
 
 export type BoardProps = {
   start:string, dates:string, files:string[], weeks:ComponentProps<typeof SavedWeeks>['weeks'],
   result?:string, view?:string
 }
 
-export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,simulation,children}:BoardProps & {
+export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,simulation,pinImport,children}:BoardProps & {
   pins:ReturnType<typeof pinsFor>, state:ComponentProps<typeof Recap>['state'] | null,
-  takeaway:string, simulation?:boolean, children?:ReactNode
+  takeaway:string, simulation?:boolean, pinImport?:ReactNode, children?:ReactNode
 }) {
   const completed = !!state
   const summary = completed && view === 'summary'
@@ -32,19 +32,26 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
           <h1>{dates}</h1>
           <div className="flex gap-2">
             <a aria-label="Previous week" href={'/?week='+shift(start,-7)+viewQuery}>‹</a>
-            <a aria-label="Next week" href={'/?week='+shift(start,7)+viewQuery}>›</a>
+            {start >= monday() ? <button className="secondary" aria-label="Next week" disabled>›</button>
+              : <a aria-label="Next week" href={'/?week='+shift(start,7)+viewQuery}>›</a>}
           </div>
         </nav>
-        <p className="mt-2">{pins.length} {pins.length===1?'pin':'pins'} from Are.na{completed && ' · Week complete'}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p>{pins.length} {pins.length===1?'pin':'pins'} from Are.na{completed && ' · Week complete'}</p>
+          {pinImport}
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {weeks.length > 0 && <SavedWeeks weeks={weeks} summary={summary}/>}
-        <form action="/" className="flex flex-wrap items-center gap-3">
-        {summary && <input type="hidden" name="view" value="summary"/>}
-        <input aria-label="Choose a date in the week" type="date" name="week" defaultValue={start} required/>
-        <button className="secondary">Show week</button>
-        </form>
-      </div>
+      <details className="relative ml-auto">
+        <summary className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2">Browse weeks</summary>
+        <div className="absolute right-0 z-10 mt-2 grid w-72 max-w-[90vw] gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-lg">
+          {weeks.length > 0 && <SavedWeeks weeks={weeks} summary={summary}/>}
+          <form action="/" className="grid gap-3">
+            {summary && <input type="hidden" name="view" value="summary"/>}
+            <input aria-label="Choose a date in the week" type="date" max={shift(monday(),6)} name="week" defaultValue={start} required/>
+            <button className="secondary">Show week</button>
+          </form>
+        </div>
+      </details>
     </section>
     {completed && result === 'completed' && <p role="status" className="mb-5 rounded-lg bg-[#e8efe4] px-4 py-3 text-sm text-[#31442b]">
       <strong>{simulation ? 'Simulation complete.' : 'Reflection saved.'}</strong> This week is complete. You can revisit it in Summary.

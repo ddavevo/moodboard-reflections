@@ -103,8 +103,7 @@ function ensureWeeklyPins() {
   }
 }
 
-export async function importWeek(start: string) {
-  if (weekResult(start).completed) return
+async function arenaPins(start: string) {
   const end = shift(start, 7)
   const pins = new Map<number,Pin>()
   for await (const {block,added} of channelBlocks()) {
@@ -121,6 +120,18 @@ export async function importWeek(start: string) {
       created_at:added
     })
   }
+  return pins
+}
+
+export async function missingPinCount(start: string) {
+  const pins = await arenaPins(start)
+  for (const pin of pinsFor(start)) pins.delete(pin.arena_block_id)
+  return pins.size
+}
+
+export async function importWeek(start: string) {
+  if (weekResult(start).completed) return
+  const pins = await arenaPins(start)
   for (const pin of pins.values()) await cacheImage(pin.arena_block_id,pin.image_url)
 
   ensureWeeklyPins()

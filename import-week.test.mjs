@@ -43,8 +43,12 @@ test('weekly imports isolate saves and preserve existing pin references',async t
     return Response.json({data,meta:{has_more_pages:a && first}})
   })
   const start = '2026-12-07'
+  assert.equal(await store.missingPinCount(start),1)
+  assert.deepEqual(store.pinsFor(start).map(pin=>pin.arena_block_id),[5,1])
+  calls.length = 0
   await store.importWeek(start)
   assert.equal(calls.length,3)
+  assert.equal(await store.missingPinCount(start),0)
   assert.equal(discoveries,0)
   await store.importWeek('2026-12-14')
   await store.importWeek(start)
