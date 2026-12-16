@@ -17,6 +17,8 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
   const completed = !!state
   const summary = completed && view === 'summary'
   const prioritized = new Set(state?.notes.map(note => note.pin.id))
+  const priorityPins = pins.filter(pin => prioritized.has(pin.id))
+  const otherPins = pins.filter(pin => !prioritized.has(pin.id))
   const viewQuery = summary ? '&view=summary' : ''
   const simulationQuery = simulation ? '&simulation=true' : ''
   return <main className="mx-auto max-w-[1600px] px-[5vw] pb-20">
@@ -65,17 +67,28 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
     {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were saved this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
     {summary && state ? <div className="max-w-4xl">
       <Recap state={state} takeaway={takeaway} files={files}/>
-    </div> : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
+    </div> : priorityPins.length ? <>
+      <section>
+        <h2 className="mb-4 text-xl font-semibold">Prioritized pins</h2>
+        <PinGrid pins={priorityPins} files={files}/>
+      </section>
+      {otherPins.length > 0 && <section className="mt-12 [&_img]:opacity-30">
+        <h2 className="mb-4 text-xl font-semibold">Other pins</h2>
+        <PinGrid pins={otherPins} files={files} />
+      </section>}
+    </> : <PinGrid pins={pins} files={files}/>}
+  </main>
+}
+
+function PinGrid({pins,files}:{pins:ReturnType<typeof pinsFor>, files:string[]}) {
+  return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin=>{
         const file = files.find(name=>name.startsWith(pin.arena_block_id+'.'))
         const src = file ? '/images/'+file : pin.image_url
         const domain = pin.source_url && new URL(pin.source_url).hostname.replace(/^www\./,'')
         const title = pin.title || domain || pin.type
         const card = <>
-          <div className="relative">
-            <Preview key={src} src={src} title={title}/>
-            {prioritized.has(pin.id) && <span className="absolute left-2 top-2 rounded bg-stone-900 px-2 py-1 text-xs text-white">Prioritized</span>}
-          </div>
+          <Preview key={src} src={src} title={title}/>
           {src && <div className="truncate mt-3" title={title}>{title}</div>}
           {domain && <p className="mt-1">{domain} ↗</p>}
         </>
@@ -83,6 +96,5 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
           ? <a className="min-w-0" key={pin.id} href={pin.source_url} target="_blank" rel="noreferrer">{card}</a>
           : <article key={pin.id}>{card}</article>
       })}
-    </div>}
-  </main>
+    </div>
 }
