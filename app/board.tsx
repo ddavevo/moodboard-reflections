@@ -28,7 +28,7 @@ export function Board({start,dates,files,weeks,result,view,pins,state,takeaway,s
     </header>
     <section className="flex flex-wrap items-end justify-between gap-5 pt-12 pb-8">
       <div>
-        <nav className="flex items-center gap-4">
+        <nav className="week-navigation flex items-center gap-4">
           <h1>{dates}</h1>
           <div className="flex gap-2">
             <a aria-label="Previous week" href={'/?week='+shift(start,-7)+viewQuery}>‹</a>

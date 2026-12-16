@@ -4,11 +4,11 @@ header {border-bottom:1px solid #deded7;font-size:16px;letter-spacing:-.03em}
 h1,.placeholder {font-family:Georgia,serif;letter-spacing:-.04em}
 h1 {font-size:clamp(29px,3.5vw,52px);line-height:1.1}
 p {color:#686961;font-size:13px}
-button,input,nav a {border:1px solid #d9dad2;border-radius:7px;padding:10px 14px;font-size:14px;cursor:pointer}
+button,input,.week-navigation a {border:1px solid #d9dad2;border-radius:7px;padding:10px 14px;font-size:14px;cursor:pointer}
 button:not(.secondary) {background:#282b24;color:white;border-color:transparent}
-nav a,nav button {border-radius:50%;width:32px;height:32px;text-align:center;padding:0;font:24px/28px Arial}
+.week-navigation a,.week-navigation button {border-radius:50%;width:32px;height:32px;text-align:center;padding:0;font:24px/28px Arial}
 button:disabled {opacity:.55;cursor:not-allowed}
-button:enabled:hover,nav a:hover {opacity:.7}
+button:enabled:hover,.week-navigation a:hover {opacity:.7}
 img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;background:#f0efe9;border-radius:6px}
 .placeholder {display:grid;place-items:center;padding:10%;font-size:clamp(20px,2vw,30px);line-height:1.18;overflow-wrap:anywhere}
 .reflection h1 {font-size:clamp(40px,6vw,76px);text-wrap:balance}
