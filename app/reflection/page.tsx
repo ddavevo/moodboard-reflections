@@ -52,7 +52,7 @@ export default function Reflection({searchParams}: {
   const note = state.notes[noteIndex]
   return <main className="reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8">
     <div className="flex items-center justify-between gap-4">
-      <div><strong>Friday reflection</strong><p>{dates}</p></div>
+      <div><strong>Moodboard Reflections</strong><p>{dates}</p></div>
       {screen === 'takeaway' ? <TakeawayExit/> : note ? <button className="secondary" form="annotation"  value="exit" formNoValidate>Exit</button>
         : <a href={board} className="py-3">Exit</a>}
     </div>

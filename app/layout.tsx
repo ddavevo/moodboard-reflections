@@ -1,6 +1,6 @@
 import { Agentation } from 'agentation'
 import './style.css'
-export const metadata = {title:'Friday reflection'}
+export const metadata = {title:'Moodboard Reflections'}
 export default function Layout({children}: {children:React.ReactNode}) {
   return <html lang="en">
     <body>

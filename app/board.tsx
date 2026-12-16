@@ -24,7 +24,7 @@ export function Board({start,dates,weeks,result,view,pins,state,takeaway,simulat
   const simulationQuery = simulation ? '&simulation=true' : ''
   return <main className="mx-auto max-w-[1600px] px-[5vw] pb-20">
     <header className="flex flex-wrap items-center justify-between gap-4 py-7">
-      <strong>Friday reflection <span className="ml-3 font-normal text-stone-500">Board</span></strong>
+      <strong>Moodboard Reflections <span className="ml-3 font-normal text-stone-500">Board</span></strong>
       <div className="flex flex-wrap gap-3">
       {!simulation && <DataBackup/>}
       {completed ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week='+start+'&review=true'+simulationQuery}>Review reflection</a> : children}

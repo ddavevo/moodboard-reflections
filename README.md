@@ -1,4 +1,4 @@
-# Friday reflection
+# Moodboard Reflections
 
 ## Step 0 — inspect your channels
 
