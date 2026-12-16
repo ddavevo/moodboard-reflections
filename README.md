@@ -22,7 +22,7 @@ Keep the ignored `data/` directory for the SQLite database and downloaded previe
 
 ### Vercel preview
 
-With VERCEL=1, SQLite and previews use the temporary directory on each function instance. Requests can reach different instances, so imports, images and reflections may disappear even during one session. Use a persistent volume on a single server or migrate to a shared database and object storage before relying on saves. Local data is not deployed.
+With VERCEL=1, browsers load previews directly from the URLs supplied by Are.na. Expired or removed images may stop loading. SQLite still uses temporary storage on each function instance, so imports and reflections may disappear even during one session. Use a persistent volume on a single server or migrate to a shared database and object storage before relying on saves. Local data is not deployed.
 
 ## Step 2 — Reflection preview
 

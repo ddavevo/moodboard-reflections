@@ -1,9 +1,8 @@
-import { imageDirectory } from '../storage.ts'
+import { previewFiles } from '../storage.ts'
 import { SimulationReview } from './simulate/summary'
 import { WeekThumbnails } from './week-thumbnails'
 import { Takeaway, TakeawayExit } from './takeaway'
 import { Annotate } from './annotate'
-import { readdirSync } from 'node:fs'
 import { Narrow } from './narrow'
 import { redirect } from 'next/navigation'
 import { Sort } from './sort'
@@ -20,7 +19,7 @@ export default async function Reflection({searchParams}: {
   const start = monday(week)
   const board = '/?week=' + start
   if (process.env.NODE_ENV === 'development' && simulation === 'true' && review === 'true') {
-    return <SimulationReview board={board} files={readdirSync(imageDirectory)}/>
+    return <SimulationReview board={board} files={previewFiles()}/>
   }
   const state = sorting(start)
   const {completed,takeaway} = weekResult(start)
@@ -28,7 +27,7 @@ export default async function Reflection({searchParams}: {
     month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   }).formatRange(new Date(start), new Date(shift(start, 6)))
 
-  const files = readdirSync(imageDirectory)
+  const files = previewFiles()
   if (completed && review === 'true' && state.pins.length) {
     return <Walkthrough key={start} board={board} dates={dates} files={files}
       initial={takeaway} pins={state.pins.map(pin=>({...pin}))}

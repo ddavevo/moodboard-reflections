@@ -1,4 +1,4 @@
-import { imageDirectory, databasePath } from './storage.ts'
+import { imageDirectory, databasePath, temporaryStorage } from './storage.ts'
 import { channelBlocks } from './arena.ts'
 import { validSelection } from './selection.ts'
 import { blank, complete, type Annotation } from './annotation.ts'
@@ -132,7 +132,9 @@ export async function missingPinCount(start: string) {
 export async function importWeek(start: string) {
   if (weekResult(start).completed) return
   const pins = await arenaPins(start)
-  for (const pin of pins.values()) await cacheImage(pin.arena_block_id,pin.image_url)
+  if (!temporaryStorage) {
+    for (const pin of pins.values()) await cacheImage(pin.arena_block_id,pin.image_url)
+  }
 
   ensureWeeklyPins()
   db.exec('BEGIN IMMEDIATE')
