@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { writeFileSync } from 'node:fs'
-import { backup } from './app/history.ts'
-import { normalizeRanks } from './app/store.ts'
+import { backup } from '../app/_lib/history.ts'
+import { normalizeRanks } from '../app/_lib/store.ts'
 
 const db = new DatabaseSync('data/reflection.sqlite',{readOnly:true})
 db.exec('BEGIN')

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { backup } from './history'
-import { db, restore } from './store'
+import { backup } from '../_lib/history'
+import { db, restore } from '../_lib/store'
 
 export function DataBackup() {
   const dialog = useRef<HTMLDialogElement>(null)

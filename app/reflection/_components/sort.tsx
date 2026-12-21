@@ -1,5 +1,5 @@
-import { Preview } from '../preview'
-import type { sorting } from '../store'
+import { Preview } from '../../_components/preview'
+import type { sorting } from '../../_lib/store'
 
 export function Sort({state,submit,readOnly=false}:{submit?:(data:FormData)=>void,readOnly?:boolean,state:Pick<ReturnType<typeof sorting>,'pins'|'position'|'categories'>}) {
   const {pins,position,categories} = state

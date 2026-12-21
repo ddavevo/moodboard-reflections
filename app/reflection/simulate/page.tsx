@@ -3,10 +3,10 @@
 import { use } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { notFound } from 'next/navigation'
-import { pinsFor, db } from '../../store'
-import { WeekPicker } from './week-picker'
-import { monday, shift } from '../../week'
-import { Walkthrough } from '../walkthrough'
+import { pinsFor, db } from '../../_lib/store'
+import { WeekPicker } from './_components/week-picker'
+import { monday, shift } from '../../_lib/week'
+import { Walkthrough } from '../_components/walkthrough'
 
 export default function Simulate({searchParams}:{searchParams:Promise<{week?:string|string[]}>}) {
   if (process.env.NODE_ENV !== 'development') notFound()

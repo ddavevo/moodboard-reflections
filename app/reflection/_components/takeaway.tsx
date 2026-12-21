@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { saveTakeaway, move, finish } from './actions'
-import { steps } from './steps'
+import { saveTakeaway, move, finish } from '../_lib/actions'
+import { steps } from '../_lib/steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
 export function TakeawayExit() {

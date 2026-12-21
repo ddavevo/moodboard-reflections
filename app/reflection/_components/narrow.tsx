@@ -1,5 +1,5 @@
-import type { sorting } from '../store'
-import { Preview } from '../preview'
+import type { sorting } from '../../_lib/store'
+import { Preview } from '../../_components/preview'
 
 export function Narrow({state,submit,readOnly=false}:{submit?:(data:FormData)=>void,readOnly?:boolean,state:Pick<ReturnType<typeof sorting>,'groups'|'group'|'groupIndex'|'selected'|'maximum'|'top'>}) {
   const {groups,group,groupIndex,selected,maximum,top} = state

@@ -1,4 +1,4 @@
-import { channelBlocks } from './app/arena.ts'
+import { channelBlocks } from '../app/_lib/arena.ts'
 
 try {
   let count = 0

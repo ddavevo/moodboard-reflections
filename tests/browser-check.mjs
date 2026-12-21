@@ -2,7 +2,7 @@ import { chromium, expect } from '@playwright/test'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { emptyWeek, sorting } from './app/store.ts'
+import { emptyWeek, sorting } from '../app/_lib/store.ts'
 
 const profile = mkdtempSync(join(tmpdir(),'friday-test-'))
 const origin = 'http://127.0.0.1:3015'

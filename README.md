@@ -6,7 +6,7 @@ Use Node.js 25.8 or newer. No packages are required.
 
 1. Copy `.env.example` to `.env.local` if the local file is missing.
 2. Set `ARENA_TOKEN` to a [personal access token](https://www.are.na/developers) with read access. Keep this file private.
-3. Run `node --env-file=.env.local inspect.mjs` from this directory.
+3. Run `node --env-file=.env.local scripts/inspect.mjs` from this directory.
 
 The script prints your connections by channel, skipping nested channels. Each import discovers your channels automatically. To limit imports, set `ARENA_CHANNEL_SLUGS=typography,illustration` with your preferred slugs. Leave it blank for discovery. The legacy `ARENA_CHANNEL_SLUG` applies only when the plural setting is absent. Missing previews appear as null. Output can include private URLs. Nothing is imported or saved. Weekly import starts in Step 1.
 
@@ -24,7 +24,7 @@ The board saves each week in IndexedDB on this browser and origin. Use the same 
 
 Use **Data & backup → Export JSON** to keep a private copy. **Import JSON** validates a versioned file and replaces all weeks after confirmation. Export before switching sites or browsers. The displayed size estimates the JSON payload. The last export date records a download request, not whether the file was retained.
 
-For existing local SQLite boards, run `node export-sqlite.mjs` from the repo. Import the resulting private `data/friday-*.json` file on the desired site. The script opens SQLite read-only. No history is bundled in the app.
+For existing local SQLite boards, run `node scripts/export-sqlite.mjs` from the repo. Import the resulting private `data/friday-*.json` file on the desired site. The script opens SQLite read-only. No history is bundled in the app.
 
 The server uses ARENA_TOKEN to fetch pin metadata. Protect the deployment before adding a personal token. Anyone with site access can request imports from the configured channels. Previews load from remote URLs and may expire. Backups contain private links and notes, with no image files or API token.
 
@@ -62,3 +62,10 @@ Combined runs keep the newest occurrence of each pin. **Change weeks** discards 
 Direct links accept repeated dates, for example `?week=2026-12-14&week=2026-12-07`.
 Empty weeks use three sample pins. Each run starts with unsorted pins and blank answers.
 Progress lives in the tab, including completion. Reload to start over. Production returns 404.
+
+## Project structure
+
+- `app/page.tsx`, `app/reflection/page.tsx` and `app/reflection/simulate/page.tsx` define the three routes.
+- Each route keeps its UI in `_components/` and supporting logic in `_lib/` where needed. Shared components and logic live in `app/_components/` and `app/_lib/`.
+- `scripts/` contains the channel inspection and SQLite export utilities. Run them from the repository root.
+- `tests/` contains the import tests and browser check. Run the import tests with `node --test tests/import-week.test.mjs`.

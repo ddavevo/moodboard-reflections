@@ -1,10 +1,10 @@
 import { DataBackup } from './data-backup'
-import { Recap } from './reflection/recap'
+import { Recap } from '../reflection/_components/recap'
 import { SavedWeeks } from './saved-weeks'
 import { Preview } from './preview'
 import type { ComponentProps, ReactNode } from 'react'
-import type { pinsFor } from './store'
-import { monday, shift } from './week'
+import type { pinsFor } from '../_lib/store'
+import { monday, shift } from '../_lib/week'
 
 export type BoardProps = {
   start:string, dates:string, weeks:ComponentProps<typeof SavedWeeks>['weeks'],

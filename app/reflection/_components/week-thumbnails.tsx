@@ -1,5 +1,5 @@
-import { Preview } from '../preview'
-import type { sorting } from '../store'
+import { Preview } from '../../_components/preview'
+import type { sorting } from '../../_lib/store'
 
 export function WeekThumbnails({state}:{state:Pick<ReturnType<typeof sorting>,'top'>}) {
   return <div className="week-thumbnails" role="region" tabIndex={0} aria-label="This week’s prioritized pins by category">

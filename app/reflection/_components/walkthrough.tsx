@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { blank, complete, type Annotation } from '../annotation'
-import { validSelection } from '../selection'
-import type { sorting } from '../store'
+import { blank, complete, type Annotation } from '../../_lib/annotation'
+import { validSelection } from '../../_lib/selection'
+import type { sorting } from '../../_lib/store'
 import { AnnotationFields } from './annotate'
 import { Narrow } from './narrow'
 import { Sort } from './sort'

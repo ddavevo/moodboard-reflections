@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import 'fake-indexeddb/auto'
-import { arenaPins } from './app/import-pins.ts'
-import { db, emptyWeek, importWeek, missingPinCount, pinsFor, restore, sorting } from './app/store.ts'
-import { blank } from './app/annotation.ts'
+import { arenaPins } from '../app/_lib/import-pins.ts'
+import { db, emptyWeek, importWeek, missingPinCount, pinsFor, restore, sorting } from '../app/_lib/store.ts'
+import { blank } from '../app/_lib/annotation.ts'
 
 test('weekly imports isolate saves and preserve existing pin references',async t=>{
   const start = '2026-12-07'

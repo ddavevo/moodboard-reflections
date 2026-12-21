@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState, type ComponentProps } from 'react'
-import { Board, type BoardProps } from '../../board'
-import { Walkthrough } from '../walkthrough'
+import { Board, type BoardProps } from '../../../_components/board'
+import { Walkthrough } from '../../_components/walkthrough'
 
 type Simulation = Pick<ComponentProps<typeof Walkthrough>, 'pins'|'categories'|'dates'> & {
   takeaway:string

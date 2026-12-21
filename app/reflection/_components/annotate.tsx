@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { complete, type Annotation } from '../annotation'
-import type { sorting } from '../store'
-import { Preview } from '../preview'
-import { move, saveDraft } from './actions'
+import { complete, type Annotation } from '../../_lib/annotation'
+import type { sorting } from '../../_lib/store'
+import { Preview } from '../../_components/preview'
+import { move, saveDraft } from '../_lib/actions'
 
 const questions = [
   ['creative_language','What is the creative language or decision?'],

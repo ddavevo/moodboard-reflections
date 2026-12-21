@@ -1,5 +1,5 @@
-import { update, sorting, normalizeRanks } from '../store.ts'
-import { complete, type Annotation } from '../annotation.ts'
+import { update, sorting, normalizeRanks } from '../../_lib/store.ts'
+import { complete, type Annotation } from '../../_lib/annotation.ts'
 
 export async function begin(start:string) {
   await update(start,w=>{ if (w.pins.some(p=>p.active)) w.saved ??= 'sort' })

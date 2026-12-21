@@ -2,13 +2,13 @@
 
 import { use } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, emptyWeek, importWeek, missingPinCount, pinsFor, sorting } from './store'
-import { arenaPins } from './import-pins'
-import { PinImport } from './pin-import'
-import { Board } from './board'
-import { SimulationBoard } from './reflection/simulate/summary'
-import { begin } from './reflection/actions'
-import { monday, shift } from './week'
+import { db, emptyWeek, importWeek, missingPinCount, pinsFor, sorting } from './_lib/store'
+import { arenaPins } from './_lib/import-pins'
+import { PinImport } from './_components/pin-import'
+import { Board } from './_components/board'
+import { SimulationBoard } from './reflection/simulate/_components/summary'
+import { begin } from './reflection/_lib/actions'
+import { monday, shift } from './_lib/week'
 
 async function check(start:string) {
   try {
