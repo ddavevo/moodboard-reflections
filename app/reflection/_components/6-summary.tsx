@@ -1,7 +1,7 @@
 import type { sorting } from '../../_lib/store'
 import { Preview } from '../../_components/preview'
 
-export function Recap({state,takeaway}:{
+export function Summary({state,takeaway}:{
   state:Pick<ReturnType<typeof sorting>,'notes'|'top'>, takeaway:string
 }) {
   return <section className="recap py-10">

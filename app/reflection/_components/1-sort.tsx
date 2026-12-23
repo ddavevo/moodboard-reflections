@@ -2,10 +2,7 @@ import { mountBoard } from './sorting/board'
 import './sorting/workspace.css'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { sorting } from '../../_lib/store'
-import { Preview } from '../../_components/preview'
-
 import type { Group, Layout } from '../../_lib/history'
-export type { Group }
 type Pins = ReturnType<typeof sorting>['pins']
 
 type Props = {
@@ -15,7 +12,7 @@ type Props = {
   persist?:(groups:Group[],layout:Layout)=>void
 }
 
-export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
+export function Sort({pins,groups,layout,commit,persist,hidden,flush}:Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(()=>({pins,groups,layout}))
   const root = useRef<HTMLElement>(null)
@@ -98,34 +95,4 @@ function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
     {c.selected>0 && c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
     <button className="on" disabled={c.selected>0} onClick={c.advance}>Continue</button>
   </footer>
-}
-
-export function GroupChoices({groups,pins,select,rename}:{groups:Group[],pins:Pins,
-  select?:(id:number)=>void,rename:(uid:string,name:string)=>void}) {
-  const colors=['#2464cf','#8645c4','#d45517','#398142','#c9336b','#00837c','#ab7507','#494ba6']
-  const full=groups.filter(g=>g.rank).length>=3
-  return <section className="my-auto py-10">
-    <p>Step 2 of 5</p>
-    <h1 className="my-3">Choose {['','one group','one or two groups','three groups'][Math.min(groups.length,3)]}</h1>
-    {select && <p>Name each selected group before continuing. Select again to undo.</p>}
-    <div className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-      {groups.map((g,i)=><div key={g.uid}>
-        <button className="secondary w-full" aria-pressed={!!g.rank} disabled={!select||full&&!g.rank}
-          onClick={()=>select?.(i+1)}>
-          <span style={{color:colors[g.icon>>3],fontSize:20}}>{'■▲◆●✚⬢★◐'[g.icon%8]}</span>
-          {g.rank && ' ✓ '+g.rank} {g.name} · {g.ids.length} {g.ids.length===1?'pin':'pins'}
-          <span className="mt-2 grid grid-cols-3 gap-1">
-            {g.ids.slice(0,3).map(id=>{
-              const pin=pins.find(p=>p.id===id)!
-              return <span className="truncate" key={id}><Preview src={pin.image_url} title={pin.title||pin.type}/></span>
-            })}
-          </span>
-        </button>
-        {select && g.rank && <label className="mt-2 block">Group name
-          <input className="block w-full rounded border p-2" required defaultValue={g.name}
-            onChange={e=>rename(g.uid,e.target.value)} placeholder="What connects these pins?"/>
-        </label>}
-      </div>)}
-    </div>
-  </section>
 }

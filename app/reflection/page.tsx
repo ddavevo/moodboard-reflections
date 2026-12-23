@@ -4,11 +4,12 @@ import { use, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { SimulationReview } from './simulate/_components/summary'
 import { WeekThumbnails } from './_components/week-thumbnails'
-import { Takeaway, TakeawayExit } from './_components/takeaway'
-import { Annotate } from './_components/annotate'
-import { Narrow } from './_components/narrow'
+import { Takeaway, TakeawayExit } from './_components/5-takeaway'
+import { Reflect } from './_components/4-reflect'
+import { Prioritize } from './_components/3-prioritize'
 import { redirect } from 'next/navigation'
-import { Studio, GroupChoices } from './_components/visual'
+import { Sort } from './_components/1-sort'
+import { Narrow } from './_components/2-narrow'
 import type { Group, Layout } from '../_lib/history'
 import { sorting, groupsFor, update, db, emptyWeek } from '../_lib/store'
 import { monday, shift } from '../_lib/week'
@@ -86,7 +87,7 @@ export default function Reflection({searchParams}: {
         <button className="secondary" onClick={exit}>Exit</button>
       </div>
     </header>
-    <Studio key={start+':'+pins.map(p=>p.id).join(',')} pins={pins}
+    <Sort key={start+':'+pins.map(p=>p.id).join(',')} pins={pins}
       groups={current.visual ?? []} layout={current.layout} hidden={false}
       flush={flush} persist={saveBoard} commit={(groups,layout)=>saveBoard(groups,layout,true)}/>
   </main>
@@ -110,9 +111,9 @@ export default function Reflection({searchParams}: {
     {screen === 'takeaway' ? <Takeaway key={start} start={start} initial={takeaway}>
       <WeekThumbnails state={state}/>
     </Takeaway> :
-    note ? <Annotate key={screen} start={start} item={{...note, pin:{...note.pin}, draft:{...note.draft}}} number={noteIndex+1}
+    note ? <Reflect key={screen} start={start} item={{...note, pin:{...note.pin}, draft:{...note.draft}}} number={noteIndex+1}
       total={state.notes.length} src={note.pin.image_url}/> : <>
-    {screen==='categories' ? <GroupChoices groups={current.visual ?? []} pins={pins}
+    {screen==='categories' ? <Narrow groups={current.visual ?? []} pins={pins}
       select={id=>{
         const form=new FormData()
         form.set('pick',String(id))
@@ -121,7 +122,7 @@ export default function Reflection({searchParams}: {
       rename={(uid,name)=>track(()=>update(start,w=>{
         const group=w.visual?.find(g=>g.uid===uid)
         if(group) group.name=name
-      }))}/> : <Narrow submit={data=>track(()=>pick(start,screen,data))} state={state}/>}
+      }))}/> : <Prioritize submit={data=>track(()=>pick(start,screen,data))} state={state}/>}
     <form action={move.bind(null,start,screen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
       <button className="secondary" name="direction" value="back">Back</button>
       <p aria-live="polite" className="text-center">{selected.length} of {maximum} selected · {feedback}</p>

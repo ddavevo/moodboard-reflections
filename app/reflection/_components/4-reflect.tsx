@@ -20,7 +20,7 @@ type Props = {
   src:string|null
 }
 
-export function Annotate({start,item,number,total,src}:Props) {
+export function Reflect({start,item,number,total,src}:Props) {
   const {key} = item
   const [draft,setDraft] = useState(item.draft)
   const [status,setStatus] = useState('Autosave on')
@@ -75,7 +75,7 @@ export function Annotate({start,item,number,total,src}:Props) {
   }
 
   return <form id="annotation" onSubmit={navigate} className="annotation flex flex-1 flex-col">
-    <AnnotationFields item={item} number={number} total={total} src={src} draft={draft} edit={edit} leaving={leaving}/>
+    <ReflectFields item={item} number={number} total={total} src={src} draft={draft} edit={edit} leaving={leaving}/>
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
       <button className="secondary" value="back" formNoValidate disabled={leaving}>Back</button>
       <p role="status">{status}</p>
@@ -111,7 +111,7 @@ function navigateFields(event:KeyboardEvent<HTMLFieldSetElement>) {
   }
 }
 
-export function AnnotationFields({item,number,total,src,draft,edit,leaving}:Omit<Props,'start'> & {
+export function ReflectFields({item,number,total,src,draft,edit,leaving}:Omit<Props,'start'> & {
   draft:Annotation, edit:(change:Partial<Annotation>)=>void, leaving:boolean
 }) {
   const {pin,category} = item

@@ -1,16 +1,18 @@
 'use client'
 
-import { Studio, GroupChoices, type Group } from './visual'
+import type { Group } from '../../_lib/history'
+import { Sort } from './1-sort'
+import { Narrow } from './2-narrow'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Recap } from './recap'
+import { Summary } from './6-summary'
 import { blank, complete, type Annotation } from '../../_lib/annotation'
 import { validSelection } from '../../_lib/selection'
 import { visualState, type sorting } from '../../_lib/store'
-import { AnnotationFields } from './annotate'
-import { Narrow } from './narrow'
+import { ReflectFields } from './4-reflect'
+import { Prioritize } from './3-prioritize'
 
-import { TakeawayFields } from './takeaway'
+import { TakeawayFields } from './5-takeaway'
 import { WeekThumbnails } from './week-thumbnails'
 
 type State = ReturnType<typeof sorting>
@@ -87,7 +89,7 @@ export function Walkthrough(props:Props) {
       <button onClick={finishSimulation}>Retry opening on board</button>
       <a className="ml-4" href={board}>Back to Board</a>
     </div>}
-    <Recap state={state} takeaway={text}/>
+    <Summary state={state} takeaway={text}/>
   </main>
 
   return <main className={simulation && step===0 ? 'reflection flex h-dvh flex-col' :
@@ -99,7 +101,7 @@ export function Walkthrough(props:Props) {
         <a href={board}>Back to Board</a>
       </div>
     </div>
-    {simulation && <Studio pins={pins} hidden={step!==0} groups={visual}
+    {simulation && <Sort pins={pins} hidden={step!==0} groups={visual}
       commit={next=>{setVisual(next);go('categories')}}/>}
     {(!simulation || step!==0) && <>
     {simulation ? <div className="mt-6 h-1 bg-stone-200" role="progressbar" aria-label="Reflection progress"
@@ -110,11 +112,11 @@ export function Walkthrough(props:Props) {
         <button key={label} className={step===i ? '' : 'secondary'} aria-current={step===i ? 'step' : undefined}
           disabled={!sections[i].length} onClick={()=>go(sections[i][0])}>{label}</button>)}
     </nav>}
-    {step===1 ? <GroupChoices groups={visual} pins={pins} select={simulation?toggleId:undefined}
+    {step===1 ? <Narrow groups={visual} pins={pins} select={simulation?toggleId:undefined}
         rename={(uid,name)=>setVisual(visual.map(g=>g.uid===uid?{...g,name}:g))}/> :
-      step<=2 ? <Narrow state={state} readOnly={!simulation} submit={simulation ? toggle : undefined}/> :
+      step<=2 ? <Prioritize state={state} readOnly={!simulation} submit={simulation ? toggle : undefined}/> :
       note ? <div className="annotation flex flex-1 flex-col">
-        <AnnotationFields key={current} item={note} number={noteIndex+1} total={notes.length}
+        <ReflectFields key={current} item={note} number={noteIndex+1} total={notes.length}
           src={note.pin.image_url} leaving={!simulation} draft={note.draft}
           edit={change=>setDrafts({...drafts,[note.pin.id]:{...note.draft,...change}})}/>
       </div> : <TakeawayFields text={text} busy={!simulation} edit={setText}>

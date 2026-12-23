@@ -1,5 +1,5 @@
 import { DataBackup } from './data-backup'
-import { Recap } from '../reflection/_components/recap'
+import { Summary } from '../reflection/_components/6-summary'
 import { SavedWeeks } from './saved-weeks'
 import { Preview } from './preview'
 import type { ComponentProps, ReactNode } from 'react'
@@ -12,7 +12,7 @@ export type BoardProps = {
 }
 
 export function Board({start,dates,weeks,result,view,pins,state,takeaway,simulation,pinImport,children}:BoardProps & {
-  pins:ReturnType<typeof pinsFor>, state:ComponentProps<typeof Recap>['state'] | null,
+  pins:ReturnType<typeof pinsFor>, state:ComponentProps<typeof Summary>['state'] | null,
   takeaway:string, simulation?:boolean, pinImport?:ReactNode, children?:ReactNode
 }) {
   const completed = !!state
@@ -68,7 +68,7 @@ export function Board({start,dates,weeks,result,view,pins,state,takeaway,simulat
     {result==='saved' && <p role="status" className="mb-5">Import complete.</p>}
     {!pins.length && <p className="py-24 text-center">{result==='saved'?'No pins were saved this week.':'No saved pins for this week. Select Import week to fetch them from Are.na.'}</p>}
     {summary && state ? <div className="max-w-4xl">
-      <Recap state={state} takeaway={takeaway}/>
+      <Summary state={state} takeaway={takeaway}/>
     </div> : priorityPins.length ? <>
       <section>
         <h2 className="mb-4 text-xl font-semibold">Prioritized pins</h2>
