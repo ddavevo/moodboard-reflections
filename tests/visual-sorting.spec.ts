@@ -34,10 +34,11 @@ test('overlapping groups share a single annotation',async ({page:p})=>{
  for (const field of await p.locator('main textarea').all()) await field.fill('Test observation')
  await p.getByLabel('No',{exact:true}).check()
  await btn(p,'Next').click()
- await p.locator('main textarea').fill('My takeaway')
- await p.route('**/*simulation=true*',route=>route.fulfill({contentType:'text/html',body:'Done'}))
+ await p.locator('main textarea').fill('I noticed recurring shapes')
  await btn(p,'Complete week').click()
  await p.waitForURL(/result=completed/)
+ await expect(p.getByRole('link',{name:'Summary',exact:true})).toHaveAttribute('aria-current','page')
+ await expect(p.getByText('I noticed recurring shapes',{exact:true})).toBeVisible()
  const summary=await p.evaluate(()=>{
    const key=Object.keys(sessionStorage).find(k=>k.startsWith('simulation:'))!
    return JSON.parse(sessionStorage.getItem(key)!)

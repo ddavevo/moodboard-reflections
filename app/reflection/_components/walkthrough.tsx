@@ -74,7 +74,7 @@ export function Walkthrough(props:Props) {
       setError(true)
       return
     }
-    window.location.assign(board+'&simulation=true&result=completed')
+    window.location.assign(board+'&simulation=true&view=summary&result=completed')
   }
 
   function toggle(data:FormData) {
