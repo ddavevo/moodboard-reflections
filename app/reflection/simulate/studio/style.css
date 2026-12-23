@@ -1,0 +1,95 @@
+main.free{overflow:hidden}.free .pin b{max-width:100%;overflow:hidden;white-space:nowrap}
+main.free{cursor:crosshair;user-select:none;overscroll-behavior:none}
+.free.hand,.free.hand *{cursor:grab!important}
+.free.panning,.free.panning *{cursor:grabbing!important}
+.marquee{position:absolute;pointer-events:none;border:1px solid #bf451d;background:#dd622421;z-index:9}
+main.free .pin{touch-action:none}
+.stripPin{position:relative;flex:0 0 62px}
+.stripPin img{display:block}
+.stripActions{display:flex;position:absolute;right:2px;top:2px;gap:3px;opacity:0;pointer-events:none}
+.stripPin:hover .stripActions,.stripPin:focus-within .stripActions{opacity:1;pointer-events:auto}
+.lane .stripActions button{min-width:0;width:27px;height:27px;border:0;border-radius:50%;padding:0;box-shadow:0 1px 4px #0004;font:20px/27px Arial;background:#fffefa}
+.lane .stripActions button:hover,.lane .stripActions button:focus-visible{background:#26392f;color:white}
+.lane .stripActions button:last-child:hover{background:#ac3619}
+@media(hover:none),(pointer:coarse){.stripActions{opacity:1;pointer-events:auto}}
+.pin .membership{cursor:help}
+.pin .membership:hover{background:#26392f;color:white}
+#membershipTip{position:fixed;z-index:50;max-width:min(290px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:#25352d;color:#fffefa;box-shadow:0 4px 16px #0002;border-radius:8px;padding:5px 12px;font:14px/1.4 Arial;overflow-wrap:anywhere}
+#membershipTip{width:220px;padding:4px 9px 4px 12px;font-size:13px}
+#membershipTip div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;min-height:30px}
+#membershipTip div+div{border-top:1px solid #ffffff29}
+#membershipTip button{
+ appearance:none;position:relative;display:grid;place-items:center;flex:0 0 20px;
+ width:20px;min-width:20px;height:20px;min-height:20px;padding:0;margin:0;
+ border:0;border-radius:5px;font:600 15px/1 Arial,sans-serif;
+ background:#f5f5ee;color:#192920;
+}
+#membershipTip button::after{content:"";position:absolute;inset:-4px}
+#membershipTip button.plus:is(:hover,:focus-visible){background:#bde9c5;color:#12331a}
+#membershipTip button.minus:is(:hover,:focus-visible){background:#ffd1c0;color:#631c0d}
+#membershipTip button:focus-visible{outline:2px solid white;outline-offset:2px}
+#rail{display:block;padding:0;max-height:none}
+#rail:not(:empty){padding:0;border-top:1px solid #dadbd2}
+.chips{display:flex;overflow:auto;gap:8px;padding:9px 3vw}
+.chip[aria-pressed=true]{background:#26392f;color:white;border-color:#26392f}
+.tray{display:flex;align-items:center;gap:14px;padding:6px 3vw;background:#f2f1ea;border-bottom:1px solid #deded4}
+.tray .lane{flex:1;min-width:0;border:none;padding:5px;min-height:88px}
+.tray .lane img{display:block}
+.tray .tools{width:174px}
+.tools input{box-sizing:border-box;width:100%;font:18px Georgia;background:transparent;border:1px solid transparent;cursor:text;padding:6px}
+.tools input:hover,.tools input:focus{background:white;border-color:#ccc}
+.tools input::placeholder{color:#474a40}
+.tools button,.closeStrip{background:none;border:none;font-size:13px;padding:6px;color:#444b41}
+.closeStrip{font-size:24px}
+.tools button:hover,.closeStrip:hover{background:#e1e2d9}
+.target{flex:none;white-space:nowrap;color:#646c60;font-size:13px;border:1px dashed #acaea4;border-radius:5px;padding:20px 14px}
+.pin.member:not(.sel){outline:2px solid #477b65;outline-offset:2px}
+#rail .over{background:#d1e8d9!important;color:#24382c}
+@media(max-width:650px){.tray{gap:4px;padding:2px}.tray .tools{width:127px}.tools button{font-size:11px;padding:3px}.tools input{font-size:15px}}
+.pin.tiny button{display:none}
+.free .pin.tiny b{font-size:9px;padding:1px 3px;bottom:1px;left:1px}
+.dragPreview{pointer-events:none;position:fixed;top:0;left:0;z-index:100;width:56px;opacity:.88;box-shadow:0 4px 12px #0004}
+#board.group-open .pin:not(.member) > img{opacity:.32}
+#board.group-open .pin:not(.member):is(:hover,:focus-within,.sel) > img{opacity:.75}
+@media(prefers-reduced-motion:no-preference){#board .pin > img{transition:opacity .14s ease}}
+.mark{display:inline-block;flex:none;width:1em;height:1em;background:var(--tone);vertical-align:middle;pointer-events:none}
+.f0{border-radius:15%}
+.f1{clip-path:polygon(50% 0,100% 97%,0 97%)}
+.f2{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.f3{border-radius:50%}
+.f4{clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.f5{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.f6{clip-path:polygon(50% 0,64% 33%,100% 36%,72% 61%,81% 98%,50% 77%,19% 98%,28% 61%,0 36%,36% 33%)}
+.f7{border-radius:100% 100% 0 0;transform:scaleY(.78)}
+.identity,.groupTitle,.examples,.chip,.pin b.membership{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
+.groupTitle{display:flex;gap:1px}
+.groupTitle input{min-width:0}
+.tools .iconEdit{font-size:21px;line-height:1;padding:6px;cursor:pointer}
+.total{font-size:12px;margin-left:3px}
+.chip[aria-pressed=true]{background:#fffefa;color:#20251d;border-color:#26392f;box-shadow:inset 0 0 0 1px #26392f}
+.pin.member:not(.sel){outline-color:var(--active)}
+.pin b.membership,.pin b.membership:hover{gap:4px;background:#fffefa;color:#282e27;font:600 11px Arial;padding:6px;box-shadow:0 1px 4px #0002}
+.pin b.membership:hover{outline:1px solid #333}
+.pin .membership .mark{font-size:12px}
+.free .pin.tiny .mark{font-size:7px}
+#membershipTip .mark{border:0;background:var(--tone);font-size:15px;filter:brightness(1.5)}
+#membershipTip .identity{vertical-align:middle}
+.examples{gap:3px;margin-left:14px}
+.examples img{width:27px;border-radius:2px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatches button{padding:10px;font-size:21px;line-height:1}
+.swatches button[aria-pressed=true]{border-color:#26392f;box-shadow:inset 0 0 0 1px #26392f}
+.groupPair{display:flex;flex:none;align-items:stretch}
+.groupPair .chip{border-radius:8px 0 0 8px;border-right:0;box-shadow:none}
+.groupPair .more{border-radius:0 8px 8px 0;padding:0 9px;letter-spacing:1px;color:#454b42;font-size:10px}
+.groupPair:has([aria-pressed=true]){outline:1px solid #26392f;outline-offset:-1px;border-radius:8px}
+#groupActions{position:fixed;inset:auto;margin:0;width:190px;box-sizing:border-box;padding:5px;border:1px solid #deded4;border-radius:12px;background:#fffefa;box-shadow:0 6px 24px #20251d24}
+#groupActions button{display:block;text-align:left;width:100%;border:none;font-size:14px;padding:10px}
+#groupActions button:last-child{color:#a52320;border-top:1px solid #ebeae2}
+#groupActions button:last-child:hover{background:#ffefec}
+dialog.removal{width:min(410px,92vw);overflow-wrap:anywhere;color:#242820}
+.removal h2{margin:0 0 18px}
+.removal p{line-height:1.5;margin:14px 0 24px}
+.removal div{display:flex;justify-content:flex-end;gap:8px}
+.removal .danger{background:#ae2722;color:white;border-color:transparent}
+.removal .danger:hover{background:#911d18}

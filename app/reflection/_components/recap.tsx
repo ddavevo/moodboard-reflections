@@ -17,10 +17,10 @@ export function Recap({state,takeaway}:{
     </ul>
     {state.top.map(category=><section key={category.id}>
       <h2>{category.name}</h2>
-      {state.notes.filter(n=>n.pin.category_id===category.id).map(({pin,draft})=>{
+      {state.notes.filter(n=>category.pins.some(p=>p.id===n.pin.id && p.rank)).map(({pin,draft})=>{
         const src = pin.image_url
         const title = pin.title || pin.type
-        return <article key={pin.id} id={'pin-'+pin.id} className="grid gap-7 border-t border-stone-200 py-7 sm:grid-cols-2">
+        return <article key={pin.id} id={pin.category_id===category.id?'pin-'+pin.id:undefined} className="grid gap-7 border-t border-stone-200 py-7 sm:grid-cols-2">
           <figure>
             <Preview src={src} title={title}/>
             {src && <figcaption className="mt-3">{title}</figcaption>}
