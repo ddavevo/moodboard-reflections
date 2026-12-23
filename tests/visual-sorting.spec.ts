@@ -1,8 +1,27 @@
 import {test,expect,type Page,type FrameLocator} from '@playwright/test'
 
-test('overlapping groups share a single annotation',async ({page:p})=>{
+for (const retry of [false,true]) test('overlapping groups share a single annotation'+(retry?' after storage retry':''),async ({page:p})=>{
  test.setTimeout(120000)
+ await p.setViewportSize({width:1079,height:727})
+ const weeks=['2026-12-21','2026-12-14','2026-12-07']
  await p.goto('http://127.0.0.1:3000/reflection/simulate')
+ await expect(p.getByTitle('Visual sorting')).toBeAttached()
+ await p.evaluate(starts=>new Promise<void>((resolve,reject)=>{
+   const request=indexedDB.open('friday-reflection')
+   request.onsuccess=()=>{
+     const tx=request.result.transaction('weeks','readwrite')
+     starts.forEach((start,i)=>tx.objectStore('weeks').put({
+       start,saved:null,completedAt:null,takeaway:'',categories:[],
+       pins:[{id:1,arena_block_id:i+1,title:'Pin '+i,type:'Text',active:true,
+         created_at:start,source_url:null,image_url:null,category_id:null,rank:null}]
+     }))
+     tx.oncomplete=()=>resolve()
+     tx.onabort=()=>reject(tx.error)
+   }
+   request.onerror=()=>reject(request.error)
+ }),weeks)
+ await p.goto('http://127.0.0.1:3000/reflection/simulate?week='+weeks.join('&week='))
+ await expect(p.getByText('3 weeks combined')).toBeVisible()
  const f=p.frameLocator('iframe[title="Visual sorting"]')
  const btn=(s:Page | FrameLocator,name:string)=>s.getByRole('button',{name,exact:true})
  const pin=f.locator('[data-pin]').first()
@@ -35,8 +54,17 @@ test('overlapping groups share a single annotation',async ({page:p})=>{
  await p.getByLabel('No',{exact:true}).check()
  await btn(p,'Next').click()
  await p.locator('main textarea').fill('I noticed recurring shapes')
- await btn(p,'Complete week').click()
- await p.waitForURL(/result=completed/)
+ if (retry) {
+   await p.evaluate(()=>{
+     Object.defineProperty(sessionStorage,'setItem',{configurable:true,value:()=>{throw new Error('Full')}})
+   })
+   await btn(p,'Complete week').click()
+   await expect(p.getByText('I noticed recurring shapes',{exact:true})).toBeVisible()
+   await p.evaluate(()=>Reflect.deleteProperty(sessionStorage,'setItem'))
+   await btn(p,'Retry opening on board').click()
+ } else await btn(p,'Complete week').click()
+ await expect(p).toHaveURL(/result=completed/,{timeout:15000})
+ await expect(p.getByRole('heading',{name:'3 weeks combined'})).toBeVisible()
  await expect(p.getByRole('link',{name:'Summary',exact:true})).toHaveAttribute('aria-current','page')
  await expect(p.getByText('I noticed recurring shapes',{exact:true})).toBeVisible()
  const summary=await p.evaluate(()=>{

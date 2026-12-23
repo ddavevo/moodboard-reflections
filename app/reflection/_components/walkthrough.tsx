@@ -2,6 +2,8 @@
 
 import { Studio, GroupChoices, type Group } from '../simulate/_components/visual'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Recap } from './recap'
 import { blank, complete, type Annotation } from '../../_lib/annotation'
 import { validSelection } from '../../_lib/selection'
 import type { sorting } from '../../_lib/store'
@@ -28,7 +30,8 @@ export function Walkthrough(props:Props) {
   const studio = simulation || !!props.visual
   const [drafts,setDrafts] = useState(props.drafts)
   const [text,setText] = useState(props.initial)
-  const [error,setError] = useState(false)
+  const router = useRouter()
+  const [result,setResult] = useState<'opening'|'storage-error' | null>(null)
   const [current,go] = useState(simulation?'studio':props.visual?'categories':'sort:'+pins[0].id)
   const groups = studio ? visual.map((g,i)=>({
     id:i+1,name:g.name.trim(),rank:g.rank,is_misc:0,
@@ -71,10 +74,11 @@ export function Walkthrough(props:Props) {
         dates,takeaway:text,pins,categories,visual,state:{notes,top}
       }))
     } catch {
-      setError(true)
+      setResult('storage-error')
       return
     }
-    window.location.assign(board+'&simulation=true&view=summary&result=completed')
+    setResult('opening')
+    router.replace(board+'&simulation=true&view=summary&result=completed')
   }
 
   function toggle(data:FormData) {
@@ -91,6 +95,16 @@ export function Walkthrough(props:Props) {
       ? i+1===group.id ? {...g,picks:ids} : g
       : {...g,rank:rank(i+1),picks:ids.includes(i+1)?g.picks:[]}))
   }
+
+  if (result) return <main className="mx-auto max-w-4xl px-6 py-8">
+    <h1>{dates}</h1>
+    {result==='storage-error' && <div role="alert">
+      <p>This summary is only available here because browser session storage is unavailable.</p>
+      <button onClick={finishSimulation}>Retry opening on board</button>
+      <a className="ml-4" href={board}>Back to Board</a>
+    </div>}
+    <Recap state={state} takeaway={text}/>
+  </main>
 
   return <main className={simulation && step===0 ? 'reflection flex h-dvh flex-col' :
     'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
@@ -123,7 +137,6 @@ export function Walkthrough(props:Props) {
       </div> : <TakeawayFields text={text} busy={!simulation} edit={setText}>
         <WeekThumbnails state={state}/>
       </TakeawayFields>}
-    {error && <p role="alert">Unable to open the summary. Allow session storage and try again.</p>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
       <button className="secondary" disabled={!index} onClick={()=>go(path[index-1])}>Back</button>
       <p role="status">{step===1 || step===2 ? selected.length+' of '+maximum+' selected' : 'Step '+(step+1)+' of 5'}</p>
