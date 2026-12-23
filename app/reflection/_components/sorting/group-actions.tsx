@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { Board } from './board'
-import { forms, hues, iconName, label } from './icons'
+import type { Board } from '../../_lib/sorting/board'
+import { forms, hues, iconName, label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage } from './pin'
 
 export function GroupPicker({board}:{board:Board}){

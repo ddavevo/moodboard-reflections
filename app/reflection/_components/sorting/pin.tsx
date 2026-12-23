@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { Board } from './board'
-import type { BoardGroup } from './types'
-import { colors, iconName, label } from './icons'
+import type { Board } from '../../_lib/sorting/board'
+import type { BoardGroup } from '../../_lib/sorting/types'
+import { colors, iconName, label } from '../../_lib/sorting/icons'
 
 export function Mark({icon}:{icon:number}){
   return <i className={'mark f'+icon%8} role="img" aria-label={iconName(icon)}

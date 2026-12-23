@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
-import type { Board } from './board'
-import { label } from './icons'
+import type { Board } from '../../_lib/sorting/board'
+import { label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage, SourceLink } from './pin'
 
 export function GroupRail({board}:{board:Board}){
