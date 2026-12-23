@@ -79,13 +79,16 @@ export default function Reflection({searchParams}: {
     {status.startsWith('Save failed') && <button type="button" onClick={()=>retry.current?.()}>Retry</button>}
   </span>
   if (screen==='sort') return <main className="reflection flex h-dvh flex-col">
-    <div className="flex items-center justify-between gap-4 px-4 py-3">
+    <header className="flex items-center justify-between gap-4 px-4 py-3">
       <div><strong>Moodboard Reflections</strong><p>{dates}</p></div>
-      <button className="secondary" onClick={exit}>Exit</button>
-    </div>
+      <div className="flex items-center gap-4">
+        {feedback}
+        <button className="secondary" onClick={exit}>Exit</button>
+      </div>
+    </header>
     <Studio key={start+':'+pins.map(p=>p.id).join(',')} pins={pins}
       groups={current.visual ?? []} layout={current.layout} hidden={false}
-      saveStatus={feedback} flush={flush} persist={saveBoard} commit={(groups,layout)=>saveBoard(groups,layout,true)}/>
+      flush={flush} persist={saveBoard} commit={(groups,layout)=>saveBoard(groups,layout,true)}/>
   </main>
   const index = steps.findIndex(step => step.id === screen.split(':')[0])
   const narrowing = screen === 'categories' || !!group

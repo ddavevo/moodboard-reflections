@@ -11,12 +11,11 @@ type Pins = ReturnType<typeof sorting>['pins']
 type Props = {
   pins:Pins, groups:Group[], layout?:Layout, hidden:boolean,
   commit:(groups:Group[],layout:Layout)=>void,
-  saveStatus?:React.ReactNode
   flush?:React.RefObject<(()=>void) | null>
   persist?:(groups:Group[],layout:Layout)=>void
 }
 
-export function Studio({pins,groups,layout,commit,persist,hidden,flush,saveStatus}:Props) {
+export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(()=>({pins,groups,layout}))
   const root = useRef<HTMLElement>(null)
@@ -83,7 +82,7 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush,saveStatu
       </div>}
     </div>
     <section id="rail"/>
-    {controls && <SortingFooter controls={controls} total={pins.length} saveStatus={saveStatus}/>}
+    {controls && <SortingFooter controls={controls} total={pins.length}/>}
     <dialog id="dlg"/>
     <div id="toast" role="status" hidden/>
   </section>
@@ -93,12 +92,11 @@ type Controls = {
   mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, canRedo:boolean, unreviewed:boolean
 } & Record<'undo'|'redo'|'markReviewed'|'group'|'advance',()=>void>
 
-function SortingFooter({controls:c,total,saveStatus}:{controls:Controls,total:number,saveStatus?:React.ReactNode}) {
+function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
   return <footer id="bar">
     <span className="grow">{c.selected ? c.selected+' selected' : c.reviewed+' / '+total+' reviewed'}</span>
-    {saveStatus}
     {c.selected>0 && c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
-    {!c.selected && <button className="on" onClick={c.advance}>Continue</button>}
+    <button className="on" disabled={c.selected>0} onClick={c.advance}>Continue</button>
   </footer>
 }
 

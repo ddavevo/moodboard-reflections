@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 &{margin:0;background:#f8f7f2;color:#24271f;font:14px Arial;display:flex;flex-direction:column;flex:1;min-height:0}
 nav,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-nav,footer{padding:14px 3vw}
+nav,footer{padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3)} 
 button,select,input,textarea{min-width:0;font:inherit;color:inherit;padding:9px 13px;border:1px solid #d9d9cf;background:#fffefa;border-radius:8px;cursor:pointer}
 button:hover{background:#e6e5dc}
 button:disabled{opacity:.45;cursor:default}

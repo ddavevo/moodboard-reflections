@@ -48,7 +48,7 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  for(let i=0;i<2;i++){
    await pin.click()
    const actions=f.getByRole('group',{name:'Board actions'})
-   await expect(f.locator('#bar :is(button,a)')).toHaveCount(0)
+   await expect(btn(f,'Continue')).toBeDisabled()
    if(i) {
      await expect(undo).toBeEnabled()
      const picker=f.getByRole('group',{name:'Choose a group'})
