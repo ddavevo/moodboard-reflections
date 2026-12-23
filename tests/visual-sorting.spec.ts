@@ -1,11 +1,11 @@
-import {test,expect,type Page,type FrameLocator} from '@playwright/test'
+import {test,expect,type Page,type Locator} from '@playwright/test'
 
 for (const retry of [false,true]) test('overlapping groups share a single annotation'+(retry?' after storage retry':''),async ({page:p})=>{
  test.setTimeout(120000)
  await p.setViewportSize({width:1079,height:727})
  const weeks=['2026-12-21','2026-12-14','2026-12-07']
  await p.goto('http://127.0.0.1:3000/reflection/simulate')
- await expect(p.getByTitle('Visual sorting')).toBeAttached()
+ await expect(p.getByRole('region',{name:'Visual sorting'})).toBeAttached()
  await p.evaluate(starts=>new Promise<void>((resolve,reject)=>{
    const request=indexedDB.open('friday-reflection')
    request.onsuccess=()=>{
@@ -22,9 +22,21 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  }),weeks)
  await p.goto('http://127.0.0.1:3000/reflection/simulate?week='+weeks.join('&week='))
  await expect(p.getByText('3 weeks combined')).toBeVisible()
- const f=p.frameLocator('iframe[title="Visual sorting"]')
- const btn=(s:Page | FrameLocator,name:string)=>s.getByRole('button',{name,exact:true})
+ const f=p.getByRole('region',{name:'Visual sorting'})
+ const btn=(s:Page | Locator,name:string)=>s.getByRole('button',{name,exact:true})
+ await expect(p.locator('iframe[title="Visual sorting"]')).toHaveCount(0)
  const pin=f.locator('[data-pin]').first()
+ if(!retry){
+   await btn(f,'Contact sheet').click()
+   await pin.click()
+   await btn(f,'Preview & edit').click()
+   await f.locator('#titleBox').fill('Edited pin')
+   await btn(f,'Save changes').click()
+   await btn(f,'Canvas').click()
+   await expect(pin).toHaveAttribute('title','Edited pin')
+   await btn(f,'↶ Undo').click()
+   await expect(pin).not.toHaveAttribute('title','Edited pin')
+ }
  for(let i=0;i<2;i++){
  await pin.click()
  await btn(f,'Group selection').click()
@@ -33,7 +45,9 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  await btn(f,'Keep sorting').click()
  await btn(f,'Continue').click()
  await btn(f,'Continue anyway').click()
- const cards=p.locator('button[aria-pressed]')
+ await expect(f).toBeHidden()
+ await p.keyboard.press('Control+z')
+ const cards=p.locator('button[aria-pressed]:visible')
  for(let i=0;i<2;i++){
  await cards.nth(i).click()
  await expect(btn(p,'Next')).toBeDisabled()

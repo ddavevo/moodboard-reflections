@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { mountBoard } from './sorting/board'
+import './sorting/workspace.css'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { sorting } from '../../../_lib/store'
 import { Preview } from '../../../_components/preview'
 
@@ -6,32 +8,80 @@ type Pins = ReturnType<typeof sorting>['pins']
 export type Group = {uid:string, icon:number, name:string, ids:number[], picks:number[], rank:number|null}
 
 export function Studio({pins,groups,commit,hidden}:{pins:Pins,groups:Group[],commit:(groups:Group[])=>void,hidden:boolean}) {
-  const frame = useRef<HTMLIFrameElement>(null)
-  useEffect(()=>{
-    function receive(event:MessageEvent){
-      if(hidden || event.source!==frame.current?.contentWindow || event.data?.type!=='sorted') return
-      const incoming:Group[] = event.data.groups
+  const root = useRef<HTMLElement>(null)
+  const board = useRef<ReturnType<typeof mountBoard> | null>(null)
+  const [controls,setControls] = useState<Controls>()
+  const submit = useEffectEvent((incoming:Omit<Group,'rank'|'picks'>[])=>{
       const order = groups.filter(g=>g.rank && incoming.some(item=>item.uid===g.uid))
         .sort((a,b)=>a.rank!-b.rank!).map(g=>g.uid)
       commit(incoming.map(g=>({
         ...g, rank:order.indexOf(g.uid)+1 || null,
         picks:groups.find(item=>item.uid===g.uid)?.picks.filter(id=>g.ids.includes(id)) ?? []
       })))
-    }
-    window.addEventListener('message',receive)
-    return ()=>window.removeEventListener('message',receive)
-  },[hidden,groups,commit])
+    })
   useEffect(()=>{
-    if(!hidden && groups.length) frame.current?.contentWindow?.postMessage({
-      type:'names',names:Object.fromEntries(groups.map(g=>[g.uid,g.name]))
-    },'*')
+    const source = pins.map(p=>({
+      id:p.id,image:p.image_url,
+      title:p.title || (p.source_url && new URL(p.source_url).hostname) || p.type
+    }))
+    const instance = mountBoard(root.current!,source,submit,setControls)
+    board.current = instance
+    return ()=>{ instance.destroy(); board.current = null }
+  },[pins])
+  useEffect(()=>{
+    if(!hidden && groups.length) board.current?.syncNames(new Map(groups.map(g=>[g.uid,g.name])))
   },[hidden,groups])
-  return <iframe hidden={hidden} ref={frame} title="Visual sorting" sandbox="allow-scripts"
-    className="w-full flex-1 border-0" src="/reflection/simulate/studio"
-    onLoad={()=>frame.current?.contentWindow?.postMessage({
-      type:'pins',pins:pins.map(p=>({id:p.id,image:p.image_url,
-        title:p.title || (p.source_url && new URL(p.source_url).hostname) || p.type}))
-    },'*')}/>
+
+  return <section id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
+    <header>
+      <strong>Friday Studies</strong>
+      <div className="tabs">
+        {['Canvas','Contact sheet'].map((name,index)=>
+          <button key={name} className={controls?.mode===index?'on':''}
+            onClick={()=>board.current?.mode(index)}>{name}</button>)}
+      </div>
+      <button onClick={()=>board.current?.help()}>Guide</button>
+    </header>
+    <nav aria-label="Sorting controls">
+      <div className="grow">
+        <h1>What caught your eye?</h1>
+        <small>{controls?.mode ? 'Select related pins anywhere in the grid. Press G to group.' :
+          'Drag to select. Pinch to zoom. Pan with two fingers or Space + drag.'}</small>
+      </div>
+      <select id="filter" aria-label="Show pins">
+        <option>All pins</option><option>Unreviewed</option><option>Shared</option>
+      </select>
+      <button aria-label="Zoom out" onClick={()=>board.current?.zoom(.8)}>−</button>
+      <button onClick={()=>board.current?.zoom(0)}>Fit</button>
+      <button aria-label="Zoom in" onClick={()=>board.current?.zoom(1.25)}>+</button>
+    </nav>
+    <div id="board"/>
+    <section id="rail"/>
+    {controls && <SortingFooter controls={controls} total={pins.length}/>}
+    <dialog id="dlg"/>
+    <div id="toast" role="status" hidden/>
+  </section>
+}
+
+type Controls = {
+  mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, unreviewed:boolean
+} & Record<'undo'|'clear'|'edit'|'markReviewed'|'choose'|'group'|'review'|'advance',()=>void>
+
+function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
+  return <footer id="bar">
+    <button disabled={!c.canUndo} onClick={c.undo}>↶ Undo</button>
+    <span className="grow">{c.selected ? c.selected+' selected' : c.reviewed+' / '+total+' reviewed'}</span>
+    {c.selected ? <>
+      <button onClick={c.clear}>Clear</button>
+      {c.selected===1 && <button onClick={c.edit}>Preview &amp; edit</button>}
+      {c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
+      {c.count>0 && <button onClick={c.choose}>Add to…</button>}
+      <button className="on" onClick={c.group}>Group selection</button>
+    </> : <>
+      <button onClick={c.review}>Review groups · {c.count}</button>
+      <button className="on" onClick={c.advance}>Continue</button>
+    </>}
+  </footer>
 }
 
 export function GroupChoices({groups,pins,select,rename}:{groups:Group[],pins:Pins,
