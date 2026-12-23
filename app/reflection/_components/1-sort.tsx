@@ -1,6 +1,11 @@
-import { mountBoard } from './sorting/board'
+import { Board } from './sorting/board'
+import { attachGestures } from './sorting/gestures'
+import { GroupRail } from './sorting/group-rail'
+import { BoardDialog, GroupPicker } from './sorting/group-actions'
+import { Pins } from './sorting/pin'
+import { colors } from './sorting/icons'
 import './sorting/workspace.css'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useReducer, type CSSProperties } from 'react'
 import type { sorting } from '../../_lib/store'
 import type { Group, Layout } from '../../_lib/history'
 type Pins = ReturnType<typeof sorting>['pins']
@@ -16,8 +21,9 @@ export function Sort({pins,groups,layout,commit,persist,hidden,flush}:Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(()=>({pins,groups,layout}))
   const root = useRef<HTMLElement>(null)
-  const board = useRef<ReturnType<typeof mountBoard> | null>(null)
-  const [controls,setControls] = useState<Controls>()
+  const canvas = useRef<HTMLDivElement>(null)
+  const [board,setBoard] = useState<Board>()
+  const [,refresh] = useReducer((n:number)=>n+1,0)
   const save = useEffectEvent((incoming:Omit<Group,'rank'|'picks'>[],view:Layout,advance:boolean)=>{
       const order = groups.filter(g=>g.rank && incoming.some(item=>item.uid===g.uid))
         .sort((a,b)=>a.rank!-b.rank!).map(g=>g.uid)
@@ -28,71 +34,81 @@ export function Sort({pins,groups,layout,commit,persist,hidden,flush}:Props) {
       if (advance) commit(next,view)
       else persist?.(next,view)
     })
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const source = initial.pins.map(p=>({
       id:p.id,image:p.image_url,
       url:p.source_url && /^https?:\/\//i.test(p.source_url) ? p.source_url : null,
       title:p.title || (p.source_url && new URL(p.source_url).hostname) || p.type
     }))
-    const instance = mountBoard(root.current!,source,
-      (items:Group[],view:Layout)=>save(items,view,true),setControls,initial,
-      persist ? (items:Group[],view:Layout)=>save(items,view,false) : undefined)
-    board.current = instance
+    const instance = new Board(source,initial,canvas.current!.clientWidth,refresh,
+      (items,view)=>save(items,view,true),
+      persist ? (items,view)=>save(items,view,false) : undefined)
+    const detach = attachGestures(root.current!,canvas.current!,instance)
+    setBoard(instance)
     if (flush) flush.current=instance.save
     return ()=>{
       if (flush) flush.current=null
+      detach()
       instance.destroy()
-      board.current = null
     }
-  },[initial])
+  },[initial,flush])
   useEffect(()=>{
-    if(!persist && !hidden && groups.length) board.current?.syncNames(new Map(groups.map(g=>[g.uid,g.name])))
-  },[hidden,groups])
+    if(!persist && !hidden && groups.length) board?.syncNames(new Map(groups.map(g=>[g.uid,g.name])))
+  },[hidden,groups,board,persist])
+  useLayoutEffect(()=>{
+    if(board && canvas.current) canvas.current.scrollTop=board.mode ? board.state.scroll : 0
+  },[board,board?.mode,board?.state])
 
+  const selected=board?.selected.length ?? 0
+  const zoom=(factor:number)=>board?.zoom(factor,canvas.current!)
+  const style={
+    '--active':board?.active ? colors[board.active.icon>>3] : '#477b65',
+    '--w':Math.round(164*(board?.state.gridZoom ?? 1))+'px'
+  } as CSSProperties
   return <section id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
     <nav aria-label="Sorting controls">
       <h1 className="grow">What caught your eye?</h1>
       <div className="tabs">
         {['Canvas','Contact sheet'].map((name,index)=>
-          <button key={name} className={controls?.mode===index?'on':''}
-            onClick={()=>board.current?.mode(index)}>{name}</button>)}
+          <button key={name} className={board?.mode===index?'on':''}
+            onClick={()=>{if(board){board.mode=index;board.changed()}}}>{name}</button>)}
       </div>
-      <select id="filter" aria-label="Show pins">
-        <option>All pins</option><option>Unreviewed</option><option>Shared</option>
+      <select id="filter" aria-label="Show pins" value={board?.filter ?? 0}
+        onChange={e=>{if(board){board.filter=e.target.selectedIndex;board.selected=[];board.changed()}}}>
+        <option value={0}>All pins</option><option value={1}>Unreviewed</option><option value={2}>Shared</option>
       </select>
-      <button onClick={()=>board.current?.help()}>Guide</button>
+      <button onClick={()=>board?.show({kind:'guide'})}>Guide</button>
     </nav>
     <div className="boardFrame">
-      <div id="board"/>
-      <div className="boardZoom" role="group" aria-label="Zoom controls">
-        <button aria-label="Zoom out" onClick={()=>board.current?.zoom(.8)}>−</button>
-        <button onClick={()=>board.current?.zoom(0)}>Fit</button>
-        <button aria-label="Zoom in" onClick={()=>board.current?.zoom(1.25)}>+</button>
+      <div id="board" ref={canvas} style={style}
+        className={(board?.mode?'grid':'free')+(board?.active?' group-open':'')}
+        onScroll={e=>{if(board?.mode){board.state.scroll=e.currentTarget.scrollTop;board.saveView()}}}>
+        {board && <Pins board={board}/>}
       </div>
-      {controls && <div className="boardHistory" role="group" aria-label="Board history">
-        <button aria-label="Undo" disabled={!controls.canUndo} onClick={controls.undo}>↶</button>
-        <button aria-label="Redo" disabled={!controls.canRedo} onClick={controls.redo}>↷</button>
+      <div className="boardZoom" role="group" aria-label="Zoom controls">
+        <button aria-label="Zoom out" onClick={()=>zoom(.8)}>−</button>
+        <button onClick={()=>zoom(0)}>Fit</button>
+        <button aria-label="Zoom in" onClick={()=>zoom(1.25)}>+</button>
+      </div>
+      {board && <div className="boardHistory" role="group" aria-label="Board history">
+        <button aria-label="Undo" disabled={!board.history.canUndo} onClick={()=>board.restore('undo')}>↶</button>
+        <button aria-label="Redo" disabled={!board.history.canRedo} onClick={()=>board.restore('redo')}>↷</button>
       </div>}
-      {controls && controls.selected>0 && <div className="boardActions" role="group" aria-label="Board actions">
-        {controls.count>0 && <button popoverTarget="groupPicker" data-action="choose">Add to group</button>}
-        <button className="on" onClick={controls.group}>Group selection</button>
+      {board && selected>0 && <div className="boardActions" role="group" aria-label="Board actions">
+        {board.groups.length>0 && <GroupPicker board={board}/>}
+        <button className="on" onClick={()=>board.add(board.groups.length)}>Group selection</button>
       </div>}
     </div>
-    <section id="rail"/>
-    {controls && <SortingFooter controls={controls} total={pins.length}/>}
-    <dialog id="dlg"/>
-    <div id="toast" role="status" hidden/>
+    {board && <>
+      <GroupRail board={board}/>
+      <footer id="bar">
+        <span className="grow">{selected ? selected+' selected' :
+          board.source.filter((_,i)=>board.reviewed(i)).length+' / '+pins.length+' reviewed'}</span>
+        {selected>0 && board.filter===1 && <button onClick={()=>board.markReviewed()}>Mark reviewed</button>}
+        <button className="on" disabled={selected>0} onClick={()=>board.advance()}>Continue</button>
+      </footer>
+      {board.dialog && <BoardDialog board={board}/>}
+      <div id="toast" role="status" hidden={!board.toast}>{board.toast}</div>
+    </>}
   </section>
-}
-
-type Controls = {
-  mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, canRedo:boolean, unreviewed:boolean
-} & Record<'undo'|'redo'|'markReviewed'|'group'|'advance',()=>void>
-
-function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
-  return <footer id="bar">
-    <span className="grow">{c.selected ? c.selected+' selected' : c.reviewed+' / '+total+' reviewed'}</span>
-    {c.selected>0 && c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
-    <button className="on" disabled={c.selected>0} onClick={c.advance}>Continue</button>
-  </footer>
 }

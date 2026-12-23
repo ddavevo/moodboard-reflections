@@ -1,0 +1,109 @@
+import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
+import type { Board } from './board'
+import { label } from './icons'
+import { Identity, Mark, PinImage, SourceLink } from './pin'
+
+export function GroupRail({board}:{board:Board}){
+  const [menu,setMenu]=useState(0)
+  const actions=useRef<HTMLDivElement>(null)
+  const input=useRef<HTMLInputElement>(null)
+  const rail=useRef<HTMLElement>(null)
+  const carry=useRef<{pin:number,from:number} | null>(null)
+  const active=board.active, j=board.state.active
+  useLayoutEffect(()=>{
+    rail.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  },[active?.uid])
+  function clear(){
+    carry.current=null
+    rail.current?.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))
+  }
+  function drop(e:DragEvent<HTMLElement>){
+    e.preventDefault()
+    const target=e.target as HTMLElement
+    const zone=target.closest<HTMLElement>('[data-j]')
+    if(!zone||!carry.current) return
+    const {pin,from}=carry.current
+    clear()
+    const to=Number(zone.dataset.j)
+    if(from!==to) return board.add(to,[pin])
+    const img=target.closest('.stripPin')?.querySelector('img')
+    let before=img ? Number(img.dataset.id) : undefined
+    if(img && before!==undefined && e.clientX>img.getBoundingClientRect().left+img.width/2)
+      before=active.members[active.members.indexOf(before)+1]
+    board.movePin(to,pin,before)
+  }
+  function activate(k:number){
+    board.state.active=j===k?-1:k
+    board.changed()
+  }
+  const current=board.groups[menu]
+  return <>
+    <section id="rail" ref={rail} onDragStart={e=>{
+      const img=(e.target as Element).closest<HTMLImageElement>('img[data-id]')
+      if(!img) return
+      carry.current={pin:Number(img.dataset.id),from:Number(img.dataset.src)}
+      e.dataTransfer.setData('text/plain',String(carry.current.pin))
+    }} onDragEnd={clear} onDragOver={e=>{
+      const zone=(e.target as Element).closest('[data-j]')
+      if(zone && carry.current){e.preventDefault();zone.classList.add('over')}
+    }} onDragLeave={e=>(e.target as Element).closest('[data-j]')?.classList.remove('over')} onDrop={drop}>
+      {active && <div className="tray" key={active.uid}>
+        <div className="tools">
+          <div className="groupTitle">
+            <button className="iconEdit" aria-label="Change group icon" title="Change group icon"
+              onClick={()=>board.show({kind:'icon',group:j,icon:active.icon})}><Mark icon={active.icon}/></button>
+            <input id="rename" ref={input} key={active.name} aria-label="Group name" placeholder="Name group"
+              defaultValue={active.name} onBlur={e=>{
+                const value=e.currentTarget.value.trim()
+                if(value!==active.name) board.change(()=>{active.name=value},false)
+              }} onKeyDown={e=>{
+                if(e.key==='Escape') e.currentTarget.value=active.name
+                if(e.key==='Escape'||e.key==='Enter') e.currentTarget.blur()
+              }}/>
+          </div>
+          <div><button onClick={()=>{board.selected=active.members.slice();board.filter=0;board.changed()}}>Select pins</button></div>
+        </div>
+        <div className="lane" data-j={j}>
+          {active.members.map(i=>{
+            const image=<PinImage board={board} i={i} group={j}/>
+            return <div className="stripPin" key={i}>
+              {board.source[i].url?<SourceLink board={board} i={i}>{image}</SourceLink>:image}
+              <div className="stripActions">
+                <button aria-label={'Add '+board.title(i)+' to another group'} title="Add to another group"
+                  onClick={()=>board.show({kind:'share',pin:i})}>+</button>
+                <button aria-label={'Remove '+board.title(i)+' from '+label(active)} title="Remove from this group"
+                  onClick={()=>board.removePin(j,i)}>−</button>
+              </div>
+            </div>
+          })}
+          <span className="target">Drop pins here</span>
+        </div>
+        <button className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}>×</button>
+      </div>}
+      {board.groups.length>0 && <div className="chips">
+        {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
+          <button className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
+            <Identity group={g}/><span className="total">{g.members.length}</span>
+          </button>
+          <button className="more" aria-label={'Actions for '+label(g)} title="Group actions"
+            popoverTarget="groupActions" onClick={e=>{
+              setMenu(k)
+              const r=e.currentTarget.getBoundingClientRect()
+              Object.assign(actions.current!.style,{left:Math.max(6,Math.min(innerWidth-196,r.right-190))+'px',
+                bottom:innerHeight-r.top+6+'px'})
+            }}>•••</button>
+        </div>)}
+      </div>}
+    </section>
+    <div id="groupActions" ref={actions} popover="auto" onClick={()=>actions.current?.hidePopover()}>
+      {current && <>
+        <button onClick={()=>{
+          if(j!==menu) activate(menu)
+          requestAnimationFrame(()=>input.current?.select())
+        }}>Rename</button>
+        <button onClick={()=>board.show({kind:'icon',group:menu,icon:current.icon})}>Change icon</button>
+        <button onClick={()=>board.show({kind:'remove',group:menu})}>Remove group…</button>
+      </>}
+    </div>
+  </>
+}

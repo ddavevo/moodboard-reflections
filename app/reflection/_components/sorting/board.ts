@@ -1,0 +1,164 @@
+import type { Layout } from '../../../_lib/history'
+import type { BoardState, Dialog, Initial, Save, Source } from './types'
+import { BoardHistory } from './history'
+import { label, nextIcon } from './icons'
+import { reorder, toggle } from './selection'
+
+const historyInset=74
+
+export class Board {
+  state:BoardState
+  mode:number
+  filter:number
+  selected:number[]=[]
+  history=new BoardHistory()
+  dialog:Dialog|null=null
+  toast=''
+  private pending?:ReturnType<typeof setTimeout>
+  private messageTimer?:ReturnType<typeof setTimeout>
+  private edits=new Map<number,[string,string]>()
+
+  constructor(readonly source:Source[], initial:Initial, width:number,
+    readonly refresh:()=>void, private submit:Save, readonly persist?:Save){
+    const {layout}=initial
+    const index=new Map(source.map((p,i)=>[p.id,i]))
+    const indices=(ids:number[])=>ids.filter(id=>index.has(id)).map(id=>index.get(id)!)
+    const saved=new Map(layout?.positions.map(p=>[p.id,p]))
+    const columns=Math.max(1,Math.floor(width/182))
+    let bottom=0
+    for(const p of saved.values()) bottom=Math.max(bottom,p.y+222)
+    const positions=source.map(({id},i)=>{
+      const p=saved.get(id)
+      if(p?.edit) this.edits.set(i,p.edit)
+      return p ? {x:p.x,y:p.y} : {x:i%columns*180,y:bottom+Math.floor(i/columns)*222}
+    })
+    const groups=initial.groups.map(({uid,name,icon,ids})=>({uid,name,icon,members:indices(ids)}))
+    this.mode=layout?.mode ?? 0
+    this.filter=layout?.filter ?? 0
+    this.state={
+      groups,positions,active:groups.findIndex(g=>g.uid===layout?.active),
+      reviewed:indices(layout?.reviewed ?? []),scroll:layout?.scroll ?? 0,
+      x:layout?.x ?? 32,y:layout?.y ?? historyInset,z:layout?.z ?? 1,gridZoom:layout?.gridZoom ?? 1
+    }
+  }
+
+  title(i:number){ return this.edits.get(i)?.[0] || this.source[i].title || 'Study '+(i+1) }
+  get groups(){ return this.state.groups }
+  get active(){ return this.groups[this.state.active] }
+  memberships(i:number){ return this.groups.filter(g=>g.members.includes(i)) }
+  reviewed(i:number){ return this.state.reviewed.includes(i) || this.groups.some(g=>g.members.includes(i)) }
+
+  private write(callback:Save,advance=false){
+    clearTimeout(this.pending)
+    this.pending=undefined
+    const {x,y,z,gridZoom,scroll,reviewed,positions}=this.state
+    const pinId=(i:number)=>this.source[i].id
+    const layout:Layout={
+      x,y,z,gridZoom,scroll,mode:this.mode,filter:this.filter,active:this.active?.uid ?? null,
+      reviewed:reviewed.map(pinId),
+      positions:positions.map((p,i)=>({...p,id:pinId(i),edit:this.edits.get(i)}))
+    }
+    const groups=this.groups.filter(g=>!advance || g.members.length)
+      .map(({uid,name,icon,members})=>({uid,name,icon,ids:members.map(pinId)}))
+    callback(groups,layout)
+  }
+
+  save=()=>{ if(this.persist) this.write(this.persist) }
+  flushPending=()=>{ if(this.pending) this.save() }
+  saveView(){
+    if(!this.persist) return
+    clearTimeout(this.pending)
+    this.pending=setTimeout(this.save,120)
+  }
+  destroy(){
+    clearTimeout(this.pending)
+    clearTimeout(this.messageTimer)
+  }
+  syncNames(names:Map<string,string>){
+    for(const g of this.groups) g.name=names.get(g.uid) ?? g.name
+    this.refresh()
+  }
+  message(text:string){
+    this.toast=text
+    clearTimeout(this.messageTimer)
+    this.messageTimer=setTimeout(()=>{this.toast='';this.refresh()},2300)
+    this.refresh()
+  }
+  show(dialog:Dialog|null){ this.dialog=dialog; this.refresh() }
+  changed(){ this.save(); this.refresh() }
+  change(edit:()=>void,clear=true){
+    this.history.record(this.state)
+    edit()
+    if(clear) this.selected=[]
+    this.dialog=null
+    this.changed()
+  }
+  restore(direction:'undo'|'redo'){
+    const saved=this.history.restore(this.state,direction)
+    if(!saved) return
+    this.state=saved
+    this.selected=[]
+    this.changed()
+  }
+  pick(i:number){ this.selected=toggle(this.selected,i);this.refresh() }
+  add(j:number,ids=this.selected){
+    if(!ids.length) return
+    this.change(()=>{
+      if(j===this.groups.length){
+        this.groups.push({uid:crypto.randomUUID(),name:'',icon:nextIcon(this.groups),members:[]})
+        this.state.active=j
+      }
+      const group=this.groups[j]
+      group.members=[...new Set([...group.members,...ids])]
+      this.state.reviewed=this.state.reviewed.filter(i=>!ids.includes(i))
+    })
+    this.message('Added to '+label(this.groups[j]))
+  }
+  removePin(j:number,i:number){
+    const group=this.groups[j]
+    this.change(()=>{ group.members=group.members.filter(id=>id!==i) })
+    this.message('Removed from '+label(group)+' · Undo available')
+  }
+  movePin(j:number,i:number,before?:number){
+    const group=this.groups[j]
+    if(before!==i) this.change(()=>{group.members=reorder(group.members,i,before)})
+  }
+  removeGroup(j:number){
+    this.change(()=>{
+      this.groups.splice(j,1)
+      if(this.state.active===j) this.state.active=-1
+      else if(this.state.active>j) this.state.active--
+    })
+  }
+  markReviewed(){
+    this.change(()=>this.state.reviewed.push(...this.selected.filter(i=>!this.reviewed(i))))
+  }
+  advance(){
+    if(!this.groups.some(g=>g.members.length)) return this.message('Group at least one pin to continue.')
+    const count=this.source.filter((_,i)=>!this.memberships(i).length).length
+    if(count) this.show({kind:'continue',count})
+    else this.finish()
+  }
+  finish(){
+    this.show(null)
+    this.write(this.submit,true)
+  }
+  zoom(mult:number,board:HTMLElement){
+    const d=this.state
+    const w=board.clientWidth,h=board.clientHeight
+    if(this.mode) d.gridZoom=mult ? Math.max(.55,Math.min(2,d.gridZoom*mult)) : 1
+    else if(!mult){
+      const xs=d.positions.map(p=>p.x),ys=d.positions.map(p=>p.y)
+      const x=Math.min(...xs),y=Math.min(...ys)
+      d.z=Math.max(.01,Math.min((w-40)/(Math.max(...xs)-x+160),(h-historyInset-20)/(Math.max(...ys)-y+200)))
+      d.x=20-x*d.z
+      d.y=historyInset-y*d.z
+    }else{
+      const old=d.z
+      d.z=Math.max(.05,Math.min(4,old*mult))
+      d.x=w/2+(d.x-w/2)*d.z/old
+      d.y=h/2+(d.y-h/2)*d.z/old
+    }
+    this.changed()
+  }
+}

@@ -171,3 +171,6 @@ dialog.removal{width:min(410px,92vw);overflow-wrap:anywhere;color:#242820}
 .removal .danger{background:#ae2722;color:white;border-color:transparent}
 .removal .danger:hover{background:#911d18}
 }
+
+/* Leave room for the development toolbar beside Continue. */
+body:has([data-agentation-portal]) #visual-sorting #bar {padding-right:84px}
