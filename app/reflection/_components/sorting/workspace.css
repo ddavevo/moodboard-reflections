@@ -24,7 +24,8 @@ nav{padding-block:20px}
 #board.grid{padding-block:74px}
 .boardHistory{top:12px;left:12px}
 .boardActions{bottom:12px;left:50%;transform:translateX(-50%)}
-.boardHistory,.boardActions{position:absolute;display:flex;gap:6px;white-space:nowrap;padding:5px;border-radius:13px;background:#fffefa;box-shadow:0 2px 12px #24271f26}
+.boardZoom{top:12px;right:12px}
+.boardHistory,.boardZoom,.boardActions{position:absolute;display:flex;gap:6px;white-space:nowrap;padding:5px;border-radius:13px;background:#fffefa;box-shadow:0 2px 12px #24271f26}
 .boardHistory button:disabled{opacity:.55}
 #board.free{background:radial-gradient(#d2d1cb .8px,transparent 1px) 0 0/18px 18px,#efeee8;cursor:grab;touch-action:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));padding:22px 3vw;gap:18px}
@@ -104,7 +105,8 @@ strong{font-size:20px}
 #membershipTip button:focus-visible{outline:2px solid white;outline-offset:2px}
 #rail{display:block;padding:0;max-height:none}
 #rail:not(:empty){padding:0;border-top:1px solid #dadbd2}
-.chips{display:flex;overflow:auto;gap:8px;padding:9px 3vw}
+.chips{display:flex;overflow:auto;scrollbar-width:none;gap:8px;padding:9px 3vw}
+.chips::-webkit-scrollbar{display:none}
 .chip[aria-pressed=true]{background:#26392f;color:white;border-color:#26392f}
 .tray{display:flex;align-items:center;gap:14px;padding:6px 3vw;background:#f2f1ea;border-bottom:1px solid #deded4}
 .tray .lane{flex:1;min-width:0;border:none;padding:5px;min-height:88px}

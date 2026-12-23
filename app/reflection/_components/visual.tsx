@@ -71,12 +71,14 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
       <select id="filter" aria-label="Show pins">
         <option>All pins</option><option>Unreviewed</option><option>Shared</option>
       </select>
-      <button aria-label="Zoom out" onClick={()=>board.current?.zoom(.8)}>−</button>
-      <button onClick={()=>board.current?.zoom(0)}>Fit</button>
-      <button aria-label="Zoom in" onClick={()=>board.current?.zoom(1.25)}>+</button>
     </nav>
     <div className="boardFrame">
       <div id="board"/>
+      <div className="boardZoom" role="group" aria-label="Zoom controls">
+        <button aria-label="Zoom out" onClick={()=>board.current?.zoom(.8)}>−</button>
+        <button onClick={()=>board.current?.zoom(0)}>Fit</button>
+        <button aria-label="Zoom in" onClick={()=>board.current?.zoom(1.25)}>+</button>
+      </div>
       {controls && <div className="boardHistory" role="group" aria-label="Board history">
         <button aria-label="Undo" disabled={!controls.canUndo} onClick={controls.undo}>↶</button>
         <button aria-label="Redo" disabled={!controls.canRedo} onClick={controls.redo}>↷</button>
