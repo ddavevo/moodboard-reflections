@@ -75,7 +75,17 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
       <button onClick={()=>board.current?.zoom(0)}>Fit</button>
       <button aria-label="Zoom in" onClick={()=>board.current?.zoom(1.25)}>+</button>
     </nav>
-    <div id="board"/>
+    <div className="boardFrame">
+      <div id="board"/>
+      {controls && <div className="boardHistory" role="group" aria-label="Board history">
+        <button aria-label="Undo" disabled={!controls.canUndo} onClick={controls.undo}>↶</button>
+        <button aria-label="Redo" disabled={!controls.canRedo} onClick={controls.redo}>↷</button>
+      </div>}
+      {controls && controls.selected>0 && <div className="boardActions" role="group" aria-label="Board actions">
+        {controls.count>0 && <button popoverTarget="groupPicker" data-action="choose">Add to group</button>}
+        <button className="on" onClick={controls.group}>Group selection</button>
+      </div>}
+    </div>
     <section id="rail"/>
     {controls && <SortingFooter controls={controls} total={pins.length}/>}
     <dialog id="dlg"/>
@@ -84,22 +94,14 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
 }
 
 type Controls = {
-  url:string|null, mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, unreviewed:boolean
-} & Record<'undo'|'clear'|'markReviewed'|'choose'|'group'|'advance',()=>void>
+  mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, canRedo:boolean, unreviewed:boolean
+} & Record<'undo'|'redo'|'markReviewed'|'group'|'advance',()=>void>
 
 function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
   return <footer id="bar">
-    <button disabled={!c.canUndo} onClick={c.undo}>↶ Undo</button>
     <span className="grow">{c.selected ? c.selected+' selected' : c.reviewed+' / '+total+' reviewed'}</span>
-    {c.selected ? <>
-      <button onClick={c.clear}>Clear</button>
-      {c.url && <a href={c.url} target="_blank" rel="noreferrer">Open source ↗</a>}
-      {c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
-      {c.count>0 && <button onClick={c.choose}>Add to…</button>}
-      <button className="on" onClick={c.group}>Group selection</button>
-    </> : (
-      <button className="on" onClick={c.advance}>Continue</button>
-    )}
+    {c.selected>0 && c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
+    {!c.selected && <button className="on" onClick={c.advance}>Continue</button>}
   </footer>
 }
 

@@ -2,7 +2,7 @@ import {test,expect,type Page,type Locator} from '@playwright/test'
 
 for (const retry of [false,true]) test('overlapping groups share a single annotation'+(retry?' after storage retry':''),async ({page:p})=>{
  test.setTimeout(120000)
- await p.setViewportSize({width:1440,height:797})
+ await p.setViewportSize({width:905,height:719})
  const weeks=['2026-12-21','2026-12-14','2026-12-07']
  await p.goto('http://127.0.0.1:3000/reflection/simulate')
  await expect(p.getByRole('region',{name:'Visual sorting'})).toBeAttached()
@@ -41,9 +41,39 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
      await expect(f.locator('.pin.sel')).toHaveCount(0)
    }
  }
+ const history=f.getByRole('group',{name:'Board history'})
+ const undo=btn(history,'Undo'),redo=btn(history,'Redo')
+ await expect(undo).toBeDisabled()
+ await expect(redo).toBeDisabled()
  for(let i=0;i<2;i++){
- await pin.click()
- await btn(f,'Group selection').click()
+   await pin.click()
+   const actions=f.getByRole('group',{name:'Board actions'})
+   await expect(f.locator('#bar :is(button,a)')).toHaveCount(0)
+   if(i) {
+     await expect(undo).toBeEnabled()
+     const picker=f.getByRole('group',{name:'Choose a group'})
+     await btn(actions,'Add to group').click()
+     await expect(picker.getByRole('button')).toBeDisabled()
+     await expect(f.locator('dialog[open]')).toHaveCount(0)
+     await p.keyboard.press('Escape')
+     await expect(picker).toBeHidden()
+     await expect(pin).toHaveClass(/sel/)
+     await f.locator('[data-pin]').nth(1).click()
+     await btn(actions,'Add to group').click()
+     await picker.getByRole('button').click()
+     await expect(picker).toBeHidden()
+     await expect(f.locator('.chip .total')).toHaveText('2')
+     await undo.click()
+     await pin.click()
+   }
+   await btn(actions,'Group selection').click()
+   if(!i){
+     await undo.click()
+     await expect(f.locator('.chip')).toHaveCount(0)
+     await redo.click()
+     await expect(f.locator('.chip')).toHaveCount(1)
+     await expect(redo).toBeDisabled()
+   }
  }
  await btn(f,'Continue').click()
  await btn(f,'Keep sorting').click()

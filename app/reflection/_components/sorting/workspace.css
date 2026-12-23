@@ -19,7 +19,13 @@ h1,h2{font:normal clamp(25px,2.6vw,42px) Georgia;letter-spacing:-1px;margin:0 0 
 small,p{font-size:14px;color:#696960;line-height:1.45}
 .grow{flex:1}
 nav{padding-block:20px}
-#board{flex:1;overflow:auto;position:relative;background:#eeede7;min-height:130px}
+.boardFrame{position:relative;flex:1;min-height:130px}
+#board{position:absolute;inset:0;overflow:auto;background:#eeede7}
+#board.grid{padding-block:74px}
+.boardHistory{top:12px;left:12px}
+.boardActions{bottom:12px;left:50%;transform:translateX(-50%)}
+.boardHistory,.boardActions{position:absolute;display:flex;gap:6px;white-space:nowrap;padding:5px;border-radius:13px;background:#fffefa;box-shadow:0 2px 12px #24271f26}
+.boardHistory button:disabled{opacity:.55}
 #board.free{background:radial-gradient(#d2d1cb .8px,transparent 1px) 0 0/18px 18px,#efeee8;cursor:grab;touch-action:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));padding:22px 3vw;gap:18px}
 .pin{position:relative;border-radius:3px;cursor:pointer;box-shadow:0 2px 6px #2222;align-self:start;user-select:none;touch-action:manipulation;background:white}
@@ -44,7 +50,6 @@ footer{border-top:1px solid #dddcd4;min-height:68px}
 dialog{margin:auto;border:none;border-radius:16px;background:#faf9f4;width:min(660px,95vw);padding:28px;max-height:90vh}
 dialog::backdrop{background:#23262188}
 dialog input,textarea{width:100%;margin:7px 0 16px;cursor:text}
-footer a{color:inherit;text-decoration:underline}
 .thumb{width:82px;display:block}
 dialog .line{margin:10px 0}
 #toast{position:fixed;bottom:86px;background:#282921;color:white;left:50%;transform:translateX(-50%);border-radius:12px;padding:12px 20px;pointer-events:none}
@@ -77,8 +82,14 @@ strong{font-size:20px}
 }
 .pin .membership{cursor:help}
 .pin .membership:hover{background:#26392f;color:white}
-#membershipTip{position:fixed;z-index:50;max-width:min(290px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:#25352d;color:#fffefa;box-shadow:0 4px 16px #0002;border-radius:8px;padding:5px 12px;font:14px/1.4 Arial;overflow-wrap:anywhere}
-#membershipTip{width:220px;padding:4px 9px 4px 12px;font-size:13px}
+#membershipTip,#groupPicker{position:fixed;z-index:50;max-width:min(290px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:#25352d;color:#fffefa;box-shadow:0 4px 16px #0002;border-radius:8px;padding:5px 12px;font:14px/1.4 Arial;overflow-wrap:anywhere}
+#membershipTip,#groupPicker{width:220px;padding:4px 9px 4px 12px;font-size:13px}
+#groupPicker{inset:auto;margin:0;border:0}
+#groupPicker button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:6px 0;background:transparent;border:0;border-radius:0;color:inherit;text-align:left}
+#groupPicker button+button{border-top:1px solid #ffffff29}
+#groupPicker .symbol{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:#f5f5ee;color:#192920;font:600 15px Arial}
+#groupPicker button:enabled:is(:hover,:focus-visible) .symbol{background:#bde9c5;color:#12331a}
+#groupPicker button:focus-visible{outline:1px solid white}
 #membershipTip div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;min-height:30px}
 #membershipTip div+div{border-top:1px solid #ffffff29}
 #membershipTip button{
@@ -140,7 +151,7 @@ strong{font-size:20px}
 .pin b.membership:hover{outline:1px solid #333}
 .pin .membership .mark{font-size:12px}
 .free .pin.tiny .mark{font-size:7px}
-#membershipTip .mark{border:0;background:var(--tone);font-size:15px;filter:brightness(1.5)}
+#membershipTip .mark,#groupPicker .mark{border:0;background:var(--tone);font-size:15px;filter:brightness(1.5)}
 #membershipTip .identity{vertical-align:middle}
 .examples{gap:3px;margin-left:14px}
 .examples img{width:27px;border-radius:2px}
