@@ -9,9 +9,23 @@ const pin = z.object({
   image_url:z.url({protocol:/^https$/}).nullable(), created_at:z.string()
 })
 export type Pin = z.infer<typeof pin>
+const ids = z.array(id).refine(values=>new Set(values).size===values.length)
+const group = z.object({
+  uid:z.string().min(1), icon:z.int().min(0).max(63), name:z.string(), ids, picks:ids, rank
+})
+export type Group = z.infer<typeof group>
+const layout = z.object({
+  mode:z.int().min(0).max(1), filter:z.int().min(0).max(2), active:z.string().nullable(),
+  x:z.number(),y:z.number(),z:z.number().positive(),gridZoom:z.number().positive(),scroll:z.number(),
+  reviewed:ids, positions:z.array(z.object({
+    id,x:z.number(),y:z.number(),edit:z.tuple([z.string(),z.string()]).optional()
+  }))
+})
+export type Layout = z.infer<typeof layout>
 const week = z.object({
   start:z.iso.date().refine(day=>monday(day)===day),
   saved:z.string().nullable(), completedAt:z.iso.datetime().nullable(), takeaway:z.string(),
+  visual:z.array(group).optional(), layout:layout.optional(),
   categories:z.array(z.object({id,name:z.string().trim().min(1),is_misc:z.number().int().min(0).max(1),rank})),
   pins:z.array(pin.extend({id,active:z.boolean(),category_id:id.nullable(),rank,
     draft:z.object({
@@ -23,7 +37,14 @@ const week = z.object({
   const categories = new Map(w.categories.map(c=>[c.id,c]))
   const picks = w.pins.filter(p=>p.rank)
   const top = w.categories.filter(c=>c.rank)
-  return categories.size===w.categories.length && w.categories.filter(c=>c.is_misc).length===1 &&
+  const visual = w.visual ?? []
+  const known = new Set(w.pins.map(p=>p.id))
+  const ranked = visual.filter(g=>g.rank)
+  return new Set(visual.map(g=>g.uid)).size===visual.length &&
+    new Set(ranked.map(g=>g.rank)).size===ranked.length &&
+    visual.every(g=>g.ids.every(i=>known.has(i)) && g.picks.length<=3 &&
+      (!g.picks.length || g.rank) && g.picks.every(i=>g.ids.includes(i))) &&
+    categories.size===w.categories.length && w.categories.filter(c=>c.is_misc).length===1 &&
     new Set(w.categories.map(c=>c.name.toLowerCase())).size===categories.size &&
     new Set(w.pins.map(p=>p.id)).size===w.pins.length &&
     new Set(w.pins.map(p=>p.arena_block_id)).size===w.pins.length &&

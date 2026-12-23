@@ -51,27 +51,24 @@ export async function importWeek(start:string, incoming:Pin[]) {
       else byBlock.set(pin.arena_block_id,{...pin,id:++id,active:true,category_id:null,rank:null})
     }
     week.pins = [...byBlock.values()].sort((a,b)=>b.created_at.localeCompare(a.created_at) || b.arena_block_id-a.arena_block_id)
-    normalizeRanks(week)
+    for (const pin of week.pins) if (!pin.active) pin.rank=null
+    if (week.visual) {
+      const active = new Set(week.pins.filter(p=>p.active).map(p=>p.id))
+      const previous = week.layout?.positions ?? []
+      if (previous.length!==active.size || previous.some(p=>!active.has(p.id))) week.saved='sort'
+      for (const group of week.visual) {
+        group.ids = group.ids.filter(id=>active.has(id))
+        group.picks = group.picks.filter(id=>active.has(id))
+        if (!group.ids.length) group.rank=null
+      }
+      week.visual.filter(g=>g.rank).sort(byRank).forEach((g,i)=>g.rank=i+1)
+    }
     await db.weeks.put(week)
   })
 }
 
 function byRank(a:{rank:number|null},b:{rank:number|null}) {
   return (a.rank ?? 0)-(b.rank ?? 0)
-}
-
-export function normalizeRanks(week:Week) {
-  const active = new Set(week.pins.filter(p=>p.active).map(p=>p.category_id))
-  const top = new Map(week.categories.filter(c=>c.rank && active.has(c.id)).sort(byRank).map((c,i)=>[c.id,i+1]))
-  for (const c of week.categories) c.rank = top.get(c.id) ?? null
-  const counts = new Map<number,number>()
-  for (const p of [...week.pins].sort(byRank)) {
-    if (!p.rank || !p.active || !p.category_id || !top.has(p.category_id)) p.rank = null
-    else {
-      p.rank = (counts.get(p.category_id) ?? 0)+1
-      counts.set(p.category_id,p.rank)
-    }
-  }
 }
 
 export async function restore(input:unknown) {
@@ -83,41 +80,52 @@ export async function restore(input:unknown) {
   })
 }
 
+// Older weeks already contain the membership and pick order needed for review.
+export function groupsFor(week:Week) {
+  if (week.visual) return week.visual
+  return week.categories.flatMap((c,i)=>{
+    const pins=week.pins.filter(p=>p.active && p.category_id===c.id)
+    if (c.is_misc || !pins.length) return []
+    return [{uid:'category-'+c.id,icon:i%64,name:c.name,rank:c.rank,
+      ids:pins.map(p=>p.id),picks:pins.filter(p=>p.rank).sort(byRank).map(p=>p.id)}]
+  })
+}
+
 export function sorting(week:Week) {
   const {categories,saved} = week
   const pins = week.pins.filter(p=>p.active)
-  // Pin IDs keep the cursor stable if a later import changes the order.
-  const cursor = pins.findIndex(pin => saved === 'sort:' + pin.id)
-  const missing = pins.findIndex(pin => pin.category_id === null)
-  const position = cursor >= 0 ? cursor : missing
-  const groups = categories.filter(c => !c.is_misc).map(c => ({
-    ...c, pins: pins.filter(p => p.category_id === c.id)
-  }))
-  const available = groups.filter(c => c.pins.length > 0)
-  const categoryCount = Math.min(3, available.length)
-  const top = available.filter(c => c.rank !== null).sort(byRank)
-  const active = top.find(c => saved === 'pins:' + c.id)
-  const incomplete = top.find(c => !validSelection(c.pins.filter(p => p.rank !== null).length, c.pins.length))
-  const notes = top.flatMap(category => category.pins.filter(p => p.rank !== null)
-    .sort(byRank).map(pin => ({
-      pin, category:category.name, key:'annotate:'+pin.id, draft:pin.draft ?? blank
-    })))
-  // Older preview sessions must pass the new gates before resuming later steps.
+  const {groups,top,notes} = visualState(pins,groupsFor(week))
   let screen = saved
-  if (position >= 0) screen = 'sort:' + pins[position].id
-  else if (!validSelection(top.length, categoryCount) || saved === 'categories') screen = 'categories'
-  else if (active || incomplete) screen = 'pins:' + (active ?? incomplete)!.id
-  else if (saved === 'pins') screen = 'pins:' + top[0].id
-  else if (saved && notes.length && !notes.some(note => note.key === saved)) {
-    const unfinished = notes.find(note => !complete(note.draft))
-    if (unfinished || saved.startsWith('annotate')) screen = (unfinished ?? notes[0]).key
+  const chosen = validSelection(top.length,groups.length) && top.every(g=>g.name)
+  const incomplete = top.find(g=>!validSelection(g.picks.length,g.pins.length))
+  if (!groups.length || saved?.startsWith('sort')) screen='sort'
+  else if (!chosen || saved==='categories') screen='categories'
+  else if (!top.some(g=>saved==='pins:'+g.uid)) {
+    const unfinished = notes.find(n=>!complete(n.draft))
+    if (incomplete) screen='pins:'+incomplete.uid
+    else if (!notes.some(n=>saved===n.key)) screen=unfinished?.key ?? 'takeaway'
   }
-  // Resume sessions paused on the former recap step.
-  if (screen === 'recap') screen = 'takeaway'
-  const groupIndex = top.findIndex(c => screen === 'pins:' + c.id)
+  const groupIndex = top.findIndex(g=>screen==='pins:'+g.uid)
   const group = top[groupIndex]
-  const selected = group ? group.pins.filter(p => p.rank !== null).sort(byRank) : top
-  const maximum = group ? Math.min(3, group.pins.length) : categoryCount
-  const ready = validSelection(selected.length, maximum)
-  return {notes, pins, categories, saved, position, missing, groups:available, top, group, groupIndex, screen, selected, maximum, ready}
+  const selected = group ? group.pins.filter(p=>p.rank).sort(byRank) : top
+  const maximum = Math.min(3,group ? group.pins.length : groups.length)
+  const ready = group ? validSelection(selected.length,maximum) : chosen
+  return {notes,pins,categories,saved,groups,top,group,groupIndex,screen,selected,maximum,ready}
+}
+
+export function visualState(pins:Week['pins'],visual:NonNullable<Week['visual']>) {
+  const byId = new Map(pins.map(p=>[p.id,p]))
+  const groups = visual.map((g,i)=>({
+    uid:g.uid,picks:g.picks,rank:g.rank,id:i+1,is_misc:0,name:g.name.trim(),
+    pins:g.ids.flatMap(id=>{
+      const pin=byId.get(id)
+      return pin ? [{...pin,category_id:i+1,rank:g.picks.indexOf(id)+1 || null}] : []
+    })
+  }))
+  const top = groups.filter(g=>g.rank).sort(byRank)
+  const notes = top.flatMap(g=>g.pins.filter(p=>p.rank).sort(byRank).map(pin=>({
+    pin,category:g.name,key:'annotate:'+pin.id,draft:pin.draft ?? blank
+  }))).filter((n,i,list)=>list.findIndex(item=>item.key===n.key)===i)
+    .map(note=>({...note,category:top.filter(g=>g.picks.includes(note.pin.id)).map(g=>g.name).join(' · ')}))
+  return {groups,top,notes}
 }

@@ -9,7 +9,7 @@ export function Narrow({state,submit,readOnly=false}:{submit?:(data:FormData)=>v
     ? `Choose ${count} ${maximum === 1 ? 'pin' : 'pins'} from ${group.name}`
     : maximum === 1 ? 'Choose one category' : `Choose ${count} categories`
   return <section className="narrow my-auto py-10">
-    <p>{group ? `Step 3 of 5 · Category ${groupIndex+1} of ${top.length}` : 'Step 2 of 5'}</p>
+    <p>{group ? `Step 3 of 5 · Group ${groupIndex+1} of ${top.length}` : 'Step 2 of 5'}</p>
     <h1 className="my-3">{maximum ? heading : 'Sort at least one pin outside Miscellaneous'}</h1>
     {!maximum ? <p>Go back and assign a pin to a new or existing category to continue.</p> : readOnly ? null :
       <p>{group ? 'Select the pins you want to reflect on.' : 'Miscellaneous and empty categories are excluded.'} Select again to undo.</p>}

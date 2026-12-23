@@ -4,7 +4,7 @@ import { useEffect, useState, type ComponentProps } from 'react'
 import { Board, type BoardProps } from '../../../_components/board'
 import { Walkthrough } from '../../_components/walkthrough'
 
-type Simulation = Pick<ComponentProps<typeof Walkthrough>, 'pins'|'categories'|'dates'> & {
+type Simulation = Pick<ComponentProps<typeof Walkthrough>, 'pins'|'categories'|'dates'|'visual'> & {
   takeaway:string
   state:NonNullable<ComponentProps<typeof Board>['state']>
 }
@@ -29,7 +29,7 @@ export function SimulationReview({board}:{board:string}) {
   const simulation = useSimulation(board)
   if (!simulation) return null
   const {pins,categories,dates,takeaway,state} = simulation
-  return <Walkthrough board={board+'&simulation=true'} dates={dates}
+  return <Walkthrough visual={simulation.visual} board={board+'&simulation=true'} dates={dates}
     pins={pins} categories={categories} initial={takeaway}
     drafts={Object.fromEntries(state.notes.map(note=>[note.pin.id,note.draft]))}/>
 }
