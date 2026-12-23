@@ -1,5 +1,5 @@
 // The board owns pointer capture, transient DOM and undo history for one React mount.
-export function mountBoard(root, source, submit, update) {
+export function mountBoard(root, source, submit, update, initial, persist) {
 const lifecycle = new AbortController()
 function listen(target,type,handler,options){
  target.addEventListener(type,handler,{signal:lifecycle.signal,...(options===true?{capture:true}:options)})
@@ -67,7 +67,32 @@ function markReviewed(){
  change(()=>{d.s=[...new Set([...d.s,...sel.filter(i=>!done(i))])]})
 }
 function pick(i){sel=sel.includes(i)?sel.filter(v=>v!==i):[...sel,i];board.querySelectorAll('[data-pin]').forEach(el=>el.classList.toggle('sel',sel.includes(+el.dataset.pin)));controls()}
+function snapshot(){
+ const {x,y,z,gridZoom,scroll}=d
+ return {
+  mode:m,filter:filter.selectedIndex,x,y,z,gridZoom,scroll,
+  active:d.g[d.active]?.uid ?? null,
+  reviewed:d.s.map(i=>source[i].id),
+  positions:source.map(({id},i)=>({id,x:d.p[i][0],y:d.p[i][1],edit:d.t[i]}))
+ }
+}
+function memberships(){
+ return d.g.map(g=>({uid:g.uid,name:g.name,icon:g.icon,ids:g.a.map(i=>source[i].id)}))
+}
+let initialized=false, pending
+function save(){
+ clearTimeout(pending)
+ pending=undefined
+ if(initialized && persist)persist(memberships(),snapshot())
+}
+function saveView(){
+ if(persist){
+  clearTimeout(pending)
+  pending=setTimeout(save,120)
+ }
+}
 function controls(){
+ save()
  update({
   mode:m, selected:sel.length, reviewed:all().filter(done).length,
   count:d.g.length, canUndo:!!hist.length, unreviewed:filter.selectedIndex===1,
@@ -261,14 +286,14 @@ function dropTarget(e){return document.elementFromPoint(e.clientX,e.clientY)?.cl
 function clearDrops(){rail.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))}
 function choose(){show('<h2>Add to group</h2>'+d.g.map((g,j)=>'<p>'+btn(preview(j),'add '+j)+'</p>').join(''))}
 function review(){let left=n-all().filter(done).length;show('<h2>Review groups</h2><p>'+left+' unreviewed</p>'+d.g.map((g,j)=>'<div class=line>'+btn(chipText(j),'group '+j)+g.a.slice(0,5).map(i=>'<img width=46 src="'+images[i]+'">').join('')+'</div>').join('')+(left?btn('Show unreviewed','unreviewed','on'):'<p>All pins reviewed.</p>'))}
-function help(){show('<h2>Friday Studies</h2><p>Canvas and Contact sheet share groups, edits and review progress. This simulation resets on reload.</p><p>Click pins to select. G creates a group with a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to… shares pins between groups. Space previews one selection outside Canvas. Escape clears it.</p><p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members. Edits apply across all its groups.</p><p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to… . Drag thumbnails to reorder. Click the name to edit it.</p>')}
+function help(){show('<h2>Friday Studies</h2><p>Canvas and Contact sheet share groups, edits and review progress. '+(persist?'Progress saves in this browser.':'This simulation resets on reload.')+'</p><p>Click pins to select. G creates a group with a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to… shares pins between groups. Space previews one selection outside Canvas. Escape clears it.</p><p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members. Edits apply across all its groups.</p><p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to… . Drag thumbnails to reorder. Click the name to edit it.</p>')}
 function zoom(mult){if(m){d.gridZoom=mult?Math.max(.55,Math.min(2,d.gridZoom*mult)):1;render();return}let old=d.z,w=board.clientWidth,h=board.clientHeight
 if(!mult&&!m){let xs=d.p.map(p=>p[0]),ys=d.p.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);d.z=Math.min((w-40)/(Math.max(...xs)-x+160),(h-40)/(Math.max(...ys)-y+200));d.x=20-x*d.z;d.y=20-y*d.z}
 else{d.z=mult?Math.max(m?.55:.05,Math.min(m?2:4,d.z*mult)):1;d.x=w/2+(d.x-w/2)*d.z/old;d.y=h/2+(d.y-h/2)*d.z/old}render()}
 filter.onchange=()=>{sel=[];render()}
 let space=false,frame=0
 function panTo(x,y){
- d.x=x; d.y=y
+ d.x=x; d.y=y; saveView()
  if(!frame)frame=requestAnimationFrame(()=>{
   frame=0
   if(m)return
@@ -429,7 +454,7 @@ listen(window,'keydown',e=>{
  if(!m&&!dlg.open&&e.code==='Space'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();hand(true);return}
  if(drag){if(e.key==='Escape')finishGesture(null,true);return}
  if(dlg.open||e.target.tagName==='SELECT')return;if(e.key==='Escape'){sel=[];render()}if(e.key==='Enter'&&e.target.dataset.pin)pick(+e.target.dataset.pin);if(e.metaKey||e.ctrlKey){if(e.key==='z'){e.preventDefault();undo()}return}if(e.key==='g')add(d.g.length);if(e.key===' '&&sel.length===1){e.preventDefault();edit(sel[0])}})
-board.onscroll=()=>{if(m)d.scroll=board.scrollTop}
+board.onscroll=()=>{if(m){d.scroll=board.scrollTop;saveView()}}
 
 function advance(){
  if(!d.g.some(g=>g.a.length))return msg('Group at least one pin to continue.')
@@ -439,9 +464,8 @@ function advance(){
 }
 function submitGroups(){
  dlg.close()
- submit(d.g.filter(g=>g.a.length).map(g=>({
-   uid:g.uid,name:g.name,icon:g.icon,ids:g.a.map(i=>source[i].id)
- })))
+ clearTimeout(pending)
+ submit(memberships().filter(g=>g.ids.length),snapshot())
 }
 function fallback(i){
  const lines=(source[i].title.match(/.{1,17}/gu)||[]).slice(0,6)
@@ -479,14 +503,38 @@ listen(root,'click',event=>{
  }
 })
 source.forEach((p,i)=>images.push(p.image?.startsWith('https://')?esc(p.image):fallback(i)))
-openMode(0,source.length)
+n=source.length
+d=shared()
+const index=new Map(source.map((p,i)=>[p.id,i]))
+const indices=ids=>ids.filter(id=>index.has(id)).map(id=>index.get(id))
+d.g=initial.groups.map(g=>({uid:g.uid,name:g.name,icon:g.icon,a:indices(g.ids)}))
+const layout=initial.layout
+if(layout){
+ const {x,y,z,gridZoom,scroll}=layout
+ Object.assign(d,{x,y,z,gridZoom,scroll,s:indices(layout.reviewed),active:d.g.findIndex(g=>g.uid===layout.active)})
+ filter.selectedIndex=layout.filter
+ const positions=new Map(layout.positions.map(p=>[p.id,p]))
+ let bottom=0
+ for(const p of positions.values())bottom=Math.max(bottom,p.y+222)
+ source.forEach(({id},i)=>{
+  const saved=positions.get(id)
+  if(saved){
+   d.p[i]=[saved.x,saved.y]
+   if(saved.edit)d.t[i]=saved.edit
+  }else d.p[i][1]+=bottom
+ })
+}
+openMode(layout?.mode ?? 0,n)
+initialized=true
+listen(window,'pagehide',()=>{if(pending)save()})
 return {
- help, zoom, mode:index=>openMode(index,n),
+ help, zoom, save, mode:index=>openMode(index,n),
  syncNames(names){
   for(const g of d.g)g.name=names.get(g.uid)??g.name
   render()
  },
  destroy(){
+  clearTimeout(pending)
   lifecycle.abort()
   clearTimeout(timer)
   clearTimeout(hideTimer)
