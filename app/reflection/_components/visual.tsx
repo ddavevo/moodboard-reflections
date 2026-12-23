@@ -34,6 +34,7 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
   useEffect(()=>{
     const source = initial.pins.map(p=>({
       id:p.id,image:p.image_url,
+      url:p.source_url && /^https?:\/\//i.test(p.source_url) ? p.source_url : null,
       title:p.title || (p.source_url && new URL(p.source_url).hostname) || p.type
     }))
     const instance = mountBoard(root.current!,source,
@@ -83,8 +84,8 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
 }
 
 type Controls = {
-  mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, unreviewed:boolean
-} & Record<'undo'|'clear'|'edit'|'markReviewed'|'choose'|'group'|'review'|'advance',()=>void>
+  url:string|null, mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, unreviewed:boolean
+} & Record<'undo'|'clear'|'markReviewed'|'choose'|'group'|'advance',()=>void>
 
 function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
   return <footer id="bar">
@@ -92,14 +93,13 @@ function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
     <span className="grow">{c.selected ? c.selected+' selected' : c.reviewed+' / '+total+' reviewed'}</span>
     {c.selected ? <>
       <button onClick={c.clear}>Clear</button>
-      {c.selected===1 && <button onClick={c.edit}>Preview &amp; edit</button>}
+      {c.url && <a href={c.url} target="_blank" rel="noreferrer">Open source ↗</a>}
       {c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
       {c.count>0 && <button onClick={c.choose}>Add to…</button>}
       <button className="on" onClick={c.group}>Group selection</button>
-    </> : <>
-      <button onClick={c.review}>Review groups · {c.count}</button>
+    </> : (
       <button className="on" onClick={c.advance}>Continue</button>
-    </>}
+    )}
   </footer>
 }
 

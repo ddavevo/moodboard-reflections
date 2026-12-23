@@ -2,7 +2,7 @@ import {test,expect,type Page,type Locator} from '@playwright/test'
 
 for (const retry of [false,true]) test('overlapping groups share a single annotation'+(retry?' after storage retry':''),async ({page:p})=>{
  test.setTimeout(120000)
- await p.setViewportSize({width:1079,height:727})
+ await p.setViewportSize({width:1440,height:797})
  const weeks=['2026-12-21','2026-12-14','2026-12-07']
  await p.goto('http://127.0.0.1:3000/reflection/simulate')
  await expect(p.getByRole('region',{name:'Visual sorting'})).toBeAttached()
@@ -13,7 +13,7 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
      starts.forEach((start,i)=>tx.objectStore('weeks').put({
        start,saved:null,completedAt:null,takeaway:'',categories:[],
        pins:[{id:1,arena_block_id:i+1,title:'Pin '+i,type:'Text',active:true,
-         created_at:start,source_url:null,image_url:null,category_id:null,rank:null}]
+         created_at:start,source_url:i===0?'https://example.org/pin':null,image_url:null,category_id:null,rank:null}]
      }))
      tx.oncomplete=()=>resolve()
      tx.onabort=()=>reject(tx.error)
@@ -27,15 +27,19 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  await expect(p.locator('iframe[title="Visual sorting"]')).toHaveCount(0)
  const pin=f.locator('[data-pin]').first()
  if(!retry){
-   await btn(f,'Contact sheet').click()
-   await pin.click()
-   await btn(f,'Preview & edit').click()
-   await f.locator('#titleBox').fill('Edited pin')
-   await btn(f,'Save changes').click()
-   await btn(f,'Canvas').click()
-   await expect(pin).toHaveAttribute('title','Edited pin')
-   await btn(f,'↶ Undo').click()
-   await expect(pin).not.toHaveAttribute('title','Edited pin')
+   await expect(f.getByText(/Review groups/)).toHaveCount(0)
+   await p.context().route('https://example.org/**',route=>route.fulfill({body:'Source'}))
+   for(const mode of ['Contact sheet','Canvas']){
+     await btn(f,mode).click()
+     const link=f.locator('.pin a')
+     await expect(link).toHaveCount(1)
+     const opened=p.waitForEvent('popup')
+     await link.click()
+     const tab=await opened
+     await expect(tab).toHaveURL('https://example.org/pin')
+     await tab.close()
+     await expect(f.locator('.pin.sel')).toHaveCount(0)
+   }
  }
  for(let i=0;i<2;i++){
  await pin.click()

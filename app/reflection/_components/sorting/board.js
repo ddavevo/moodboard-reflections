@@ -96,13 +96,18 @@ function controls(){
  update({
   mode:m, selected:sel.length, reviewed:all().filter(done).length,
   count:d.g.length, canUndo:!!hist.length, unreviewed:filter.selectedIndex===1,
-  undo, clear:()=>{sel=[];render()}, edit:()=>edit(sel[0]), markReviewed,
-  choose, group:()=>add(d.g.length), review, advance
+  undo, clear:()=>{sel=[];render()}, url:sel.length===1?source[sel[0]].url:null, markReviewed,
+  choose, group:()=>add(d.g.length), advance
  })
+}
+function sourceLink(i,content){
+ const url=source[i].url
+ return url?'<a href="'+esc(url)+'" target="_blank" rel="noreferrer" draggable="false" title="Open source in a new tab" aria-label="Open source for '+esc(title(i))+'">'+content+'</a>':''
 }
 function stripPin(i,j){
  const name=esc(title(i)), groupName=esc(label(j))
- return '<div class="stripPin">'+'<img draggable=true data-id='+i+' data-src='+j+' src="'+images[i]+'" alt="'+esc(title(i))+'" data-action="edit '+i+'">' +
+ const thumbnail='<img draggable=true data-id='+i+' data-src='+j+' src="'+images[i]+'" alt="'+esc(title(i))+'">'
+ return '<div class="stripPin">'+(sourceLink(i,thumbnail)||thumbnail)+
  '<div class="stripActions"><button aria-label="Add '+name+' to another group" title="Add to another group" data-action="share '+i+'">+</button>'+
  '<button aria-label="Remove '+name+' from '+groupName+'" title="Remove from this group" data-action="remove '+i+' '+j+'">−</button></div></div>'
 }
@@ -199,13 +204,11 @@ if(keepTip!==true)hideGroups()
 board.className=m?'grid':'free';board.classList.toggle('group-open',!!d.g[d.active]);board.style.setProperty('--w',Math.round(164*d.gridZoom)+'px')
 board.innerHTML=all().filter(i=>[true,!done(i),groups(i).length>1][filter.selectedIndex]).map(i=>{
 let [x,y]=d.p[i],g=groups(i),tag=badgeIcons(g)
-return '<div tabindex=0 role=button aria-label="'+esc(title(i))+'" title="'+esc(title(i))+'" draggable="false" data-pin="'+i+'" class="pin '+(!m&&d.z<.55?'tiny ':'')+(d.g[d.active]?.a.includes(i)?'member ':'')+(sel.includes(i)?'sel':'')+'" style="'+(m?'':'left:'+(d.x+x*d.z)+'px;top:'+(d.y+y*d.z)+'px;width:'+160*d.z+'px')+'"><img draggable=false src="'+images[i]+'">'+(tag?'<b class=membership title="">'+tag+'</b>':'')+btn('Edit','edit '+i)+'</div>'}).join('')||'<p style="padding:24px">No pins in this view. Choose All pins to return.</p>'
+return '<div tabindex=0 role=button aria-label="'+esc(title(i))+'" title="'+esc(title(i))+'" draggable="false" data-pin="'+i+'" class="pin '+(!m&&d.z<.55?'tiny ':'')+(d.g[d.active]?.a.includes(i)?'member ':'')+(sel.includes(i)?'sel':'')+'" style="'+(m?'':'left:'+(d.x+x*d.z)+'px;top:'+(d.y+y*d.z)+'px;width:'+160*d.z+'px')+'"><img draggable=false src="'+images[i]+'">'+(tag?'<b class=membership title="">'+tag+'</b>':'')+sourceLink(i,'↗')+'</div>'}).join('')||'<p style="padding:24px">No pins in this view. Choose All pins to return.</p>'
 drawRail()
 controls()
 }
 function show(html){hideGroups();dlg.innerHTML='<div style="float:right">'+btn('Close','close')+'</div>'+html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-function edit(i){show('<h2>Edit pin</h2><img class=big src="'+images[i]+'">Title<input id=titleBox value="'+esc(title(i))+'">Notes<textarea id=notes>'+esc(d.t[i]?.[1]||'')+'</textarea><div class=line>'+btn('Save changes','save '+i,'on')+btn('Select only this pin','select '+i)+'</div>'+groups(i).map(g=>btn(identity(d.g.indexOf(g)),'group '+d.g.indexOf(g))).join(' '))}
-function savePin(i){change(()=>d.t[i]=[$('titleBox').value.trim(),$('notes').value])}
 function group(j){
  const toggle=!dlg.open&&d.active===j
  dlg.close()
@@ -285,8 +288,7 @@ function removePin(j,i){change(()=>{d.g[j].a=d.g[j].a.filter(v=>v!==i)})}
 function dropTarget(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('#rail [data-j]')}
 function clearDrops(){rail.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))}
 function choose(){show('<h2>Add to group</h2>'+d.g.map((g,j)=>'<p>'+btn(preview(j),'add '+j)+'</p>').join(''))}
-function review(){let left=n-all().filter(done).length;show('<h2>Review groups</h2><p>'+left+' unreviewed</p>'+d.g.map((g,j)=>'<div class=line>'+btn(chipText(j),'group '+j)+g.a.slice(0,5).map(i=>'<img width=46 src="'+images[i]+'">').join('')+'</div>').join('')+(left?btn('Show unreviewed','unreviewed','on'):'<p>All pins reviewed.</p>'))}
-function help(){show('<h2>Friday Studies</h2><p>Canvas and Contact sheet share groups, edits and review progress. '+(persist?'Progress saves in this browser.':'This simulation resets on reload.')+'</p><p>Click pins to select. G creates a group with a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to… shares pins between groups. Space previews one selection outside Canvas. Escape clears it.</p><p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members. Edits apply across all its groups.</p><p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to… . Drag thumbnails to reorder. Click the name to edit it.</p>')}
+function help(){show('<h2>Friday Studies</h2><p>Canvas and Contact sheet share groups and review progress. '+(persist?'Progress saves in this browser.':'This simulation resets on reload.')+'</p><p>Click pins to select. G creates a group with a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to… shares pins between groups. Use ↗ to open a pin’s source in a new tab. Escape clears it.</p><p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members.</p><p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to… . Drag thumbnails to reorder. Click the name to edit it.</p>')}
 function zoom(mult){if(m){d.gridZoom=mult?Math.max(.55,Math.min(2,d.gridZoom*mult)):1;render();return}let old=d.z,w=board.clientWidth,h=board.clientHeight
 if(!mult&&!m){let xs=d.p.map(p=>p[0]),ys=d.p.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);d.z=Math.min((w-40)/(Math.max(...xs)-x+160),(h-40)/(Math.max(...ys)-y+200));d.x=20-x*d.z;d.y=20-y*d.z}
 else{d.z=mult?Math.max(m?.55:.05,Math.min(m?2:4,d.z*mult)):1;d.x=w/2+(d.x-w/2)*d.z/old;d.y=h/2+(d.y-h/2)*d.z/old}render()}
@@ -367,7 +369,7 @@ board.onpointerdown=e=>{
  if(drag||e.button>1)return
  if(m&&(e.button||e.pointerType==="touch"||!e.target.closest("[data-pin]")))return
  const pan=!m&&(space||e.button===1)
- if(!pan&&e.target.closest('button'))return
+ if(e.target.closest('a')||(!pan&&e.target.closest('button')))return
  e.preventDefault()
  if(document.activeElement!==document.body)document.activeElement.blur()
  const pin=e.target.closest('[data-pin]'), rect=board.getBoundingClientRect()
@@ -436,7 +438,7 @@ function finishGesture(e,cancel=false){
 board.onpointerup=e=>finishGesture(e)
 board.onpointercancel=board.onlostpointercapture=e=>finishGesture(e,true)
 listen(window,'blur',()=>{hand(false);finishGesture(null,true)})
-board.onclick=e=>{let t=e.target.closest('[data-pin]');if(!e.target.closest("button")&&m&&t&&(e.pointerType==="touch"||e.detail===0))pick(+t.dataset.pin)}
+board.onclick=e=>{let t=e.target.closest('[data-pin]');if(!e.target.closest("button,a")&&m&&t&&(e.pointerType==="touch"||e.detail===0))pick(+t.dataset.pin)}
 root.ondragstart=e=>{let t=e.target.closest('[data-pin],[data-id]');if(!t)return;let i=+(t.dataset.pin??t.dataset.id);carry={ids:t.dataset.pin&&sel.includes(i)?sel:[i],src:+t.dataset.src};e.dataTransfer.setData('text/plain',String(i))}
 rail.ondragover=e=>{let t=e.target.closest('[data-j]');if(t&&carry){e.preventDefault();t.classList.add('over')}}
 rail.ondragleave=e=>e.target.closest('[data-j]')?.classList.remove('over')
@@ -453,7 +455,7 @@ listen(window,'keydown',e=>{
  if(tip.contains(e.target)&&e.key!=='Escape')return
  if(!m&&!dlg.open&&e.code==='Space'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();hand(true);return}
  if(drag){if(e.key==='Escape')finishGesture(null,true);return}
- if(dlg.open||e.target.tagName==='SELECT')return;if(e.key==='Escape'){sel=[];render()}if(e.key==='Enter'&&e.target.dataset.pin)pick(+e.target.dataset.pin);if(e.metaKey||e.ctrlKey){if(e.key==='z'){e.preventDefault();undo()}return}if(e.key==='g')add(d.g.length);if(e.key===' '&&sel.length===1){e.preventDefault();edit(sel[0])}})
+ if(dlg.open||e.target.tagName==='SELECT')return;if(e.key==='Escape'){sel=[];render()}if(e.key==='Enter'&&e.target.dataset.pin)pick(+e.target.dataset.pin);if(e.metaKey||e.ctrlKey){if(e.key==='z'){e.preventDefault();undo()}return}if(e.key==='g')add(d.g.length)})
 board.onscroll=()=>{if(m){d.scroll=board.scrollTop;saveView()}}
 
 function advance(){
@@ -487,15 +489,11 @@ listen(root,'click',event=>{
  switch(action){
   case 'icon': return customize(i,j)
   case 'saveIcon': return change(()=>d.g[i].icon=j)
-  case 'edit': return edit(i)
   case 'share': return stripPicker(i)
   case 'remove': return stripRemove(i,j)
   case 'add': return add(i,j===undefined?sel:[j])
   case 'new': return add(d.g.length,[i])
-  case 'select': dlg.close();sel=[i];return render()
-  case 'unreviewed': filter.selectedIndex=1;dlg.close();sel=[];return render()
   case 'close': return dlg.close()
-  case 'save': return savePin(i)
   case 'group': return group(i)
   case 'actions': return prepareActions(button,i)
   case 'members': return selectMembers()
