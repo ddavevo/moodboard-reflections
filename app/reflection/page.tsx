@@ -81,12 +81,11 @@ export default function Reflection({searchParams}: {
   if (screen==='sort') return <main className="reflection flex h-dvh flex-col">
     <div className="flex items-center justify-between gap-4 px-4 py-3">
       <div><strong>Moodboard Reflections</strong><p>{dates}</p></div>
-      {feedback}
       <button className="secondary" onClick={exit}>Exit</button>
     </div>
     <Studio key={start+':'+pins.map(p=>p.id).join(',')} pins={pins}
       groups={current.visual ?? []} layout={current.layout} hidden={false}
-      flush={flush} persist={saveBoard} commit={(groups,layout)=>saveBoard(groups,layout,true)}/>
+      saveStatus={feedback} flush={flush} persist={saveBoard} commit={(groups,layout)=>saveBoard(groups,layout,true)}/>
   </main>
   const index = steps.findIndex(step => step.id === screen.split(':')[0])
   const narrowing = screen === 'categories' || !!group

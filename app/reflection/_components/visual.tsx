@@ -11,11 +11,12 @@ type Pins = ReturnType<typeof sorting>['pins']
 type Props = {
   pins:Pins, groups:Group[], layout?:Layout, hidden:boolean,
   commit:(groups:Group[],layout:Layout)=>void,
+  saveStatus?:React.ReactNode
   flush?:React.RefObject<(()=>void) | null>
   persist?:(groups:Group[],layout:Layout)=>void
 }
 
-export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
+export function Studio({pins,groups,layout,commit,persist,hidden,flush,saveStatus}:Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(()=>({pins,groups,layout}))
   const root = useRef<HTMLElement>(null)
@@ -53,24 +54,17 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
   },[hidden,groups])
 
   return <section id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
-    <header>
-      <strong>Friday Studies</strong>
+    <nav aria-label="Sorting controls">
+      <h1 className="grow">What caught your eye?</h1>
       <div className="tabs">
         {['Canvas','Contact sheet'].map((name,index)=>
           <button key={name} className={controls?.mode===index?'on':''}
             onClick={()=>board.current?.mode(index)}>{name}</button>)}
       </div>
-      <button onClick={()=>board.current?.help()}>Guide</button>
-    </header>
-    <nav aria-label="Sorting controls">
-      <div className="grow">
-        <h1>What caught your eye?</h1>
-        <small>{controls?.mode ? 'Select related pins anywhere in the grid. Press G to group.' :
-          'Drag to select. Pinch to zoom. Pan with two fingers or Space + drag.'}</small>
-      </div>
       <select id="filter" aria-label="Show pins">
         <option>All pins</option><option>Unreviewed</option><option>Shared</option>
       </select>
+      <button onClick={()=>board.current?.help()}>Guide</button>
     </nav>
     <div className="boardFrame">
       <div id="board"/>
@@ -89,7 +83,7 @@ export function Studio({pins,groups,layout,commit,persist,hidden,flush}:Props) {
       </div>}
     </div>
     <section id="rail"/>
-    {controls && <SortingFooter controls={controls} total={pins.length}/>}
+    {controls && <SortingFooter controls={controls} total={pins.length} saveStatus={saveStatus}/>}
     <dialog id="dlg"/>
     <div id="toast" role="status" hidden/>
   </section>
@@ -99,9 +93,10 @@ type Controls = {
   mode:number, selected:number, reviewed:number, count:number, canUndo:boolean, canRedo:boolean, unreviewed:boolean
 } & Record<'undo'|'redo'|'markReviewed'|'group'|'advance',()=>void>
 
-function SortingFooter({controls:c,total}:{controls:Controls,total:number}) {
+function SortingFooter({controls:c,total,saveStatus}:{controls:Controls,total:number,saveStatus?:React.ReactNode}) {
   return <footer id="bar">
     <span className="grow">{c.selected ? c.selected+' selected' : c.reviewed+' / '+total+' reviewed'}</span>
+    {saveStatus}
     {c.selected>0 && c.unreviewed && <button onClick={c.markReviewed}>Mark reviewed</button>}
     {!c.selected && <button className="on" onClick={c.advance}>Continue</button>}
   </footer>

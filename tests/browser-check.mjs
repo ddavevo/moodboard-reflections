@@ -34,7 +34,7 @@ try {
   await page.getByLabel('Group name').fill('Color')
   await page.getByLabel('Group name').press('Enter')
   await click('Contact sheet')
-  await page.getByText('Saved',{exact:true}).waitFor()
+  await expect(page.locator('footer [role=status]')).toHaveText('Saved')
   await click('Exit')
   await click('Resume reflection')
   await expect(page.locator('#board')).toHaveClass(/grid/)

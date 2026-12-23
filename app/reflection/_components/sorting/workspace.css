@@ -3,11 +3,8 @@
 & img{width:auto;aspect-ratio:auto;background:transparent;object-fit:fill}
 *{box-sizing:border-box}
 &{margin:0;background:#f8f7f2;color:#24271f;font:14px Arial;display:flex;flex-direction:column;flex:1;min-height:0}
-header,nav,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,nav,footer{padding:14px 3vw}
-header{border-bottom:1px solid #dddcd4;justify-content:space-between}
-strong{font:24px Georgia;letter-spacing:-1px}
-strong:before{content:'✳';color:#c54a23;margin-right:9px}
+nav,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,footer{padding:14px 3vw}
 button,select,input,textarea{min-width:0;font:inherit;color:inherit;padding:9px 13px;border:1px solid #d9d9cf;background:#fffefa;border-radius:8px;cursor:pointer}
 button:hover{background:#e6e5dc}
 button:disabled{opacity:.45;cursor:default}
@@ -16,9 +13,10 @@ button:disabled{opacity:.45;cursor:default}
 .tabs button{border:0;background:transparent}
 .tabs .on{background:white;color:#222;box-shadow:0 1px 4px #0002}
 h1,h2{font:normal clamp(25px,2.6vw,42px) Georgia;letter-spacing:-1px;margin:0 0 6px}
-small,p{font-size:14px;color:#696960;line-height:1.45}
+p{font-size:14px;color:#696960;line-height:1.45}
 .grow{flex:1}
 nav{padding-block:20px}
+nav h1{margin:0}
 .boardFrame{position:relative;flex:1;min-height:130px}
 #board{position:absolute;inset:0;overflow:auto;background:#eeede7}
 #board.grid{padding-block:74px}
@@ -54,16 +52,14 @@ dialog input,textarea{width:100%;margin:7px 0 16px;cursor:text}
 .thumb{width:82px;display:block}
 dialog .line{margin:10px 0}
 #toast{position:fixed;bottom:86px;background:#282921;color:white;left:50%;transform:translateX(-50%);border-radius:12px;padding:12px 20px;pointer-events:none}
- @media(max-width:760px){header,nav,footer{padding:8px;gap:5px}
+ @media(max-width:760px){nav,footer{padding:8px;gap:5px}
 button,select{padding:8px;font-size:12px}
 .tabs{order:3;width:100%}
 .tabs button{flex:1}
-small{font-size:12px}
 nav .grow{flex-basis:100%}
 .grid{gap:12px}
 .pin a{opacity:1}
 #rail.rows{max-height:21vh}
-strong{font-size:20px}
 }
 #board.free{overflow:hidden}
 .free .pin b{max-width:100%;overflow:hidden;white-space:nowrap}
