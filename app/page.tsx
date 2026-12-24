@@ -10,50 +10,60 @@ import { SimulationBoard } from './reflection/simulate/_components/summary'
 import { begin } from './reflection/_lib/actions'
 import { monday, shift } from './_lib/week'
 
-async function check(start:string) {
+async function check(start: string) {
   try {
-    const count = await missingPinCount(start,await arenaPins(start))
-    return count 
-            ? count+' new '+(count === 1 ? 'pin' 
-            : 'pins')+' to import' : 'No new pins'
-  
+    const count = await missingPinCount(start, await arenaPins(start))
+    return count
+      ? count + ' new ' + (count === 1 ? 'pin'
+        : 'pins') + ' to import' : 'No new pins'
+
   } catch {
     return 'Couldn’t check Are.na. Try again.'
   }
 }
 
-async function save(start:string) {
+async function save(start: string) {
   try {
-    await importWeek(start,await arenaPins(start))
+    await importWeek(start, await arenaPins(start))
   } catch (error) {
     console.error(error)
-    return window.location.assign('/?week='+start+'&result=error')
+    return window.location.assign('/?week=' + start + '&result=error')
   }
-  window.location.assign('/?week='+start+'&result=saved')
+  window.location.assign('/?week=' + start + '&result=saved')
 }
 
-function label(start:string) {
-  return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
-    .formatRange(new Date(start),new Date(shift(start,6)))
+function label(start: string) {
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+    .formatRange(new Date(start), new Date(shift(start, 6)))
 }
 
-export default function Home({searchParams}:{searchParams:Promise<{week?:string,result?:string,view?:string,simulation?:string}>}) {
-  const {week,result,view,simulation} = use(searchParams)
+export default function Home({ searchParams }: { searchParams: Promise<{ week?: string, result?: string, view?: string, simulation?: string }> }) {
+  const { week, result, view, simulation } = use(searchParams)
   const start = monday(week)
-  const data = useLiveQuery(()=>db.weeks.orderBy('start').reverse().toArray())
-  if (!data) return <p className="p-8">Loading board…</p>
-  const current = data.find(w=>w.start===start) ?? emptyWeek(start)
-  const weeks = data.filter(w=>w.pins.some(p=>p.active)).map(w=>w.start).map(date => ({start:date,label:label(date)}))
-  const props = {start,dates:label(start),weeks,result,view}
+  
+  const data = useLiveQuery(() => db.weeks.orderBy('start').reverse().toArray())
+  if (!data) return <p className="p-8"> Loading board… </p>
+
+  const current = data.find(w => w.start === start) ?? emptyWeek(start)
+  const weeks = data.filter(w => w.pins.some(p => p.active)).map(w => w.start).map(date => ({ start: date, label: label(date) }))
+  const props = { start, dates: label(start), weeks, result, view }
+  
   if (process.env.NODE_ENV === 'development' && simulation === 'true') {
-    return <SimulationBoard {...props}/>
+    return <SimulationBoard {...props} />
   }
-  const {completedAt:completed,takeaway} = current
+  const { completedAt: completed, takeaway } = current
   const pins = pinsFor(current)
-  return <Board {...props} pins={pins} state={completed ? sorting(current) : null} takeaway={takeaway}
-    pinImport={!completed && <PinImport key={start} check={check.bind(null,start)} save={save.bind(null,start)}/>}>
-    <form action={begin.bind(null, start)}>
-      <button disabled={!pins.length}>{current.saved ? "Resume reflection" : "Start reflection"}</button>
-    </form>
-  </Board>
+  
+  return (
+    <Board {...props} pins={pins} state={completed ? sorting(current) : null} takeaway={takeaway}
+      pinImport={!completed && 
+      <PinImport key={start} check={check.bind(null, start)} save={save.bind(null, start)} />}>
+      
+      <form action={begin.bind(null, start)}>
+        <button disabled={!pins.length}>
+          {current.saved ? "Resume reflection" : "Start reflection"}
+        </button>
+      </form>
+    </Board>
+  );
 }
