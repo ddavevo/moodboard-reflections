@@ -11,7 +11,7 @@ export function shift(day: string, days: number) {
 }
 
 export function monday(day = '') {
-  if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(Date.parse(day)) || shift(day,0) !== day)
+  if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(Date.parse(day)) || shift(day, 0) !== day)
     day = localDay()
   return shift(day, -((new Date(day).getUTCDay() + 6) % 7))
 }
