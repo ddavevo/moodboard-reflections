@@ -21,17 +21,25 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
   const clearDrops=()=>root.querySelectorAll('#rail .over').forEach(el=>el.classList.remove('over'))
 
   // Pointer capture can retarget a pin's click to the board.
-  let outsideStart:Point|undefined
+  let outsideStart:(Point & {hadSelection:boolean})|undefined
   document.addEventListener('pointerdown',e=>{
     outsideStart=undefined
     if(root.hidden||!model.active||e.button!==0||!e.isPrimary||!(e.target instanceof Element)) return
     if(e.target.closest('.tray,.groupPair,#groupActions,[data-pin],#membershipTip,.boardActions,#dlg')) return
-    outsideStart=point(e)
+    // The canvas may clear selection on pointerup, before click fires.
+    outsideStart={...point(e),hadSelection:model.selected.length>0}
   },capture)
   document.addEventListener('click',e=>{
     const start=outsideStart
     outsideStart=undefined
     if(!start||!e.detail||root.hidden||!model.active||Math.hypot(e.clientX-start.x,e.clientY-start.y)>=4) return
+    if(start.hadSelection){
+      if(model.selected.length){
+        model.selected=[]
+        model.refresh()
+      }
+      return
+    }
     model.state.active=-1
     model.changed()
   },capture)
