@@ -52,7 +52,7 @@ function MembershipTip({board,i,badge,close,hold,leave}:PinProps & {
     tip.style.top=(above>=tip.offsetHeight||above>=below?rect.top-tip.offsetHeight-5:rect.bottom+5)+'px'
   })
   return <div ref={ref} id="membershipTip" role="group" aria-label={'Groups for '+board.title(i)}
-    onPointerEnter={hold} onPointerLeave={leave} onFocus={hold}
+    onPointerEnter={hold} onPointerLeave={e=>{if(e.pointerType!=='touch')leave()}} onFocus={hold}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))leave()}}>
     {groups.map(group=><div key={group.uid}>
       <Identity group={group}/>
@@ -103,14 +103,16 @@ export function Pins({board}:{board:Board}){
         onBlur={e=>{if(!e.relatedTarget?.closest('#membershipTip'))close()}}
         onClick={e=>{
           if(e.target instanceof Element && e.target.closest('a,button')) return
-          if(board.mode && ((e.nativeEvent as PointerEvent).pointerType==='touch'||!e.detail)) board.pick(i)
+          // Mouse drags capture the pointer on the board. Native taps reach the pin.
+          if(board.mode) board.pick(i)
         }}>
         <PinImage board={board} i={i}/>
-        {groups.length>0 && <b className="membership" title="" aria-controls={tip?.i===i?'membershipTip':undefined}
-          onPointerEnter={e=>{if(e.pointerType!=='touch'&&!e.buttons)show(i,e.currentTarget)}} onPointerLeave={leave}>
+        {groups.length>0 && <button type="button" className="membership" aria-label="Show groups" aria-expanded={tip?.i===i}
+          onClick={e=>show(i,e.currentTarget)} aria-controls={tip?.i===i?'membershipTip':undefined}
+          onPointerEnter={e=>{if(e.pointerType!=='touch'&&!e.buttons)show(i,e.currentTarget)}} onPointerLeave={e=>{if(e.pointerType!=='touch')leave()}}>
           {groups.slice(0,3).map(g=><Mark key={g.uid} icon={g.icon}/>)}
           {groups.length>3 && '+'+(groups.length-3)}
-        </b>}
+        </button>}
         <SourceLink board={board} i={i}>↗</SourceLink>
       </div>
     })}

@@ -166,3 +166,39 @@ test('canvas movement, group actions and undo survive React updates',async({page
   await expect(board.locator('.chip')).toContainText('Palette')
   expect(errors).toEqual([])
 })
+
+test.describe('phone sorting',()=>{
+  test.use({hasTouch:true,viewport:{width:390,height:844}})
+  test('tap pins and open membership without selecting the pin',async({page})=>{
+    await page.goto('http://127.0.0.1:3000/reflection/simulate')
+    const board=page.locator('#board')
+    const pin=board.locator('[data-pin]').first()
+    await expect(pin).toBeVisible()
+    await page.getByRole('button',{name:'Contact sheet',exact:true}).tap()
+    await pin.tap()
+    await expect(pin).toHaveClass(/sel/)
+    await page.getByRole('button',{name:'Group selection',exact:true}).tap()
+    for(const mode of ['Contact sheet','Canvas']){
+      await page.getByRole('button',{name:mode,exact:true}).tap()
+      await pin.locator('.membership').tap()
+      await expect(board.locator('#membershipTip')).toBeVisible()
+      await expect(pin).not.toHaveClass(/sel/)
+    }
+  })
+
+  test('swiping empty canvas pans the pins together',async({page,browserName})=>{
+    test.skip(browserName!=='chromium','Touch swipes use CDP')
+    await page.goto('http://127.0.0.1:3000/reflection/simulate')
+    const board=page.locator('#board.free')
+    const pins=board.locator('[data-pin]')
+    await expect(pins.first()).toBeVisible()
+    const rect=(await board.boundingBox())!
+    const session=await page.context().newCDPSession(page)
+    const start={x:rect.x+12,y:rect.y+120}
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]})
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+45}]})
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await expect(pins.first()).toHaveCSS('left','77px')
+    await expect(board.locator('.sel')).toHaveCount(0)
+  })
+})

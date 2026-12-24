@@ -81,10 +81,10 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
   },{...options,passive:false})
 
   board.addEventListener('pointerdown',e=>{
-    if(drag||e.button>1||!(e.target instanceof Element)||e.target.closest('button,a')) return
+    if(drag||e.button>1||!(e.target instanceof Element)||e.target.closest('button,a,#membershipTip')) return
     const pin=e.target.closest<HTMLElement>('[data-pin]')
     if(model.mode&&(e.button||e.pointerType==='touch'||!pin)) return
-    const pan=!model.mode&&(space||e.button===1)
+    const pan=!model.mode&&(space||e.button===1||(!pin&&e.pointerType==='touch'))
     e.preventDefault()
     if(document.activeElement instanceof HTMLElement) document.activeElement.blur()
     const pins=[...board.querySelectorAll<HTMLElement>('[data-pin]')]
@@ -106,7 +106,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
     if(!drag||drag.id!==e.pointerId) return
     const {start,origin,pin,moving,box}=drag
     const dx=e.clientX-start.x,dy=e.clientY-start.y
-    if(!drag.moved&&Math.hypot(dx,dy)<4) return
+    if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:4)) return
     drag.moved=true
     if(drag.pan) return panTo(origin.x+dx,origin.y+dy)
     if(pin){
@@ -143,7 +143,10 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
     for(const el of moving) Object.assign(el.style,{transform:'',zIndex:''})
     board.classList.remove('panning')
     if(board.hasPointerCapture(id)) board.releasePointerCapture(id)
-    if(pan) return
+    if(pan){
+      if(e?.pointerType==='touch'&&!moved&&!pin){model.selected=[];model.refresh()}
+      return
+    }
     if(!e) model.selected=initial
     else if(pin&&!moved) return model.pick(index(pin))
     else if(pin){
