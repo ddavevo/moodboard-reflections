@@ -47,6 +47,10 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  await expect(redo).toBeDisabled()
  for(let i=0;i<2;i++){
    await pin.click()
+   if(i){
+     await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','true')
+     await expect(f.locator('.tray')).toBeVisible()
+   }
    const actions=f.getByRole('group',{name:'Board actions'})
    await expect(btn(f,'Continue')).toBeDisabled()
    if(i) {
@@ -73,6 +77,10 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
      await redo.click()
      await expect(f.locator('.chip')).toHaveCount(1)
      await expect(redo).toBeDisabled()
+     await f.locator('#board').click({position:{x:3,y:3}})
+     await expect(f.locator('.tray')).toHaveCount(0)
+     await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','false')
+     await f.locator('.chip').click()
    }
  }
  await btn(f,'Continue').click()

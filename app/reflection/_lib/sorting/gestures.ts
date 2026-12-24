@@ -20,6 +20,22 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
   const dropTarget=(e:PointerEvent)=>document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('#rail [data-j]')
   const clearDrops=()=>root.querySelectorAll('#rail .over').forEach(el=>el.classList.remove('over'))
 
+  // Pointer capture can retarget a pin's click to the board.
+  let outsideStart:Point|undefined
+  document.addEventListener('pointerdown',e=>{
+    outsideStart=undefined
+    if(root.hidden||!model.active||e.button!==0||!e.isPrimary||!(e.target instanceof Element)) return
+    if(e.target.closest('.tray,.groupPair,#groupActions,[data-pin],#membershipTip,.boardActions,#dlg')) return
+    outsideStart=point(e)
+  },capture)
+  document.addEventListener('click',e=>{
+    const start=outsideStart
+    outsideStart=undefined
+    if(!start||!e.detail||root.hidden||!model.active||Math.hypot(e.clientX-start.x,e.clientY-start.y)>=4) return
+    model.state.active=-1
+    model.changed()
+  },capture)
+
   function panTo(x:number,y:number){
     Object.assign(model.state,{x,y})
     model.saveView()
@@ -108,6 +124,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
     const dx=e.clientX-start.x,dy=e.clientY-start.y
     if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:4)) return
     drag.moved=true
+    outsideStart=undefined
     if(drag.pan) return panTo(origin.x+dx,origin.y+dy)
     if(pin){
       clearDrops()
