@@ -3,102 +3,185 @@ import type { Board } from '../../_lib/sorting/board'
 import { forms, hues, iconName, label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage } from './pin'
 
-export function GroupPicker({board}:{board:Board}){
-  const picker=useRef<HTMLDivElement>(null)
-  return <>
-    <button popoverTarget="groupPicker" onClick={e=>{
-      const rect=e.currentTarget.getBoundingClientRect()
-      const el=picker.current!
-      el.style.left=Math.max(8,Math.min(rect.left,innerWidth-228))+'px'
-      el.style.bottom=innerHeight-rect.top+8+'px'
-      el.style.maxHeight=Math.max(0,rect.top-16)+'px'
-      el.scrollTop=0
-    }}>Add to group</button>
-    <div id="groupPicker" ref={picker} popover="auto" role="group" aria-label="Choose a group">
-      {board.groups.map((g,j)=>{
-        const included=board.selected.every(i=>g.members.includes(i))
-        return <button key={g.uid} disabled={included} aria-label={(included?'Already in ':'Add to ')+label(g)}
-          onClick={()=>board.add(j)}>
-          <Identity group={g}/><span className="symbol">{included?'✓':'+'}</span>
-        </button>
-      })}
-    </div>
-  </>
-}
+export function GroupPicker({ board }: { board: Board }) {
+  const picker = useRef<HTMLDivElement>(null)
+  return (
+    <>
+      <button popoverTarget="groupPicker"
+        onClick={e => {
+          const rect = e.currentTarget.getBoundingClientRect()
+          const el = picker.current!
+          el.style.left = Math.max(8, Math.min(rect.left, innerWidth - 228)) + 'px'
+          el.style.bottom = innerHeight - rect.top + 8 + 'px'
+          el.style.maxHeight = Math.max(0, rect.top - 16) + 'px'
+          el.scrollTop = 0
+        }}>
+        Add to group
+      </button>
 
-function Guide({persistent}:{persistent:boolean}){
-  return <>
-    <h2>Friday Studies</h2>
-    <p>Canvas and Contact sheet share groups and review progress. {persistent?'Progress saves in this browser.':'This simulation resets on reload.'}</p>
-    <p>Click pins to select them. In Contact sheet, select related pins anywhere in the grid. Press G to group the selection. Each group gets a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to group shares pins between groups. Use ↗ to open a pin’s source in a new tab. Press Escape to clear the selection.</p>
-    <p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members.</p>
-    <p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to group. Drag thumbnails to reorder. Click the name to edit it.</p>
-  </>
-}
-
-function Contents({board}:{board:Board}){
-  const dialog=board.dialog
-  if(!dialog) return null
-  switch(dialog.kind){
-    case 'guide': return <Guide persistent={!!board.persist}/>
-    case 'continue': return <>
-      <h2>{dialog.count} {dialog.count===1?'pin is':'pins are'} still ungrouped</h2>
-      <p>These pins will stay on the board and skip narrowing.</p>
-      <button onClick={()=>board.show(null)}>Keep sorting</button>{' '}
-      <button className="on" onClick={()=>board.finish()}>Continue anyway</button>
-    </>
-    case 'share': return <>
-      <h2>Add to another group</h2>
-      <p>{board.title(dialog.pin)} will stay in its current groups.</p>
-      {board.groups.map((g,j)=>!g.members.includes(dialog.pin) && <p key={g.uid}>
-        <button onClick={()=>board.add(j,[dialog.pin])}>
-          <Identity group={g}/>
-          <span className="examples">{g.members.slice(0,3).map(i=><PinImage key={i} board={board} i={i}/>)}</span>
-        </button>
-      </p>)}
-      <button className="on" onClick={()=>board.add(board.groups.length,[dialog.pin])}>+ New group</button>
-    </>
-    case 'remove': {
-      const group=board.groups[dialog.group]
-      return <>
-        <h2 id="removeHeading">Remove group?</h2>
-        <Mark icon={group.icon}/> {label(group)} · {group.members.length} {group.members.length===1?'pin':'pins'}
-        <p>All pins will stay on your board and in any other groups they belong to.</p>
-        <div>
-          <button onClick={()=>board.show(null)}>Cancel</button>
-          <button className="danger" onClick={()=>board.removeGroup(dialog.group)}>Remove group</button>
-        </div>
-      </>
-    }
-    case 'icon': {
-      const {icon,group}=dialog
-      const taken=board.groups.some((g,k)=>k!==group&&g.icon===icon)
-      const row=(list:string[],value:(i:number)=>number)=><div className="swatches">
-        {list.map((name,i)=><button key={name} aria-label={name} title={name} aria-pressed={icon===value(i)}
-          onClick={()=>board.show({...dialog,icon:value(i)})}><Mark icon={value(i)}/></button>)}
+      <div id="groupPicker" ref={picker} popover="auto" role="group" aria-label="Choose a group">
+        {board.groups.map((g, j) => {
+          const included = board.selected.every(i => g.members.includes(i))
+          return (
+            <button key={g.uid} disabled={included} aria-label={(included ? 'Already in ' : 'Add to ') + label(g)}
+              onClick={() => board.add(j)}>
+              <Identity group={g} />
+              <span className="symbol">
+                {included ? '✓' : '+'}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      return <>
-        <h2>Group icon</h2>
-        <p>Shape</p>{row(forms,k=>icon-icon%8+k)}
-        <p>Color</p>{row(hues,k=>k*8+icon%8)}
-        <p>{iconName(icon)}{taken?' · Already in use':''}</p>
-        <button className="on" onClick={()=>board.change(()=>{board.groups[group].icon=icon})}>Save icon</button>
+    </>
+  );
+}
+
+function Guide({ persistent }: { persistent: boolean }) {
+  return (
+    <>
+      <h2>Friday Studies</h2>
+      <p>Canvas and Contact sheet share groups and review progress. {persistent ? 'Progress saves in this browser.' : 'This simulation resets on reload.'}</p>
+      <p>Click pins to select them. In Contact sheet, select related pins anywhere in the grid. Press G to group the selection. Each group gets a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to group shares pins between groups. Use ↗ to open a pin’s source in a new tab. Press Escape to clear the selection.</p>
+      <p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members.</p>
+      <p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to group. Drag thumbnails to reorder. Click the name to edit it.</p>
+    </>
+  );
+}
+
+function Contents({ board }: { board: Board }) {
+  const dialog = board.dialog
+  if (!dialog) return null
+
+  switch (dialog.kind) {
+    case 'guide': return <Guide persistent={!!board.persist} />
+
+    case 'continue': return (
+      <>
+        <h2>{dialog.count} {dialog.count === 1 ? 'pin is' : 'pins are'} still ungrouped</h2>
+        <p>
+          These pins will stay on the board and skip narrowing.
+        </p>
+
+        <button onClick={() => board.show(null)}>
+          Keep sorting
+        </button>{' '}
+
+        <button className="on" onClick={() => board.finish()}>
+          Continue anyway
+        </button>
       </>
+    );
+
+    case 'share': return (
+      <>
+        <h2>Add to another group</h2>
+        <p>
+          {board.title(dialog.pin)} will stay in its current groups.
+        </p>
+
+        {board.groups.map((g, j) =>
+          !g.members.includes(dialog.pin) &&
+          <p key={g.uid}>
+            <button onClick={() => board.add(j, [dialog.pin])}>
+              <Identity group={g} />
+              <span className="examples">{g.members.slice(0, 3).map(i =>
+                <PinImage key={i} board={board} i={i} />)}
+              </span>
+            </button>
+          </p>
+        )}
+
+        <button className="on"
+          onClick={() =>
+            board.add(board.groups.length, [dialog.pin])
+          }>
+          + New group
+        </button>
+      </>
+    );
+
+    case 'remove': {
+      const group = board.groups[dialog.group]
+      return (
+        <>
+          <h2 id="removeHeading">Remove group?</h2>
+          <Mark icon={group.icon} /> {label(group)} · {group.members.length} {group.members.length === 1 ? 'pin' : 'pins'}
+          <p>
+            All pins will stay on your board and in any other groups they belong to.
+          </p>
+
+          <div>
+            <button onClick={() => board.show(null)}>
+              Cancel
+            </button>
+
+            <button className="danger" onClick={() => board.removeGroup(dialog.group)}>
+              Remove group
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    case 'icon': {
+      const { icon, group } = dialog
+      const taken = board.groups.some((g, k) => k !== group && g.icon === icon)
+
+      const row = (list: string[], value: (i: number) => number) =>
+        <div className="swatches">
+          {list.map((name, i) =>
+            <button key={name} aria-label={name} title={name} aria-pressed={icon === value(i)}
+              onClick={() =>
+                board.show({ ...dialog, icon: value(i) })
+              }>
+              <Mark icon={value(i)} />
+            </button>
+          )}
+        </div>
+
+      return (
+        <>
+          <h2>Group icon</h2>
+          <p>Shape</p>{row(forms, k => icon - icon % 8 + k)}
+          <p>Color</p>{row(hues, k => k * 8 + icon % 8)}
+          <p>{iconName(icon)}{taken ? ' · Already in use' : ''}</p>
+          
+          <button className="on" 
+            onClick={() => 
+            board.change(() => { board.groups[group].icon = icon })}>
+              Save icon
+          </button>
+        </>
+      );
     }
   }
 }
 
-export function BoardDialog({board}:{board:Board}){
-  const ref=useRef<HTMLDialogElement>(null)
-  const removal=board.dialog?.kind==='remove'
-  useLayoutEffect(()=>{
-    const dialog=ref.current!
+export function BoardDialog({ board }: { board: Board }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const removal = board.dialog?.kind === 'remove'
+  
+  useLayoutEffect(() => {
+    const dialog = ref.current!
     dialog.showModal()
-    return ()=>dialog.close()
-  },[])
-  return <dialog id="dlg" ref={ref} className={removal?'removal':undefined}
-    aria-labelledby={removal?'removeHeading':undefined} onCancel={()=>board.show(null)}>
-    {!removal && <div style={{float:'right'}}><button onClick={()=>board.show(null)}>Close</button></div>}
-    <Contents board={board}/>
-  </dialog>
+    return () => dialog.close()
+  }, [])
+
+  return (
+    <dialog id="dlg" ref={ref} className={removal ? 'removal' : undefined}
+      aria-labelledby={removal ? 'removeHeading' : undefined} 
+      onCancel={() => board.show(null)}>
+
+      {!removal && 
+      <div style={{ float: 'right' }}>
+        <button onClick={() => board.show(null)}>
+          Close
+        </button>
+      </div>}
+
+      <Contents board={board} />
+      
+    </dialog>
+  );
 }
