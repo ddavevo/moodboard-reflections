@@ -48,6 +48,7 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  for(let i=0;i<2;i++){
    await pin.click()
    if(i){
+     await expect(pin).toHaveCSS('outline-width','3px')
      await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','true')
      await expect(f.locator('.tray')).toBeVisible()
    }
@@ -81,6 +82,7 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
      await expect(f.locator('.tray')).toHaveCount(0)
      await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','false')
      await f.locator('.chip').click()
+     await expect(pin).toHaveCSS('outline-style','none')
    }
  }
  await btn(f,'Continue').click()

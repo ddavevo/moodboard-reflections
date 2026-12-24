@@ -3,7 +3,6 @@ import { attachGestures } from '../_lib/sorting/gestures'
 import { GroupRail } from './sorting/group-rail'
 import { BoardDialog, GroupPicker } from './sorting/group-actions'
 import { Pins } from './sorting/pin'
-import { colors } from '../_lib/sorting/icons'
 import './sorting/workspace.css'
 import { useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useReducer, type CSSProperties } from 'react'
 import type { sorting } from '../../_lib/store'
@@ -62,7 +61,6 @@ export function Sort({pins,groups,layout,commit,persist,hidden,flush}:Props) {
   const selected=board?.selected.length ?? 0
   const zoom=(factor:number)=>board?.zoom(factor,canvas.current!)
   const style={
-    '--active':board?.active ? colors[board.active.icon>>3] : '#477b65',
     '--w':Math.round(164*(board?.state.gridZoom ?? 1))+'px'
   } as CSSProperties
   return <section id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
