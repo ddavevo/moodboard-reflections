@@ -13,7 +13,10 @@ import { monday, shift } from './_lib/week'
 async function check(start:string) {
   try {
     const count = await missingPinCount(start,await arenaPins(start))
-    return count ? count+' new '+(count === 1 ? 'pin' : 'pins')+' to import' : 'No new pins'
+    return count 
+            ? count+' new '+(count === 1 ? 'pin' 
+            : 'pins')+' to import' : 'No new pins'
+  
   } catch {
     return 'Couldn’t check Are.na. Try again.'
   }
