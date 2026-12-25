@@ -1,0 +1,55 @@
+# Naming conventions
+
+Use this guide when adding or renaming code. Check the [data dictionary](DATA-DICTIONARY.md) for existing fields and the [component reference](COMPONENTS.md) for props and callbacks. Reuse the same word when the meaning stays the same.
+
+## Choose the project term first
+
+| When you mean… | Use… |
+| --- | --- |
+| The homepage that shows one week | `WeeklyBoard` |
+| The model that handles canvas interactions | `SortingBoard` |
+| A collection of related pins | Group. Keep category names for older records and existing compatibility fields. |
+| A temporary choice on the canvas | Selected, as in `selectedPinIndexes` |
+| A ranked choice for reflection | Prioritized, as in `prioritizedGroups` or `prioritizedPins` |
+| Written answers about one pin | Pin reflection, as in `pinReflection`. Use `draft` for the editable answers. |
+| The final text for the whole week | `weeklyTakeaway` |
+| The recap of a completed week | `ReflectionSummary` |
+| Revisiting a completed week or trying the steps on temporary data | `ReflectionReviewAndPractice`. Review is read-only. Practice allows temporary edits. |
+
+## Name the value you have
+
+A pin can belong to two groups. Its priority can differ in each one. Choose a name that tells the reader what the collection holds and whether order matters.
+
+| Name | Contents |
+| --- | --- |
+| `group.pinIds` | All member IDs in group order |
+| `group.prioritizedPinIds` | IDs in this group's priority order |
+| `prioritizedPinIdSet` | Unique IDs across the week, used to check membership |
+| `prioritizedPins` | Pin objects ready to display |
+
+Use `pinId` for a stable identifier within a week and `pinIndex` for a position in the current array. Use `weekStart` for the Monday date and `currentWeek` for the loaded record.
+
+## Code conventions
+
+| Kind | Convention | Example |
+| --- | --- | --- |
+| Components, classes and types | PascalCase. Name the task or responsibility. | `PrioritizeGroups`, `WeeklyBoardProps` |
+| Component files | Match the main component in kebab-case. Keep step numbers in the reflection sequence. | `weekly-board.tsx`, `2-prioritize-groups.tsx` |
+| Variables and data props | camelCase nouns. Use plurals for collections. | `currentGroup`, `pinReflections` |
+| Functions | Start with a verb and name the subject. | `getReflectionState()`, `savePinReflection()` |
+| Booleans | Prefer a question using is, has, can or should. | `hasReachedLimit`, `canContinue` |
+| Callback props | Use on followed by the action. | `onRenameGroup` |
+| Initial values | Use initial for a prop that seeds local state. | `initialTakeaway` |
+| State setters | Use set followed by the state name. | `text` and `setText` |
+| React refs | End the variable name with Ref. | `timerRef` |
+| ID arrays and sets | End ID arrays with Ids and sets with Set. | `pinIds`, `prioritizedPinIdSet` |
+
+Short names work when their meaning is local and familiar. Keep `e` for events and `x` and `y` for coordinates. Prefer `pin` or `group` in nested callbacks where a single letter would be hard to follow.
+
+## When a name changes
+
+Follow a value from its source to its callers. A new name can signal a change in role. In [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx), the saved `weeklyTakeaway` arrives as `initialTakeaway`. The editor's `text` can then change before autosave finishes.
+
+- Apply these conventions to new and renamed code. Keep framework filenames such as `page.tsx` and existing external API fields intact.
+- Check storage and backup compatibility before changing a saved field. For example, the database key remains `start` even though the page calls the date `weekStart`.
+- Update callers, tests, file headers and relevant guides together. Add shared terms here when the project vocabulary changes.

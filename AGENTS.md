@@ -24,4 +24,4 @@ Keep a structured file header in each app TypeScript file. Explain its purpose, 
 
 ## Naming
 
-Use WeeklyBoard for the homepage and SortingBoard for the interactive model. Use selected for temporary choices and prioritized for ranked groups or pins. Keep each group's ordered prioritizedPinIds separate from the weekly prioritizedPinIdSet. Use on-prefixed callback props and descriptive names for records. The conventional event parameter e is fine. Preserve compatibility when changing stored data.
+Before making changes, read and follow [Naming conventions](docs/NAMING-CONVENTIONS.md). Update the guide when introducing or changing shared vocabulary. Preserve compatibility with existing saved weeks and backups.
