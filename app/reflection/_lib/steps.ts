@@ -16,7 +16,7 @@ export const steps = [
   {
     id: 'sort',
     title: 'Sort your pins',
-    hint: 'Group related pins on the canvas or contact sheet.'
+    hint: 'Group related pins in Canvas or Grid.'
   },
   {
     id: 'categories',

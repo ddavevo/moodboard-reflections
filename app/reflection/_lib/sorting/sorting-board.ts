@@ -8,7 +8,7 @@
  * - refresh asks React to redraw. submit continues and optional persist saves progress.
  *
  * Manages:
- * - state holds contact sheet order, positions, groups and review progress. selected holds highlighted indexes.
+ * - state holds grid order, positions, groups and review progress. selected holds highlighted indexes.
  * - mode and filter control the view. history stores undo snapshots. dialog and toast show
  *   feedback.
  *

@@ -31,7 +31,7 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  if(!retry){
    await expect(f.getByText(/Review groups/)).toHaveCount(0)
    await p.context().route('https://example.org/**',route=>route.fulfill({body:'Source'}))
-   for(const mode of ['Contact sheet','Canvas']){
+   for(const mode of ['Grid','Canvas']){
      await btn(f,mode).click()
      const link=f.locator('.pin a')
      await expect(link).toHaveCount(1)
@@ -196,11 +196,11 @@ test.describe('phone sorting',()=>{
     const board=page.locator('#board')
     const pin=board.locator('[data-pin]').first()
     await expect(pin).toBeVisible()
-    await page.getByRole('button',{name:'Contact sheet',exact:true}).tap()
+    await page.getByRole('button',{name:'Grid',exact:true}).tap()
     await pin.tap()
     await expect(pin).toHaveClass(/sel/)
     await page.getByRole('button',{name:'Group selection',exact:true}).tap()
-    for(const mode of ['Contact sheet','Canvas']){
+    for(const mode of ['Grid','Canvas']){
       await page.getByRole('button',{name:mode,exact:true}).tap()
       await pin.locator('.membership').tap()
       await expect(board.locator('#membershipTip')).toBeVisible()
@@ -225,10 +225,10 @@ test.describe('phone sorting',()=>{
   })
 })
 
-test('contact sheet selects a rectangle and moves the selected pins together',async ({page})=>{
+test('grid selects a rectangle and moves the selected pins together',async ({page})=>{
   await page.setViewportSize({width:1079,height:699})
   await page.goto(origin+'/reflection/simulate')
-  await page.getByRole('button',{name:'Contact sheet',exact:true}).click()
+  await page.getByRole('button',{name:'Grid',exact:true}).click()
   const pins=page.locator('#board [data-pin]')
   await expect(pins.nth(2)).toBeVisible()
   const first=(await pins.first().boundingBox())!

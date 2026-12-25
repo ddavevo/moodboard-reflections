@@ -59,8 +59,8 @@ function Guide({ persistent }: { persistent: boolean }) {
   return (
     <>
       <h2>Friday Studies</h2>
-      <p>Canvas and Contact sheet share groups and review progress. {persistent ? 'Progress saves in this browser.' : 'This simulation resets on reload.'}</p>
-      <p>Click pins to select them. In Contact sheet, drag a pin or selection to reorder. Drag from empty space to select multiple pins. Hold Shift to add to your selection. Press G to group the selection. Each group gets a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to group shares pins between groups. Use ↗ to open a pin’s source in a new tab. Press Escape to clear the selection.</p>
+      <p>Canvas and Grid share groups and review progress. {persistent ? 'Progress saves in this browser.' : 'This simulation resets on reload.'}</p>
+      <p>Click pins to select them. In Grid, drag a pin or selection to reorder. Drag from empty space to select multiple pins. Hold Shift to add to your selection. Press G to group the selection. Each group gets a color and shape. Click its icon in the filmstrip to customize it. Only groups chosen for narrowing need names. Add to group shares pins between groups. Use ↗ to open a pin’s source in a new tab. Press Escape to clear the selection.</p>
       <p>Moving a pin is exploratory. Grouping a pin counts it once. To finish without grouping a pin, select it in Unreviewed and choose Mark reviewed. Open a group to rename, reorder or remove members.</p>
       <p>On Canvas, pinch to zoom around your pointer or fingertips. Drag across pins to select and Shift-drag to add. Drag a selected pin to move the selection. Pan with two-finger scrolling, middle-drag or Space + drag. Click a group below to toggle its filmstrip. Drag pins into it or use Add to group. Drag thumbnails to reorder. Click the name to edit it.</p>
     </>

@@ -37,7 +37,7 @@ try {
   await expect(next).toBeEnabled()
   await page.getByLabel('Group name').fill('Color')
   await page.getByLabel('Group name').press('Enter')
-  await click('Contact sheet')
+  await click('Grid')
   await expect(page.locator('header [role=status]')).toHaveText('Saved')
   await click('Exit')
   await click('Resume reflection')

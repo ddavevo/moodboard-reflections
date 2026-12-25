@@ -98,7 +98,7 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
     <nav aria-label="Sorting controls">
       <h1 className="grow">What caught your eye?</h1>
       <div className="tabs">
-        {['Canvas', 'Contact sheet'].map((name, index) =>
+        {['Canvas', 'Grid'].map((name, index) =>
           <button key={name} className={board?.mode === index ? 'on' : ''}
             onClick={() => { if (board) { board.mode = index; board.changed() } }}>{name}</button>)}
       </div>

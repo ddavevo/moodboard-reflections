@@ -38,7 +38,7 @@ Select a week with pins, then **Start reflection**. Back and Next save your posi
 
 ## Step 3 — Sort
 
-Select pins on the canvas or contact sheet and group them. A pin can belong to several groups. Exit saves progress so you can resume the same board.
+Select pins in Canvas or Grid and group them. A pin can belong to several groups. Exit saves progress so you can resume the same board.
 
 ## Step 4 — Prioritize groups and pins
 

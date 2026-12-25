@@ -8,6 +8,7 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | --- | --- |
 | The homepage that shows one week | `WeeklyBoard` |
 | The model that handles canvas interactions | `SortingBoard` |
+| Sorting views | Canvas for free placement and Grid for ordered rows |
 | A collection of related pins | Group. Keep category names for older records and existing compatibility fields. |
 | A temporary choice on the canvas | Selected, as in `selectedPinIndexes` |
 | A ranked choice for reflection | Prioritized, as in `prioritizedGroups` or `prioritizedPins` |
