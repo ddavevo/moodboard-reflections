@@ -4,7 +4,7 @@
  * Lets the user jump to a previously imported week.
  *
  * Receives:
- * - weeks: Board supplies Monday dates and readable labels.
+ * - weeks: WeeklyBoard supplies Monday dates and readable labels.
  * - summary: Whether to keep the summary view when changing weeks.
  *
  * Manages:
@@ -14,14 +14,14 @@
  * - Opens the home page with the chosen week in the URL.
  *
  * Used by:
- * - Board
+ * - WeeklyBoard
  */
 'use client'
 
 import { useEffect, useState } from 'react'
 
 export function SavedWeeks({weeks, summary}: {weeks: {start: string, label: string}[], summary: boolean}) {
-  
+
   // Wait until the change handler can navigate before accepting a selection.
   const [ready,setReady] = useState(false)
 
@@ -37,7 +37,7 @@ export function SavedWeeks({weeks, summary}: {weeks: {start: string, label: stri
         Saved weeks
       </option>
 
-      {weeks.map(week => 
+      {weeks.map(week =>
         <option key={week.start} value={week.start}>
           {week.label}
         </option>

@@ -11,7 +11,7 @@
  * - seen keeps the newest occurrence of each block. Sample pins fill an empty set.
  *
  * Sends out:
- * - Offers WeekPicker or sends a fresh set of pins and empty answers to Walkthrough.
+ * - Offers WeekPicker or sends a fresh set of pins and empty answers to ReflectionReviewAndPractice.
  *
  * Used by:
  * - Next.js at /reflection/simulate
@@ -21,10 +21,10 @@
 import { use } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { notFound } from 'next/navigation'
-import { pinsFor, db } from '../../_lib/store'
+import { getActivePins, db } from '../../_lib/store'
 import { WeekPicker } from './_components/week-picker'
 import { monday, shift } from '../../_lib/week'
-import { Walkthrough } from '../_components/walkthrough'
+import { ReflectionReviewAndPractice } from '../_components/reflection-review-and-practice'
 
 export default function Simulate({searchParams}:{searchParams:Promise<{week?:string|string[]}>}) {
   if (process.env.NODE_ENV !== 'development') notFound()
@@ -32,11 +32,11 @@ export default function Simulate({searchParams}:{searchParams:Promise<{week?:str
   const {week} = use(searchParams)
   const data = useLiveQuery(()=>db.weeks.orderBy('start').reverse().toArray())
   if (!data) return null
-  const weeks = data.filter(w=>w.pins.some(p=>p.active)).map(w=>w.start)
-  const dates = new Intl.DateTimeFormat('en-US',{
+  const weeks = data.filter(weekRecord=>weekRecord.pins.some(pinRecord=>pinRecord.active)).map(weekRecord=>weekRecord.start)
+  const weekLabel = new Intl.DateTimeFormat('en-US',{
     month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   })
-  const label = (start:string)=>dates.formatRange(new Date(start),new Date(shift(start,6)))
+  const label = (start:string)=>weekLabel.formatRange(new Date(start),new Date(shift(start,6)))
   if (!week && weeks.length) {
     return <main className="mx-auto max-w-xl px-6 py-12">
       <div className="mb-10 flex items-center justify-between">
@@ -52,7 +52,7 @@ export default function Simulate({searchParams}:{searchParams:Promise<{week?:str
   const selected = weeks.filter(start=>requested.has(start))
   // Saved weeks are newest first. Keep the latest occurrence of each block.
   const seen = new Set<number>()
-  const imported = data.filter(w=>selected.includes(w.start)).flatMap(pinsFor).filter(pin=>{
+  const imported = data.filter(weekRecord=>selected.includes(weekRecord.start)).flatMap(getActivePins).filter(pin=>{
     if (seen.has(pin.arena_block_id)) return false
     seen.add(pin.arena_block_id)
     return true
@@ -63,9 +63,9 @@ export default function Simulate({searchParams}:{searchParams:Promise<{week?:str
     source_url:null,image_url:null
   }))
 
-  return <Walkthrough key={selected.join(',')} simulation board={'/?week='+start}
-    dates={selected.length>1 ? selected.length+' weeks combined' : imported.length ? label(start) : 'Sample pins'}
-    pins={source.map(pin=>({...pin,id:pin.arena_block_id,active:true,category_id:null,rank:null}))}
-    categories={[{id:1,name:'Miscellaneous',is_misc:1,rank:null}]}
-    initial="" drafts={{}}/>
+  return <ReflectionReviewAndPractice key={selected.join(',')} simulation boardUrl={'/?week='+start}
+    weekLabel={selected.length>1 ? selected.length+' weeks combined' : imported.length ? label(start) : 'Sample pins'}
+    pins={source.map(pin=>({...pin,id:pin.arena_block_id,active:true,category_id:null,priorityRank:null}))}
+    categories={[{id:1,name:'Miscellaneous',is_misc:1,priorityRank:null}]}
+    initialTakeaway="" drafts={{}}/>
 }

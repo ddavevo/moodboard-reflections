@@ -10,7 +10,7 @@
  * - Each entry supplies an id, title and hint for the interface.
  *
  * Used by:
- * - Reflection and Takeaway
+ * - Reflection and WeeklyTakeaway
  */
 export const steps = [
   {

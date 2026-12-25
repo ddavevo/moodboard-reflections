@@ -1,63 +1,63 @@
 /**
- * Step 1 — Sort
+ * Step 1 — SortPins
  *
  * Connects React to the board where the user groups pins.
  *
  * Receives:
  * - pins: Active items. groups: Their saved memberships and choices.
  * - layout: Optional positions and view settings. hidden: Whether to hide the workspace.
- * - persist: Optional progress callback. commit: Callback for continuing to the next step.
- * - flush: Optional parent ref that lets Exit trigger a delayed save.
+ * - onSaveProgress: Optional progress callback. onContinue: Callback for continuing to the next step.
+ * - flushRef: Optional parent ref that lets Exit trigger a delayed save.
  *
  * Manages:
  * - initial keeps the opening inputs. board holds the live model. refresh requests a redraw.
  * - root and canvas point to the elements that receive gestures.
  *
  * Sends out:
- * - Calls persist or commit with groups and layout after reconciling ranks and picks.
+ * - Calls onSaveProgress or onContinue with groups and layout after reconciling group ranks and prioritized pins.
  *
  * Saves through:
- * - Reflection supplies saveBoard(). Walkthrough keeps practice edits local.
+ * - Reflection supplies saveBoard(). ReflectionReviewAndPractice keeps practice edits local.
  *
  * Used by:
- * - Reflection and Walkthrough
+ * - Reflection and ReflectionReviewAndPractice
  */
-import { Board } from '../_lib/sorting/board'
+import { SortingBoard } from '../_lib/sorting/sorting-board'
 import { attachGestures } from '../_lib/sorting/gestures'
-import { GroupRail } from './sorting/group-rail'
+import { GroupFilmstrip } from './sorting/group-filmstrip'
 import { BoardDialog, GroupPicker } from './sorting/group-actions'
 import { Pins } from './sorting/pin'
 import './sorting/workspace.css'
 import { useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useReducer, type CSSProperties } from 'react'
-import type { sorting } from '../../_lib/store'
+import type { getReflectionState } from '../../_lib/store'
 import type { Group, Layout } from '../../_lib/history'
-type Pins = ReturnType<typeof sorting>['pins']
+type Pins = ReturnType<typeof getReflectionState>['pins']
 
 type Props = {
   pins: Pins, groups: Group[], layout?: Layout, hidden: boolean,
-  commit: (groups: Group[], layout: Layout) => void,
-  flush?: React.RefObject<(() => void) | null>
-  persist?: (groups: Group[], layout: Layout) => void
+  onContinue: (groups: Group[], layout: Layout) => void,
+  flushRef?: React.RefObject<(() => void) | null>
+  onSaveProgress?: (groups: Group[], layout: Layout) => void
 }
 
-export function Sort({ pins, groups, layout, commit, persist, hidden, flush }: Props) {
+export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hidden, flushRef }: Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(() => ({ pins, groups, layout }))
   const root = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
-  const [board, setBoard] = useState<Board>()
+  const [board, setBoard] = useState<SortingBoard>()
   const [, refresh] = useReducer((n: number) => n + 1, 0)
 
-  // Preserve rank by group uid and drop picks for pins that left the group.
-  const save = useEffectEvent((incoming: Omit<Group, 'rank' | 'picks'>[], view: Layout, advance: boolean) => {
-    const order = groups.filter(g => g.rank && incoming.some(item => item.uid === g.uid))
-      .sort((a, b) => a.rank! - b.rank!).map(g => g.uid)
-    const next = incoming.map(g => ({
-      ...g, rank: order.indexOf(g.uid) + 1 || null,
-      picks: groups.find(item => item.uid === g.uid)?.picks.filter(id => g.ids.includes(id)) ?? []
+  // Preserve rank by group uid and drop priorities for pins that left the group.
+  const save = useEffectEvent((incoming: Omit<Group, 'priorityRank' | 'prioritizedPinIds'>[], view: Layout, advance: boolean) => {
+    const order = groups.filter(pinGroup => pinGroup.priorityRank && incoming.some(item => item.uid === pinGroup.uid))
+      .sort((a, b) => a.priorityRank! - b.priorityRank!).map(pinGroup => pinGroup.uid)
+    const next = incoming.map(pinGroup => ({
+      ...pinGroup, priorityRank: order.indexOf(pinGroup.uid) + 1 || null,
+      prioritizedPinIds: groups.find(item => item.uid === pinGroup.uid)?.prioritizedPinIds.filter(id => pinGroup.pinIds.includes(id)) ?? []
     }))
-    if (advance) commit(next, view)
-    else persist?.(next, view)
+    if (advance) onContinue(next, view)
+    else onSaveProgress?.(next, view)
   })
 
   useLayoutEffect(() => {
@@ -66,22 +66,22 @@ export function Sort({ pins, groups, layout, commit, persist, hidden, flush }: P
       url: p.source_url && /^https?:\/\//i.test(p.source_url) ? p.source_url : null,
       title: p.title || (p.source_url && new URL(p.source_url).hostname) || p.type
     }))
-    const instance = new Board(source, initial, canvas.current!.clientWidth, refresh,
+    const instance = new SortingBoard(source, initial, canvas.current!.clientWidth, refresh,
       (items, view) => save(items, view, true),
-      persist ? (items, view) => save(items, view, false) : undefined)
+      onSaveProgress ? (items, view) => save(items, view, false) : undefined)
     const detach = attachGestures(root.current!, canvas.current!, instance)
     setBoard(instance)
-    if (flush) flush.current = instance.save
+    if (flushRef) flushRef.current = instance.save
     return () => {
-      if (flush) flush.current = null
+      if (flushRef) flushRef.current = null
       detach()
       instance.destroy()
     }
-  }, [initial, flush])
+  }, [initial, flushRef])
 
   useEffect(() => {
-    if (!persist && !hidden && groups.length) board?.syncNames(new Map(groups.map(g => [g.uid, g.name])))
-  }, [hidden, groups, board, persist])
+    if (!onSaveProgress && !hidden && groups.length) board?.syncNames(new Map(groups.map(pinGroup => [pinGroup.uid, pinGroup.name])))
+  }, [hidden, groups, board, onSaveProgress])
 
   useLayoutEffect(() => {
     if (board && canvas.current) canvas.current.scrollTop = board.mode ? board.state.scroll : 0
@@ -127,7 +127,7 @@ export function Sort({ pins, groups, layout, commit, persist, hidden, flush }: P
       </div>}
     </div>
     {board && <>
-      <GroupRail board={board} />
+      <GroupFilmstrip board={board} />
       <footer id="bar">
         <span className="grow">{selected ? selected + ' selected' :
           board.source.filter((_, i) => board.reviewed(i)).length + ' / ' + pins.length + ' reviewed'}</span>

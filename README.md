@@ -24,7 +24,7 @@ The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use t
 
 The board saves each week in IndexedDB on this browser and origin. Use the same protocol, hostname and port to reopen it. A new Vercel deployment on the same domain can read existing weeks. Preview domains, other devices and other browser profiles have separate histories. Private browsing, eviction or clearing site data can remove your history.
 
-Use **Data & backup → Export JSON** to keep a private copy. **Import JSON** validates a versioned file and replaces all weeks after confirmation. Export before switching sites or browsers. The displayed size estimates the JSON payload. The last export date records a download request, not whether the file was retained.
+Version 2 reads older databases and version 1 JSON backups automatically. Use **Data & backup → Export JSON** to keep a private copy. **Import JSON** validates a versioned file and replaces all weeks after confirmation. Export before switching sites or browsers. The displayed size estimates the JSON payload. The last export date records a download request, not whether the file was retained.
 
 For existing local SQLite boards, run `node scripts/export-sqlite.mjs` from the repo. Import the resulting private `data/friday-*.json` file on the desired site. The script opens SQLite read-only. No history is bundled in the app.
 
@@ -36,13 +36,13 @@ Select a week with pins, then **Start reflection**. Back and Next save your posi
 
 ## Step 3 — Sort
 
-Select a category or type a name and click **Create & assign**. Each pin has one category. Choosing again replaces the assignment. Miscellaneous is always available. Choices save immediately. Next moves to the next pin and Back lets you revise a choice. Exit and resume return to the same pin. All pins must be assigned before the category selection opens.
+Select pins on the canvas or contact sheet and group them. A pin can belong to several groups. Exit saves progress so you can resume the same board.
 
-## Step 4 — Narrow your choices
+## Step 4 — Prioritize groups and pins
 
-For both nonempty categories and pins within each chosen category, choose exactly three when at least three are available. With two, choose one or both. With one, select it to continue. Miscellaneous is excluded. If every pin is in Miscellaneous, use Back to assign at least one pin elsewhere.
+Prioritize groups, name them, then prioritize pins within each group. With three or more options, choose three. With two, choose one or both. With one, choose it to continue.
 
-Click again to deselect. Selection order sets rank. Each change saves immediately. Removing a category clears its picks. Moving a pin removes its priority. A category only loses its selection when emptied or deselected.
+Click again to remove a priority. Choice order sets the rank. Removing a group's priority clears its prioritized pins. A pin prioritized in multiple groups needs only one reflection.
 
 ## Step 5 — Annotate
 
@@ -54,7 +54,7 @@ Write your takeaway and choose **Complete week** to save it and return to the Bo
 
 ## Step 7 — Review past weeks
 
-Use **Saved weeks** to jump to an imported week, or use the arrows or date picker. Completed weeks have two views. **All pins** marks prioritized pins and includes Miscellaneous. **Summary** shows the takeaway, integration decisions, and annotated pins grouped by category. Switching between completed weeks keeps the selected view. Unfinished weeks open on the grid with Start or Resume.
+Use **Saved weeks** to jump to an imported week, or use the arrows or date picker. Completed weeks have two views. **All pins** marks prioritized pins and includes Miscellaneous. **Summary** shows the takeaway, integration decisions, and annotated pins grouped by priority group. Switching between completed weeks keeps the selected view. Unfinished weeks open on the grid with Start or Resume.
 
 ## Simulate a reflection locally
 

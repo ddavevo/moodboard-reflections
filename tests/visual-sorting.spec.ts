@@ -1,26 +1,28 @@
 import {test,expect,type Page,type Locator} from '@playwright/test'
 
+const origin = process.env.TEST_ORIGIN ?? 'http://127.0.0.1:3000'
+
 for (const retry of [false,true]) test('overlapping groups share a single annotation'+(retry?' after storage retry':''),async ({page:p})=>{
  test.setTimeout(120000)
  await p.setViewportSize({width:905,height:719})
  const weeks=['2026-12-21','2026-12-14','2026-12-07']
- await p.goto('http://127.0.0.1:3000/reflection/simulate')
+ await p.goto(origin+'/reflection/simulate')
  await expect(p.getByRole('region',{name:'Visual sorting'})).toBeAttached()
  await p.evaluate(starts=>new Promise<void>((resolve,reject)=>{
    const request=indexedDB.open('friday-reflection')
    request.onsuccess=()=>{
      const tx=request.result.transaction('weeks','readwrite')
      starts.forEach((start,i)=>tx.objectStore('weeks').put({
-       start,saved:null,completedAt:null,takeaway:'',categories:[],
+       start,savedScreen:null,completedAt:null,weeklyTakeaway:'',categories:[],
        pins:[{id:1,arena_block_id:i+1,title:'Pin '+i,type:'Text',active:true,
-         created_at:start,source_url:i===0?'https://example.org/pin':null,image_url:null,category_id:null,rank:null}]
+         created_at:start,source_url:i===0?'https://example.org/pin':null,image_url:null,category_id:null,priorityRank:null}]
      }))
      tx.oncomplete=()=>resolve()
      tx.onabort=()=>reject(tx.error)
    }
    request.onerror=()=>reject(request.error)
  }),weeks)
- await p.goto('http://127.0.0.1:3000/reflection/simulate?week='+weeks.join('&week='))
+ await p.goto(origin+'/reflection/simulate?week='+weeks.join('&week='))
  await expect(p.getByText('3 weeks combined')).toBeVisible()
  const f=p.getByRole('region',{name:'Visual sorting'})
  const btn=(s:Page | Locator,name:string)=>s.getByRole('button',{name,exact:true})
@@ -139,15 +141,15 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
    const key=Object.keys(sessionStorage).find(k=>k.startsWith('simulation:'))!
    return JSON.parse(sessionStorage.getItem(key)!)
  })
- expect(summary.state.notes).toHaveLength(1)
- expect(summary.state.top).toHaveLength(2)
+ expect(summary.reflectionState.pinReflections).toHaveLength(1)
+ expect(summary.reflectionState.prioritizedGroups).toHaveLength(2)
  expect(summary.pins).toHaveLength(3)
 })
 
 test('canvas movement, group actions and undo survive React updates',async({page})=>{
   const errors:string[]=[]
   page.on('pageerror',error=>errors.push(error.message))
-  await page.goto('http://127.0.0.1:3000/reflection/simulate')
+  await page.goto(origin+'/reflection/simulate')
   const board=page.getByRole('region',{name:'Visual sorting'})
   const button=(name:string)=>board.getByRole('button',{name,exact:true})
   const pin=board.locator('[data-pin]').first()
@@ -190,7 +192,7 @@ test('canvas movement, group actions and undo survive React updates',async({page
 test.describe('phone sorting',()=>{
   test.use({hasTouch:true,viewport:{width:390,height:844}})
   test('tap pins and open membership without selecting the pin',async({page})=>{
-    await page.goto('http://127.0.0.1:3000/reflection/simulate')
+    await page.goto(origin+'/reflection/simulate')
     const board=page.locator('#board')
     const pin=board.locator('[data-pin]').first()
     await expect(pin).toBeVisible()
@@ -208,7 +210,7 @@ test.describe('phone sorting',()=>{
 
   test('swiping empty canvas pans the pins together',async({page,browserName})=>{
     test.skip(browserName!=='chromium','Touch swipes use CDP')
-    await page.goto('http://127.0.0.1:3000/reflection/simulate')
+    await page.goto(origin+'/reflection/simulate')
     const board=page.locator('#board.free')
     const pins=board.locator('[data-pin]')
     await expect(pins.first()).toBeVisible()

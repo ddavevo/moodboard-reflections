@@ -11,7 +11,7 @@
  * - shift uses UTC arithmetic to avoid losing a day at daylight saving changes.
  *
  * Used by:
- * - Pages, Board, weekly imports and backup validation
+ * - Pages, WeeklyBoard, weekly imports and backup validation
  */
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' })
 export function localDay(date = new Date()) {

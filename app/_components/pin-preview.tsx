@@ -1,10 +1,10 @@
 /**
- * Preview — Pin image
+ * PinPreview — Pin image
  *
  * Shows a text placeholder if an image is missing or fails to load.
  *
  * Receives:
- * - src: Preview URL from the pin, or null.
+ * - src: PinPreview URL from the pin, or null.
  * - title: Text from the caller for the image description and placeholder.
  *
  * Manages:
@@ -14,12 +14,12 @@
  * - Renders an image or its title.
  *
  * Used by:
- * - Board, Narrow, Prioritize, ReflectFields, WeekThumbnails and Summary
+ * - WeeklyBoard, PrioritizeGroups, PrioritizePins, ReflectFields, WeekThumbnails and ReflectionSummary
  */
 'use client'
 import { useState } from 'react'
 
-export function Preview({src, title}: {src: string | null, title: string}) {
+export function PinPreview({src, title}: {src: string | null, title: string}) {
   const [failed, setFailed] = useState(false)
 
   return (

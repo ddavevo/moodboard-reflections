@@ -13,7 +13,7 @@
  *   the end.
  *
  * Used by:
- * - The Board model and gesture handlers
+ * - The SortingBoard model and gesture handlers
  */
 export function toggle(selection:number[],pin:number){
   return selection.includes(pin) ? selection.filter(i=>i!==pin) : [...selection,pin]

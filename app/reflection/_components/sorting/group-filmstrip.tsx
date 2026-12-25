@@ -4,7 +4,7 @@
  * Lets the user inspect, rename and rearrange groups and their members.
  *
  * Receives:
- * - board: Sort supplies the model with the current groups and pin list.
+ * - board: SortPins supplies the model with the current groups and pin list.
  *
  * Manages:
  * - menu identifies a group. actions, input and rail reference the controls.
@@ -14,14 +14,14 @@
  * - Sends names, membership edits and drop positions to the board model.
  *
  * Used by:
- * - Sort
+ * - SortPins
  */
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
-import type { Board } from '../../_lib/sorting/board'
+import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage, SourceLink } from './pin'
 
-export function GroupRail({board}:{board:Board}){
+export function GroupFilmstrip({board}:{board:SortingBoard}){
   const [menu,setMenu]=useState(0)
   const actions=useRef<HTMLDivElement>(null)
   const input=useRef<HTMLInputElement>(null)

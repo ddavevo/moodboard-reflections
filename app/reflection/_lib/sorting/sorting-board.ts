@@ -1,5 +1,5 @@
 /**
- * Board — Interactive sorting model
+ * SortingBoard — Interactive sorting model
  *
  * Tracks the workspace while the user moves pins and edits groups.
  *
@@ -17,10 +17,10 @@
  *   callbacks.
  *
  * Saves through:
- * - Sort connects submit and persist to the parent callbacks.
+ * - SortPins connects submit and persist to the parent callbacks.
  *
  * Used by:
- * - Sort, its controls and gesture handlers
+ * - SortPins, its controls and gesture handlers
  */
 import type { Layout } from '../../../_lib/history'
 import type { BoardState, Dialog, Initial, Save, Source } from './types'
@@ -30,7 +30,7 @@ import { reorder, toggle } from './selection'
 
 const historyInset = 74
 
-export class Board {
+export class SortingBoard {
   state: BoardState
   mode: number
   filter: number
@@ -46,7 +46,7 @@ export class Board {
     readonly refresh: () => void, private submit: Save, readonly persist?: Save) {
     const { layout } = initial
     const index = new Map(source.map((p, i) => [p.id, i]))
-    const indices = (ids: number[]) => ids.filter(id => index.has(id)).map(id => index.get(id)!)
+    const indices = (pinIds: number[]) => pinIds.filter(id => index.has(id)).map(id => index.get(id)!)
     const saved = new Map(layout?.positions.map(p => [p.id, p]))
     const columns = Math.max(1, Math.floor(width / 182))
     let bottom = 0
@@ -56,7 +56,7 @@ export class Board {
       if (p?.edit) this.edits.set(i, p.edit)
       return p ? { x: p.x, y: p.y } : { x: i % columns * 180, y: bottom + Math.floor(i / columns) * 222 }
     })
-    const groups = initial.groups.map(({ uid, name, icon, ids }) => ({ uid, name, icon, members: indices(ids) }))
+    const groups = initial.groups.map(({ uid, name, icon, pinIds }) => ({ uid, name, icon, members: indices(pinIds) }))
     this.mode = layout?.mode ?? 0
     this.filter = layout?.filter ?? 0
     this.state = {
@@ -83,7 +83,7 @@ export class Board {
       positions: positions.map((p, i) => ({ ...p, id: pinId(i), edit: this.edits.get(i) }))
     }
     const groups = this.groups.filter(g => !advance || g.members.length)
-      .map(({ uid, name, icon, members }) => ({ uid, name, icon, ids: members.map(pinId) }))
+      .map(({ uid, name, icon, members }) => ({ uid, name, icon, pinIds: members.map(pinId) }))
     callback(groups, layout)
   }
 
@@ -125,16 +125,16 @@ export class Board {
     this.changed()
   }
   pick(i: number) { this.selected = toggle(this.selected, i); this.refresh() }
-  add(j: number, ids = this.selected) {
-    if (!ids.length) return
+  add(j: number, pinIndexes = this.selected) {
+    if (!pinIndexes.length) return
     this.change(() => {
       if (j === this.groups.length) {
         this.groups.push({ uid: crypto.randomUUID(), name: '', icon: nextIcon(this.groups), members: [] })
         this.state.active = j
       }
       const group = this.groups[j]
-      group.members = [...new Set([...group.members, ...ids])]
-      this.state.reviewed = this.state.reviewed.filter(i => !ids.includes(i))
+      group.members = [...new Set([...group.members, ...pinIndexes])]
+      this.state.reviewed = this.state.reviewed.filter(i => !pinIndexes.includes(i))
     })
     this.message('Added to ' + label(this.groups[j]))
   }

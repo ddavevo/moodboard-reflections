@@ -4,7 +4,7 @@
  * Connects pointer and keyboard events to canvas operations.
  *
  * Inputs:
- * - root: Workspace element. board: Canvas element. model: Live Board instance.
+ * - root: Workspace element. board: Canvas element. model: Live SortingBoard instance.
  *
  * Manages:
  * - fingers tracks active pointers. drag records the current move or selection rectangle.
@@ -14,9 +14,9 @@
  *   removes listeners, animation work and temporary drag elements.
  *
  * Used by:
- * - Sort when the workspace mounts
+ * - SortPins when the workspace mounts
  */
-import type { Board } from './board'
+import type { SortingBoard } from './sorting-board'
 import type { Point } from './types'
 import { marquee } from './selection'
 
@@ -28,7 +28,7 @@ type Drag = {
 const index=(el:HTMLElement)=>Number(el.dataset.pin)
 const point=(e:PointerEvent)=>({x:e.clientX,y:e.clientY})
 
-export function attachGestures(root:HTMLElement,board:HTMLElement,model:Board){
+export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingBoard){
   const events=new AbortController()
   const options={signal:events.signal}
   const capture={...options,capture:true}

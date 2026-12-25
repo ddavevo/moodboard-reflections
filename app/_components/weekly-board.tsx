@@ -1,55 +1,56 @@
 /**
- * Board — Weekly overview
+ * WeeklyBoard — Weekly overview
  *
- * Shows the pin grid or a completed reflection. Sort has its own Board model.
+ * Shows the pin grid or a completed reflection. SortPins has its own SortingBoard model.
  *
  * Receives:
- * - start: Monday used for links. dates: The label shown to the user.
- * - weeks: Saved dates and labels for the week picker.
+ * - weekStart: Monday used for links. weekLabel: The label shown to the user.
+ * - weeks: Saved weekLabel and labels for the week picker.
  * - result: Optional action feedback. view: Optional request for the summary.
- * - pins: Active previews passed to PinGrid. state: Summary data or null.
- * - takeaway: The weekly text. simulation: Whether links stay in practice mode.
+ * - pins: Active previews passed to PinGrid. reflectionState: ReflectionSummary data or null.
+ * - weeklyTakeaway: The weekly text. simulation: Whether links stay in practice mode.
  * - pinImport: Optional import controls. children: The start or resume form.
  *
  * Manages:
- * - Derives priorityPins and otherPins by matching pin IDs to the notes.
+ * - Derives prioritizedPins and otherPins by matching pin IDs to the pinReflections.
  *
  * Sends out:
- * - Passes ranked groups, notes and the takeaway to Summary when requested.
+ * - Passes ranked groups, pinReflections and the takeaway to ReflectionSummary when requested.
  *
  * Used by:
  * - Home and SimulationBoard
  */
 import { DataBackup } from './data-backup'
-import { Summary } from '../reflection/_components/6-summary'
+import { ReflectionSummary } from '../reflection/_components/6-reflection-summary'
 import { SavedWeeks } from './saved-weeks'
-import { Preview } from './preview'
+import { PinPreview } from './pin-preview'
 import type { ComponentProps, ReactNode } from 'react'
-import type { pinsFor } from '../_lib/store'
+import type { getActivePins } from '../_lib/store'
 import { monday, shift } from '../_lib/week'
 
-export type BoardProps = {
-  start: string,
-  dates: string,
+export type WeeklyBoardProps = {
+  weekStart: string,
+  weekLabel: string,
   weeks: ComponentProps<typeof SavedWeeks>['weeks'],
   result?: string,
   view?: string;
 }
 
-export function Board({ start, dates, weeks, result, view, pins, state, takeaway, simulation, pinImport, children }: BoardProps & {
-  pins: ReturnType<typeof pinsFor>,
-  state: ComponentProps<typeof Summary>['state'] | null,
-  takeaway: string,
+export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins, reflectionState, weeklyTakeaway, simulation, pinImport, children }: WeeklyBoardProps & {
+  pins: ReturnType<typeof getActivePins>,
+  reflectionState: ComponentProps<typeof ReflectionSummary>['reflectionState'] | null,
+  weeklyTakeaway: string,
   simulation?: boolean,
   pinImport?: ReactNode,
   children?: ReactNode
 }) {
 
-  const completed = !!state
+  const completed = !!reflectionState
   const summary = completed && view === 'summary'
-  const prioritized = new Set(state?.notes.map(note => note.pin.id))
-  const priorityPins = pins.filter(pin => prioritized.has(pin.id))
-  const otherPins = pins.filter(pin => !prioritized.has(pin.id))
+  // A pin can be prioritized in multiple groups. Show it once on the weekly board.
+  const prioritizedPinIdSet = new Set(reflectionState?.pinReflections.map(pinReflection => pinReflection.pin.id))
+  const prioritizedPins = pins.filter(pin => prioritizedPinIdSet.has(pin.id))
+  const otherPins = pins.filter(pin => !prioritizedPinIdSet.has(pin.id))
   const viewQuery = summary ? '&view=summary' : ''
   const simulationQuery = simulation ? '&simulation=true' : ''
 
@@ -67,7 +68,7 @@ export function Board({ start, dates, weeks, result, view, pins, state, takeaway
         <div className="flex flex-wrap gap-3">
           {!simulation && <DataBackup />}
           {completed
-            ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week=' + start + '&review=true' + simulationQuery}>Review reflection</a>
+            ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week=' + weekStart + '&review=true' + simulationQuery}>Review reflection</a>
             : children}
         </div>
       </header>
@@ -75,12 +76,12 @@ export function Board({ start, dates, weeks, result, view, pins, state, takeaway
       <section className="flex flex-wrap items-end justify-between gap-5 pt-12 pb-8">
         <div>
           <nav className="week-navigation flex items-center gap-4">
-            <h1>{dates}</h1>
+            <h1>{weekLabel}</h1>
             <div className="flex gap-2">
-              <a aria-label="Previous week" href={'/?week=' + shift(start, -7) + viewQuery}> ‹ </a>
-              {start >= monday()
+              <a aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}> ‹ </a>
+              {weekStart >= monday()
                 ? <button className="secondary" aria-label="Next week" disabled>›</button>
-                : <a aria-label="Next week" href={'/?week=' + shift(start, 7) + viewQuery}> › </a>}
+                : <a aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + viewQuery}> › </a>}
             </div>
           </nav>
 
@@ -101,7 +102,7 @@ export function Board({ start, dates, weeks, result, view, pins, state, takeaway
             {weeks.length > 0 && <SavedWeeks weeks={weeks} summary={summary} />}
             <form action="/" className="grid gap-3">
               {summary && <input type="hidden" name="view" value="summary" />}
-              <input aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={start} required />
+              <input aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
               <button className="secondary">Show week</button>
             </form>
           </div>
@@ -115,8 +116,8 @@ export function Board({ start, dates, weeks, result, view, pins, state, takeaway
 
       {completed &&
         <div className="week-views" role="group" aria-label="Week view">
-          <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + start + simulationQuery}>All pins</a>
-          <a aria-current={summary ? 'page' : undefined} href={'/?week=' + start + simulationQuery + '&view=summary'}>Summary</a>
+          <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery}>All pins</a>
+          <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
         </div>}
 
       {result === 'error' &&
@@ -136,16 +137,16 @@ export function Board({ start, dates, weeks, result, view, pins, state, takeaway
             : 'No saved pins for this week. Select Import week to fetch them from Are.na.'}
         </p>}
 
-      {summary && state
+      {summary && reflectionState
         ? <div className="max-w-4xl">
-          <Summary state={state} takeaway={takeaway} />
+          <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={weeklyTakeaway} />
         </div>
 
-        : priorityPins.length
+        : prioritizedPins.length
           ? <>
             <section>
               <h2 className="mb-4 text-xl font-semibold">Prioritized pins</h2>
-              <PinGrid pins={priorityPins} />
+              <PinGrid pins={prioritizedPins} />
             </section>
 
             {otherPins.length > 0 &&
@@ -160,7 +161,7 @@ export function Board({ start, dates, weeks, result, view, pins, state, takeaway
   );
 }
 
-function PinGrid({ pins }: { pins: ReturnType<typeof pinsFor> }) {
+function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin => {
@@ -168,9 +169,9 @@ function PinGrid({ pins }: { pins: ReturnType<typeof pinsFor> }) {
         const href = pin.source_url || (pin.arena_block_id > 0 ? 'https://www.are.na/block/' + pin.arena_block_id : null)
         const domain = href && new URL(href).hostname.replace(/^www\./, '')
         const title = pin.title || (pin.source_url && domain) || pin.type
-        
+
         const card = <>
-          <Preview key={src} src={src} title={title} />
+          <PinPreview key={src} src={src} title={title} />
           <div className="truncate mt-3" title={title}>
             {title}
           </div>

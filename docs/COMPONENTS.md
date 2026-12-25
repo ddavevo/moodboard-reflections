@@ -14,80 +14,80 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | --- | --- | --- |
 | [Layout](../app/layout.tsx) | `children` (ReactNode) from Next.js | Wraps the active page. |
 | [ErrorPage](../app/error.tsx) | `reset` (function) from Next.js | Try again calls `reset()`. |
-| [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `current`, binds `start` to check, save and begin, and passes shared `props` to Board or SimulationBoard. |
-| [Reflection](../app/reflection/page.tsx) | `searchParams` with `week`, `review`, `simulation` | Live `current` feeds `sorting`. `status` displays save feedback. Refs hold `flush` (start delayed save), `pending` (latest write promise) and `retry` (repeat operation). Renders the active step or Walkthrough. |
+| [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `currentWeek`, binds `weekStart` to check, save and startReflection, and passes shared `props` to WeeklyBoard or SimulationBoard. |
+| [Reflection](../app/reflection/page.tsx) | `searchParams` with `week`, `review`, `simulation` | Live `currentWeek` feeds `getReflectionState`. `status` displays save feedback. Refs hold `flushRef` (start delayed save), `pending` (latest write promise) and `retry` (repeat operation). Renders the active step or ReflectionReviewAndPractice. |
 
-### [Board](../app/_components/board.tsx)
+### [WeeklyBoard](../app/_components/weekly-board.tsx)
 
-Home or SimulationBoard supplies these props. `BoardProps` covers the first five. `{...props}` passes each field by name.
+Home or SimulationBoard supplies these props. `WeeklyBoardProps` covers the first five. `{...props}` passes each field by name.
 
 | Prop | Type | Purpose |
 | --- | --- | --- |
-| `start` | string | Monday used in navigation links |
-| `dates` | string | Display label for the week or simulation |
+| `weekStart` | string | Monday used in navigation links |
+| `weekLabel` | string | Display label for the week or simulation |
 | `weeks` | array of objects with string fields `start` and `label` | Saved week options |
 | `result?` | string | Feedback from a previous action |
 | `view?` | string | Requests the summary when available |
-| `pins` | array from `pinsFor` | Active pin previews |
-| `state` | summary data or null | Supplies `top` and `notes` for completed work |
-| `takeaway` | string | Weekly writing for Summary |
+| `pins` | array from `getActivePins` | Active pin previews |
+| `reflectionState` | summary data or null | Supplies `prioritizedGroups` and `pinReflections` for completed work |
+| `weeklyTakeaway` | string | Weekly writing for ReflectionSummary |
 | `simulation?` | boolean | Keeps navigation in practice mode |
 | `pinImport?` | ReactNode | Import controls supplied by Home |
 | `children?` | ReactNode | Start or resume form supplied by Home |
 
-Board derives `completed` from the presence of `state`. It splits `pins` into `priorityPins` and `otherPins` using note IDs. Its **PinGrid** takes `pins` (a subset of that array) and renders previews.
+WeeklyBoard derives `completed` from the presence of `reflectionState`. It splits `pins` into `prioritizedPins` and `otherPins` using `prioritizedPinIdSet`, a set of unique pin IDs from all the reflections. Its **PinGrid** takes `pins` (a subset of that array) and renders previews.
 
 | Component | Props and source | State, refs and actions |
 | --- | --- | --- |
-| [Preview](../app/_components/preview.tsx) | `src` (URL or null), `title` (string) from the calling view | `failed` switches to fallback content on image error. |
-| [SavedWeeks](../app/_components/saved-weeks.tsx) | `weeks` (Board options), `summary` (boolean) | `ready` enables selection after mount. Navigates to the selected date and preserves summary mode. |
+| [PinPreview](../app/_components/pin-preview.tsx) | `src` (URL or null), `title` (string) from the calling view | `failed` switches to fallback content on image error. |
+| [SavedWeeks](../app/_components/saved-weeks.tsx) | `weeks` (WeeklyBoard options), `summary` (boolean) | `ready` enables selection after mount. Navigates to the selected date and preserves summary mode. |
 | [PinImport](../app/_components/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** takes no props and reads its own form's `pending` via `useFormStatus`. |
 | [DataBackup](../app/_components/data-backup.tsx) | None | `message` reports results and `busy` guards operations. Refs `dialog` and `file` point to controls. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
 
 ## Reflection steps
 
-Reflection supplies the live versions. Walkthrough reuses controls with local values and callbacks. See [the dictionary](DATA-DICTIONARY.md) for the fields inside `Group`, `Layout` and `Annotation`.
+Reflection supplies the live versions. ReflectionReviewAndPractice reuses controls with local values and callbacks. See [the dictionary](DATA-DICTIONARY.md) for the fields inside `Group`, `Layout` and `Annotation`.
 
-### 1. [Sort](../app/reflection/_components/1-sort.tsx)
+### 1. [SortPins](../app/reflection/_components/1-sort-pins.tsx)
 
 | Prop | Meaning |
 | --- | --- |
 | `pins`, `groups`, `layout?` | Active stored pins, Group array and optional saved Layout |
 | `hidden` | Boolean controlling workspace visibility |
-| `persist?` | Callback receiving groups and layout for an intermediate save |
-| `commit` | Callback receiving groups and layout when continuing |
-| `flush?` | Parent ref where Sort installs the board's save function for Exit |
+| `onSaveProgress?` | Callback receiving groups and layout for an intermediate save |
+| `onContinue` | Callback receiving groups and layout when continuing |
+| `flushRef?` | Parent ref where SortPins installs the board's save function for Exit |
 
-`initial` keeps the mounting inputs stable across live updates. `board` holds the interactive model. `root` and `canvas` reference DOM elements for [gestures](../app/reflection/_lib/sorting/gestures.ts). `refresh` increments a reducer counter to redraw after model changes. `save` reconciles membership with existing ranks and picks before calling the parent.
+`initial` keeps the mounting inputs stable across live updates. `board` holds the interactive model. `root` and `canvas` reference DOM elements for [gestures](../app/reflection/_lib/sorting/gestures.ts). `refresh` increments a reducer counter to redraw after model changes. `save` reconciles membership with existing group ranks and prioritized pins before calling the parent.
 
-### 2. [Narrow](../app/reflection/_components/2-narrow.tsx)
+### 2. [PrioritizeGroups](../app/reflection/_components/2-prioritize-groups.tsx)
 
-`groups` (Group array) supplies membership and `pins` (active pins) supplies previews. `select?` receives a one-based group number. `rename` receives a uid and new name. `full` means three groups are ranked. The parent owns the choices.
+`groups` (Group array) supplies membership and `pins` (active pins) supplies previews. `onToggleGroupPriority?` receives a one-based group number. `onRenameGroup` receives a uid and new name. `hasReachedLimit` means three groups are ranked. The parent owns the choices.
 
-### 3. [Prioritize](../app/reflection/_components/3-prioritize.tsx)
+### 3. [PrioritizePins](../app/reflection/_components/3-prioritize-pins.tsx)
 
-`state` supplies `groups`, `group`, `groupIndex`, `selected`, `maximum` and `top`. `submit?` reports a choice as FormData. `readOnly?` is a boolean defaulting to false. `full` compares the selection count with the limit.
+`reflectionState` supplies `groups`, `currentGroup`, `currentGroupIndex`, `prioritizedItems`, `prioritizationLimit` and `prioritizedGroups`. `onTogglePinPriority?` reports a choice as FormData. `readOnly?` is a boolean defaulting to false. `hasReachedLimit` compares the selection count with the limit.
 
-### 4. [Reflect and ReflectFields](../app/reflection/_components/4-reflect.tsx)
+### 4. [ReflectOnPin and ReflectFields](../app/reflection/_components/4-reflect-on-pin.tsx)
 
-- **Reflect** receives `start` (Monday string), `item` (one note), `number` and `total` (progress numbers), and `src` (preview URL or null). `draft` holds editable answers, `status` reports saves and `leaving` guards navigation. Refs `timer` and `revision` delay writes and identify the latest edit. `persist` calls `saveDraft`. Navigation saves before exiting or calling `move`.
-- **ReflectFields** receives `item`, `number`, `total` and `src` as above, plus `draft` (Annotation), `leaving` (boolean) and `edit` (callback receiving just the changed fields). Reflect or Walkthrough merges those changes.
+- **ReflectOnPin** receives `weekStart` (Monday string), `item` (one note), `number` and `total` (progress numbers), and `src` (preview URL or null). `draft` holds editable answers, `status` reports saves and `leaving` guards navigation. Refs `timerRef` and `revisionRef` delay writes and identify the latest edit. `persist` calls `savePinReflection`. Navigation saves before exiting or calling `navigateReflection`.
+- **ReflectFields** receives `item`, `number`, `total` and `src` as above, plus `draft` (Annotation), `leaving` (boolean) and `onEdit` (callback receiving just the changed fields). ReflectOnPin or ReflectionReviewAndPractice merges those changes.
 
-### 5. [Takeaway, TakeawayFields and TakeawayExit](../app/reflection/_components/5-takeaway.tsx)
+### 5. [WeeklyTakeaway, TakeawayFields and TakeawayExit](../app/reflection/_components/5-weekly-takeaway.tsx)
 
-- **Takeaway** receives `start` (Monday string), `initial` (saved text) and `children` (thumbnail content). `text` is the working string, `status` the save message and `busy` the interaction lock. Refs `timer` and `version` delay saves and reject stale feedback. Navigation calls `saveTakeaway`, `move` or `finish` depending on the button.
-- **TakeawayFields** receives `text` (string), `busy` (boolean), `children` (ReactNode) and `edit` (callback receiving the entire new string). The caller decides how to save.
+- **WeeklyTakeaway** receives `weekStart` (Monday string), `initialTakeaway` (saved text) and `children` (thumbnail content). `text` is the working string, `status` the save message and `busy` the interaction lock. Refs `timerRef` and `versionRef` delay saves and reject stale feedback. Navigation calls `saveWeeklyTakeaway`, `navigateReflection` or `completeReflection` depending on the button.
+- **TakeawayFields** receives `text` (string), `busy` (boolean), `children` (ReactNode) and `onEdit` (callback receiving the entire new string). The caller decides how to save.
 - **TakeawayExit** has no props. `ready` enables the header button once mounted. Its HTML `form` attribute connects it to the takeaway form.
 
-[WeekThumbnails](../app/reflection/_components/week-thumbnails.tsx) takes `state` containing `top` and displays ranked pins. [Summary](../app/reflection/_components/6-summary.tsx) takes `state` containing `top` and `notes`, plus `takeaway` (string). Both derive their display from props.
+[WeekThumbnails](../app/reflection/_components/week-thumbnails.tsx) takes `reflectionState` containing `prioritizedGroups` and displays ranked pins. [ReflectionSummary](../app/reflection/_components/6-reflection-summary.tsx) takes `reflectionState` containing `prioritizedGroups` and `pinReflections`, plus `weeklyTakeaway` (string). Both derive their display from props.
 
 ## Sorting controls
 
-Here `board` means the [Board class instance](../app/reflection/_lib/sorting/board.ts) owned by Sort. `i` is a zero-based pin index. Controls call methods on the same model.
+Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model.
 
 | Component | Props | Local behavior |
 | --- | --- | --- |
-| [GroupRail](../app/reflection/_components/sorting/group-rail.tsx) | `board` | `menu` indexes a group. Refs `actions`, `input` and `rail` point to controls. `carry` remembers the dragged pin and source group for a drop. |
+| [GroupFilmstrip](../app/reflection/_components/sorting/group-filmstrip.tsx) | `board` | `menu` indexes a group. Refs `actions`, `input` and `rail` point to controls. `carry` remembers the dragged pin and source group for a drop. |
 | [GroupPicker](../app/reflection/_components/sorting/group-actions.tsx) | `board` | `picker` references the group chooser. Applies the selection to a group. |
 | BoardDialog | `board` | `ref` points to the native dialog. Renders Contents for the model's prompt. |
 | Contents | `board` | Chooses controls based on `board.dialog` and sends decisions back. |
@@ -101,15 +101,20 @@ Here `board` means the [Board class instance](../app/reflection/_lib/sorting/boa
 
 ## Review and development simulation
 
-[Walkthrough](../app/reflection/_components/walkthrough.tsx) receives `board` (return URL), `dates` (label), `pins` and `categories` (arrays), `visual?` (Group array), `initial` (takeaway string), `drafts` (answers keyed by pin ID) and `simulation?` (boolean). Reflection, Simulate or SimulationReview supplies them.
+These two flows share a component because they show the same steps without writing to a saved week.
 
-Its local `visual`, `drafts` and `text` hold working copies. `current` is the screen key and `go` changes it. `sections` groups steps, `path` flattens them and `blocked` checks progress. `result` tracks opening a simulation summary or a storage failure.
+- **Review** opens a completed week in read-only mode. You can revisit the prioritized groups, pins, answers and takeaway.
+- **Practice** starts with a fresh copy of pins in development. You can edit them and finish a temporary reflection. Its summary lives in this tab.
+
+[ReflectionReviewAndPractice](../app/reflection/_components/reflection-review-and-practice.tsx) receives `boardUrl` (return URL), `weekLabel` (label), `pins` and `categories` (arrays), `pinGroups?` (Group array), `initialTakeaway` (takeaway string), `drafts` (answers keyed by pin ID) and `simulation?` (boolean). Reflection, Simulate or SimulationReview supplies them.
+
+Its local `pinGroups`, `drafts` and `text` hold working copies. `currentScreen` is the screen key and `go` changes it. `sections` groups steps, `path` flattens them and `blocked` checks progress. `result` tracks opening a simulation summary or a storage failure.
 
 | Component | Props and behavior |
 | --- | --- |
 | [Simulate](../app/reflection/simulate/page.tsx) | `searchParams` accepts optional `week` as a string or list. Live `data` supplies saved weeks. Combines selected pins by block ID or supplies samples. |
 | [WeekPicker](../app/reflection/simulate/_components/week-picker.tsx) | `weeks` contains start and label strings. `selected` holds checked dates, submitted as repeated URL parameters. |
-| [SimulationBoard](../app/reflection/simulate/_components/summary.tsx) | Receives BoardProps (`start`, `dates`, `weeks`, `result?`, `view?`) from Home and merges the session result into Board. |
-| SimulationReview | Receives `board` (return URL) from Reflection and reconstructs Walkthrough props from the session result. |
+| [SimulationBoard](../app/reflection/simulate/_components/summary.tsx) | Receives WeeklyBoardProps (`weekStart`, `weekLabel`, `weeks`, `result?`, `view?`) from Home and merges the session result into WeeklyBoard. |
+| SimulationReview | Receives `boardUrl` (return URL) from Reflection and reconstructs ReflectionReviewAndPractice props from the session result. |
 
-Both wrappers call `useSimulation(board)`. Its `simulation` state starts at null, then holds the parsed session data. A missing entry sends the user back to the board.
+Both wrappers call `useSimulation(boardUrl)`. Its `simulation` state starts at null, then holds the parsed session data. A missing entry sends the user back to the board.

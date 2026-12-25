@@ -17,7 +17,7 @@
  * - restore() in store.ts replaces the collection. db.metadata records exports.
  *
  * Used by:
- * - Board
+ * - WeeklyBoard
  */
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -52,7 +52,7 @@ export function DataBackup() {
   }
 
   async function download() {
-    const data = backup.parse({ version: 1, weeks: await db.weeks.toArray() })
+    const data = backup.parse({ version: 2, weeks: await db.weeks.toArray() })
     const now = new Date().toISOString()
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
@@ -66,33 +66,33 @@ export function DataBackup() {
     const data = backup.parse(JSON.parse(await input.text()))
     if (!confirm('Replace all weeks in this browser with ' + data.weeks.length + ' weeks from this backup? Export first to keep your current data.')) return
     await restore(data)
-    const latest = data.weeks.map(w => w.start).sort().at(-1)
+    const latest = data.weeks.map(weekRecord => weekRecord.start).sort().at(-1)
     window.location.assign(latest ? '/?week=' + latest : '/')
   }
 
   async function clear() {
     if (!confirm('Permanently delete all pins and reflections for this site in this browser?')) return
-    await restore({ version: 1, weeks: [] })
+    await restore({ version: 2, weeks: [] })
     window.location.assign('/')
   }
 
   return (
     <>
-      <button className="secondary" 
-        onClick={() => 
+      <button className="secondary"
+        onClick={() =>
           dialog.current?.showModal()
         }>
         Data &amp; backup
       </button>
-      
+
       <dialog ref={dialog} aria-labelledby="backup-title" className="m-auto w-[min(92vw,440px)] rounded-xl bg-[#fcfbf8] p-6 tracking-normal shadow-xl backdrop:bg-black/30">
-        
+
         <div className="flex items-center justify-between">
           <h2 id="backup-title" className="font-serif text-2xl">
             Data &amp; backup
           </h2>
 
-          <button className="secondary" 
+          <button className="secondary"
             onClick={() =>
               dialog.current?.close()
             }>
@@ -104,8 +104,8 @@ export function DataBackup() {
           Your reflections live in this browser on this site. Export a private copy before switching browsers or clearing site data. Backups include image links only.
         </p>
 
-        {usage && 
-        <p> 
+        {usage &&
+        <p>
           {usage.count} saved {usage.count === 1 ? 'week' : 'weeks'} · About {usage.kb} KB of JSON
         </p>}
 
@@ -114,21 +114,21 @@ export function DataBackup() {
         </p>
 
         <fieldset disabled={busy} className="my-5 flex flex-wrap gap-3">
-          <button 
+          <button
             onClick={() =>
               run(download)
             }>
             Export JSON
           </button>
 
-          <button className="secondary" 
+          <button className="secondary"
             onClick={() =>
               file.current?.click()
             }>
             Import JSON
           </button>
-          
-          <input hidden type="file" accept=".json,application/json" ref={file} 
+
+          <input hidden type="file" accept=".json,application/json" ref={file}
             onChange={e => {
               const input = e.target.files?.[0]
               e.target.value = ''
@@ -136,8 +136,8 @@ export function DataBackup() {
             }} />
         </fieldset>
 
-        <button disabled={busy} className="secondary text-red-800" 
-          onClick={() => 
+        <button disabled={busy} className="secondary text-red-800"
+          onClick={() =>
             run(clear)
           }>
           Clear local data

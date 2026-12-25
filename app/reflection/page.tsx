@@ -7,17 +7,17 @@
  * - searchParams: Next.js supplies week, review and simulation from the URL.
  *
  * Manages:
- * - current follows the selected week. sorting(current) computes screen and progress.
- * - status reports writes. flush starts a delayed save, pending tracks the latest write.
+ * - currentWeek follows the selected week. getReflectionState(currentWeek) computes screen and progress.
+ * - status reports writes. flushRef starts a delayed save, pending tracks the latest write.
  * - retry holds the operation to repeat after a failure.
  *
  * Sends out:
- * - Passes the current step its data and handlers, or opens Walkthrough for review.
+ * - Passes the current step its data and handlers, or opens ReflectionReviewAndPractice for review.
  *
  * Saves through:
- * - saveBoard() and renames use update() in store.ts. pick() and move() handle choices and
+ * - saveBoard() and renames use updateWeek() in store.ts. togglePriority() and navigateReflection() handle choices and
  *   navigation.
- * - Reflect and Takeaway handle their own writing forms.
+ * - ReflectOnPin and WeeklyTakeaway handle their own writing forms.
  *
  * Used by:
  * - Next.js at /reflection
@@ -28,58 +28,58 @@ import { use, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { SimulationReview } from './simulate/_components/summary'
 import { WeekThumbnails } from './_components/week-thumbnails'
-import { Takeaway, TakeawayExit } from './_components/5-takeaway'
-import { Reflect } from './_components/4-reflect'
-import { Prioritize } from './_components/3-prioritize'
+import { WeeklyTakeaway, TakeawayExit } from './_components/5-weekly-takeaway'
+import { ReflectOnPin } from './_components/4-reflect-on-pin'
+import { PrioritizePins } from './_components/3-prioritize-pins'
 import { redirect } from 'next/navigation'
-import { Sort } from './_components/1-sort'
-import { Narrow } from './_components/2-narrow'
+import { SortPins } from './_components/1-sort-pins'
+import { PrioritizeGroups } from './_components/2-prioritize-groups'
 import type { Group, Layout } from '../_lib/history'
-import { sorting, groupsFor, update, db, emptyWeek } from '../_lib/store'
+import { getReflectionState, getWeekGroups, updateWeek, db, emptyWeek } from '../_lib/store'
 import { monday, shift } from '../_lib/week'
 import { steps } from './_lib/steps'
-import { Walkthrough } from './_components/walkthrough'
-import { pick, move } from './_lib/actions'
+import { ReflectionReviewAndPractice } from './_components/reflection-review-and-practice'
+import { togglePriority, navigateReflection } from './_lib/actions'
 
 export default function Reflection(
-  { searchParams }: 
+  { searchParams }:
   { searchParams: Promise<{ week?: string, review?: string, simulation?: string }>
 }) {
   const { week, review, simulation } = use(searchParams)
   const [status, setStatus] = useState('Autosave on')
 
-  const flush = useRef<(() => void) | null>(null)
+  const flushRef = useRef<(() => void) | null>(null)
   const pending = useRef<Promise<unknown> | null>(null)
   const retry = useRef<(() => void) | null>(null)
 
-  const start = monday(week)
-  const current = useLiveQuery(async () => await db.weeks.get(start) ?? emptyWeek(start), [start])
+  const weekStart = monday(week)
+  const currentWeek = useLiveQuery(async () => await db.weeks.get(weekStart) ?? emptyWeek(weekStart), [weekStart])
 
-  if (!current || current.start !== start) return null
+  if (!currentWeek || currentWeek.start !== weekStart) return null
 
-  const board = '/?week=' + start
+  const boardUrl = '/?week=' + weekStart
   if (process.env.NODE_ENV === 'development' && simulation === 'true' && review === 'true') {
-    return <SimulationReview board={board} />
+    return <SimulationReview boardUrl={boardUrl} />
   }
-  const state = sorting(current)
-  const { completedAt: completed, takeaway } = current
+  const reflectionState = getReflectionState(currentWeek)
+  const { completedAt: completed, weeklyTakeaway } = currentWeek
 
-  const dates = new Intl.DateTimeFormat('en-US', {
+  const weekLabel = new Intl.DateTimeFormat('en-US', {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
-  }).formatRange(new Date(start), new Date(shift(start, 6)))
+  }).formatRange(new Date(weekStart), new Date(shift(weekStart, 6)))
 
-  if (completed && review === 'true' && state.pins.length) {
-    return <Walkthrough key={start} board={board} dates={dates}
-      initial={takeaway} visual={groupsFor(current)} pins={state.pins.map(pin => ({ ...pin }))}
-      categories={state.categories.map(category => ({ ...category }))}
-      drafts={Object.fromEntries(state.notes.map(note => [note.pin.id, { ...note.draft }]))} />
+  if (completed && review === 'true' && reflectionState.pins.length) {
+    return <ReflectionReviewAndPractice key={weekStart} boardUrl={boardUrl} weekLabel={weekLabel}
+      initialTakeaway={weeklyTakeaway} pinGroups={getWeekGroups(currentWeek)} pins={reflectionState.pins.map(pin => ({ ...pin }))}
+      categories={reflectionState.categories.map(category => ({ ...category }))}
+      drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection => [pinReflection.pin.id, { ...pinReflection.draft }]))} />
   }
-  const { saved, pins, group, selected, maximum, ready } = state
+  const { savedScreen, pins, currentGroup, prioritizedItems, prioritizationLimit, canContinue } = reflectionState
 
-  if (completed) redirect(board + '&view=summary')
+  if (completed) redirect(boardUrl + '&view=summary')
 
-  const screen = state.screen
-  if (!saved || !screen || !pins.length) redirect(board)
+  const currentScreen = reflectionState.currentScreen
+  if (!savedScreen || !currentScreen || !pins.length) redirect(boardUrl)
 
   // Only the latest write controls the status message. Keep its operation available for Retry.
   function track(run: () => Promise<unknown>) {
@@ -93,20 +93,20 @@ export default function Reflection(
       if (pending.current === write) setStatus('Save failed. Retry before leaving.')
     })
   }
-  function saveBoard(visual: Group[], layout: Layout, advance = false) {
-    track(() => update(start, w => {
-      if (sorting(w).screen !== 'sort') return
-      w.visual = visual
-      w.layout = layout
-      w.saved = advance ? 'categories' : 'sort'
+  function saveBoard(pinGroups: Group[], layout: Layout, advance = false) {
+    track(() => updateWeek(weekStart, weekRecord => {
+      if (getReflectionState(weekRecord).currentScreen !== 'sort') return
+      weekRecord.pinGroups = pinGroups
+      weekRecord.layout = layout
+      weekRecord.savedScreen = advance ? 'categories' : 'sort'
     }))
   }
   // Ask Sort to start any delayed save before waiting for the write to finish.
   async function exit() {
-    flush.current?.()
+    flushRef.current?.()
     try {
       await pending.current
-      window.location.assign(board)
+      window.location.assign(boardUrl)
     } catch {
       // The save status provides a retry without discarding the current board.
     }
@@ -119,14 +119,14 @@ export default function Reflection(
         </button>}
     </span>
 
-  if (screen === 'sort') return (
+  if (currentScreen === 'sort') return (
     <main className="reflection flex h-dvh flex-col">
       <header className="flex items-center justify-between gap-4 px-4 py-3">
         <div>
           <strong>
             Moodboard Reflections
           </strong>
-          <p>{dates}</p>
+          <p>{weekLabel}</p>
         </div>
 
         <div className="flex items-center gap-4">
@@ -135,19 +135,19 @@ export default function Reflection(
         </div>
       </header>
 
-      <Sort key={start + ':' + pins.map(p => p.id).join(',')} pins={pins}
-        groups={current.visual ?? []} layout={current.layout} hidden={false}
-        flush={flush} persist={saveBoard} commit={(groups, layout) => saveBoard(groups, layout, true)} />
+      <SortPins key={weekStart + ':' + pins.map(pinRecord => pinRecord.id).join(',')} pins={pins}
+        groups={currentWeek.pinGroups ?? []} layout={currentWeek.layout} hidden={false}
+        flushRef={flushRef} onSaveProgress={saveBoard} onContinue={(groups, layout) => saveBoard(groups, layout, true)} />
     </main>
   );
 
-  const index = steps.findIndex(step => step.id === screen.split(':')[0])
-  const narrowing = screen === 'categories' || !!group
-  const blocked = narrowing && !ready
-  if (index < 0) redirect(board)
+  const index = steps.findIndex(step => step.id === currentScreen.split(':')[0])
+  const narrowing = currentScreen === 'categories' || !!currentGroup
+  const blocked = narrowing && !canContinue
+  if (index < 0) redirect(boardUrl)
 
-  const noteIndex = state.notes.findIndex(item => item.key === screen)
-  const note = state.notes[noteIndex]
+  const noteIndex = reflectionState.pinReflections.findIndex(item => item.key === currentScreen)
+  const pinReflection = reflectionState.pinReflections[noteIndex]
 
   return (
     <main className="reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8">
@@ -155,11 +155,11 @@ export default function Reflection(
       <div className="flex items-center justify-between gap-4">
         <div>
           <strong> Moodboard Reflections </strong>
-          <p>{dates}</p>
+          <p>{weekLabel}</p>
         </div>
-        {screen === 'takeaway'
+        {currentScreen === 'takeaway'
           ? <TakeawayExit />
-          : note
+          : pinReflection
             ? <button className="secondary" form="annotation" value="exit" formNoValidate> Exit </button>
             : <button className="secondary" onClick={exit}> Exit </button>}
       </div>
@@ -169,33 +169,33 @@ export default function Reflection(
         <div className="h-full bg-stone-800 motion-safe:transition-[width]" style={{ width: (index + 1) / steps.length * 100 + '%' }} />
       </div>
 
-      {screen === 'takeaway'
-        ? <Takeaway key={start} start={start} initial={takeaway}>
-          <WeekThumbnails state={state} />
-        </Takeaway>
-        : note
-          ? <Reflect key={screen} start={start} item={{ ...note, pin: { ...note.pin }, draft: { ...note.draft } }} number={noteIndex + 1}
-            total={state.notes.length} src={note.pin.image_url} />
+      {currentScreen === 'takeaway'
+        ? <WeeklyTakeaway key={weekStart} weekStart={weekStart} initialTakeaway={weeklyTakeaway}>
+          <WeekThumbnails reflectionState={reflectionState} />
+        </WeeklyTakeaway>
+        : pinReflection
+          ? <ReflectOnPin key={currentScreen} weekStart={weekStart} item={{ ...pinReflection, pin: { ...pinReflection.pin }, draft: { ...pinReflection.draft } }} number={noteIndex + 1}
+            total={reflectionState.pinReflections.length} src={pinReflection.pin.image_url} />
           : <>
-            {screen === 'categories'
-              ? <Narrow groups={current.visual ?? []} pins={pins}
-                select={id => {
+            {currentScreen === 'categories'
+              ? <PrioritizeGroups groups={currentWeek.pinGroups ?? []} pins={pins}
+                onToggleGroupPriority={id => {
                   const form = new FormData()
                   form.set('pick', String(id))
-                  track(() => pick(start, screen, form))
+                  track(() => togglePriority(weekStart, currentScreen, form))
                 }}
 
-                rename={(uid, name) => track(() => update(start, w => {
-                  const group = w.visual?.find(g => g.uid === uid)
-                  if (group) group.name = name
+                onRenameGroup={(uid, name) => track(() => updateWeek(weekStart, weekRecord => {
+                  const currentGroup = weekRecord.pinGroups?.find(pinGroup => pinGroup.uid === uid)
+                  if (currentGroup) currentGroup.name = name
                 }))} />
 
-              : <Prioritize submit={data => track(() => pick(start, screen, data))} state={state} />}
+              : <PrioritizePins onTogglePinPriority={data => track(() => togglePriority(weekStart, currentScreen, data))} reflectionState={reflectionState} />}
 
-            <form action={move.bind(null, start, screen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+            <form action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
               <button className="secondary" name="direction" value="back"> Back </button>
               <p aria-live="polite" className="text-center">
-                {selected.length} of {maximum} selected · {feedback}
+                {prioritizedItems.length} of {prioritizationLimit} prioritized · {feedback}
               </p>
               <button disabled={blocked} name="direction" value="next"> Next </button>
             </form>

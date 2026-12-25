@@ -11,7 +11,7 @@
  * - colors, hues and forms supply the palette and labels.
  *
  * Used by:
- * - The Board model and sorting controls
+ * - The SortingBoard model and sorting controls
  */
 import type { BoardGroup } from './types'
 

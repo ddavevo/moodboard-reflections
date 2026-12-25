@@ -17,7 +17,7 @@ export async function* channelBlocks() {
   const token = process.env.ARENA_TOKEN?.trim()
   const raw = process.env.ARENA_CHANNEL_SLUGS ?? process.env.ARENA_CHANNEL_SLUG ?? ''
   const channels = new Set(raw.split(',').map(s => s.trim()).filter(Boolean))
-  
+
   if (!token) throw Error('Set ARENA_TOKEN in .env.local.')
 
   async function read(path: string) {

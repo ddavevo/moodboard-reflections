@@ -18,7 +18,7 @@
  * - Home calls importWeek() in store.ts after fetching the pins.
  *
  * Used by:
- * - Home supplies these controls to Board
+ * - Home supplies these controls to WeeklyBoard
  */
 'use client'
 
@@ -36,7 +36,7 @@ function ImportButton() {
 
 export function PinImport({check, save}: {check: ()=> Promise<string>, save: ()=>Promise<void>}) {
   const [message, run, pending] = useActionState(check, '')
-  
+
   return (
     <div className="pin-import flex flex-wrap items-center gap-3">
       <form action={run}>
@@ -48,7 +48,7 @@ export function PinImport({check, save}: {check: ()=> Promise<string>, save: ()=
       <form action={save}>
         <ImportButton/>
       </form>
-      
+
       <p role="status">
         {!pending && message}
       </p>

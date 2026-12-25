@@ -1,35 +1,35 @@
 /**
- * Step 5 — Takeaway
+ * Step 5 — WeeklyTakeaway
  *
  * Lets the user write their weekly takeaway.
  *
  * Receives:
- * - start: The Monday identifying the current week.
- * - initial: The previously saved takeaway.
+ * - weekStart: The Monday identifying the current week.
+ * - initialTakeaway: The previously saved takeaway.
  * - children: The week's prioritized pin thumbnails supplied by the page.
- * - TakeawayFields receives text, busy, edit and children. TakeawayExit takes no props.
+ * - TakeawayFields receives text, busy, onEdit and children. TakeawayExit takes no props.
  *
  * Manages:
  * - text holds the editable takeaway. status reports autosave progress and busy guards
  *   navigation.
- * - timer waits for a pause in typing. version identifies the latest edit.
+ * - timerRef waits for a pause in typing. versionRef identifies the latest edit.
  * - TakeawayExit uses ready to wait for the form handlers.
  *
  * Sends out:
- * - TakeawayFields calls edit with the new text. TakeawayExit submits the same form from the
+ * - TakeawayFields calls onEdit with the new text. TakeawayExit submits the same form from the
  *   header.
  *
  * Saves through:
- * - saveTakeaway() in actions.ts saves the text. move() changes steps and finish() completes the
+ * - saveWeeklyTakeaway() in actions.ts saves the text. navigateReflection() changes steps and completeReflection() completes the
  *   week.
  *
  * Used by:
- * - Reflection renders Takeaway and TakeawayExit. Walkthrough also uses TakeawayFields.
+ * - Reflection renders WeeklyTakeaway and TakeawayExit. ReflectionReviewAndPractice also uses TakeawayFields.
  */
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { saveTakeaway, move, finish } from '../_lib/actions'
+import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
 import { steps } from '../_lib/steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
@@ -39,37 +39,37 @@ export function TakeawayExit() {
   return <button className="secondary" form="takeaway" value="exit" disabled={!ready} formNoValidate>Exit</button>
 }
 
-export function Takeaway(
-  { start, initial, children }:
-  { start: string, initial: string, children: React.ReactNode }) {
+export function WeeklyTakeaway(
+  { weekStart, initialTakeaway, children }:
+  { weekStart: string, initialTakeaway: string, children: React.ReactNode }) {
 
-  const [text, setText] = useState(initial)
-  const [status, setStatus] = useState(initial ? 'Saved' : 'Autosave on')
+  const [text, setText] = useState(initialTakeaway)
+  const [status, setStatus] = useState(initialTakeaway ? 'Saved' : 'Autosave on')
   const [busy, setBusy] = useState(true)
 
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const version = useRef(0)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const versionRef = useRef(0)
 
   useEffect(() => {
     setBusy(false)
-    return () => clearTimeout(timer.current)
+    return () => clearTimeout(timerRef.current)
   }, [])
 
   async function save(value: string) {
-    const id = ++version.current
-    const ok = await saveTakeaway(start, value).catch(() => false)
+    const id = ++versionRef.current
+    const ok = await saveWeeklyTakeaway(weekStart, value).catch(() => false)
 
-    if (version.current === id) setStatus(ok ? 'Saved' : 'Could not save. Try again.')
+    if (versionRef.current === id) setStatus(ok ? 'Saved' : 'Could not save. Try again.')
     return ok
   }
 
   // Show each keystroke immediately and save after 300 ms without another edit.
-  function edit(value: string) {
+  function onEdit(value: string) {
     setText(value)
     setStatus('Saving…')
-    version.current++
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => save(value), 300)
+    versionRef.current++
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(value), 300)
   }
 
   // Cancel the timer because navigation writes the latest text itself.
@@ -80,29 +80,29 @@ export function Takeaway(
 
     if (busy || !direction || (direction === 'finish' && !text.trim())) return
 
-    clearTimeout(timer.current)
+    clearTimeout(timerRef.current)
     setBusy(true)
 
     try {
       if (direction === 'finish') {
-        version.current++
+        versionRef.current++
         setStatus('Completing…')
-        const error = await finish(start, text)
+        const error = await completeReflection(weekStart, text)
 
         if (error) setStatus(error)
-        else window.location.assign('/?week=' + start + '&result=completed')
+        else window.location.assign('/?week=' + weekStart + '&result=completed')
         return
       }
       if (!await save(text)) return
 
       if (direction === 'exit') {
-        window.location.assign('/?week=' + start)
+        window.location.assign('/?week=' + weekStart)
         return
       }
 
       const form = new FormData()
       form.set('direction', direction)
-      await move(start, 'takeaway', form)
+      await navigateReflection(weekStart, 'takeaway', form)
 
     } catch {
       setStatus('Navigation failed. Try again.')
@@ -113,7 +113,7 @@ export function Takeaway(
 
   return (
     <form id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
-      <TakeawayFields text={text} busy={busy} edit={edit}>
+      <TakeawayFields text={text} busy={busy} onEdit={onEdit}>
         {children}
       </TakeawayFields>
 
@@ -129,9 +129,9 @@ export function Takeaway(
 }
 
 export function TakeawayFields(
-  { text, busy, edit, children }: 
-  { text: string, busy: boolean, edit: (value: string) => void, children: React.ReactNode }) {
-  
+  { text, busy, onEdit, children }:
+  { text: string, busy: boolean, onEdit: (value: string) => void, children: React.ReactNode }) {
+
     return (
     <section className="takeaway-fields my-auto py-7">
       <p className="mb-5">Step 5 of 5 · Weekly takeaway</p>
@@ -141,7 +141,7 @@ export function TakeawayFields(
       <h1><label htmlFor="answer">{steps[4].hint}</label></h1>
       <textarea id="answer" autoComplete="off" rows={4} required value={text} disabled={busy}
         className="mt-5 w-full rounded-lg border border-stone-300 bg-white p-5 text-lg"
-        onChange={event => edit(event.target.value)} />
+        onChange={event => onEdit(event.target.value)} />
     </section>
   );
 }

@@ -17,10 +17,10 @@
  * - SourceLink opens the original item. MembershipTip calls the parent to control dismissal.
  *
  * Used by:
- * - Sort, GroupRail and the group controls
+ * - SortPins, GroupFilmstrip and the group controls
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { Board } from '../../_lib/sorting/board'
+import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import type { BoardGroup } from '../../_lib/sorting/types'
 import { colors, iconName, label } from '../../_lib/sorting/icons'
 
@@ -33,7 +33,7 @@ export function Identity({group}:{group:BoardGroup}){
   return <span className="identity"><Mark icon={group.icon}/>{group.name && <span>{group.name}</span>}</span>
 }
 
-type PinProps={board:Board,i:number}
+type PinProps={board:SortingBoard,i:number}
 
 export function SourceLink({board,i,children}:{children:ReactNode} & PinProps){
   const url=board.source[i].url
@@ -85,7 +85,7 @@ function MembershipTip({board,i,badge,close,hold,leave}:PinProps & {
   </div>
 }
 
-export function Pins({board}:{board:Board}){
+export function Pins({board}:{board:SortingBoard}){
   const [tip,setTip]=useState<{i:number,badge:HTMLElement}>()
   const timer=useRef<ReturnType<typeof setTimeout>>(undefined)
   const hold=()=>clearTimeout(timer.current)

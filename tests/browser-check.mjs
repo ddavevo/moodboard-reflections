@@ -26,8 +26,8 @@ async function restore(data) {
 try {
   await open()
   const week = emptyWeek(start)
-  week.pins.push({id:1,arena_block_id:1,type:'Text',title:'Sample',source_url:null,image_url:null,created_at:start,active:true,category_id:null,rank:null})
-  await restore({version:1,weeks:[week]})
+  week.pins.push({id:1,arena_block_id:1,type:'Text',title:'Sample',source_url:null,image_url:null,created_at:start,active:true,category_id:null,priorityRank:null})
+  await restore({version:2,weeks:[week]})
   await click('Start reflection')
   await page.locator('[data-pin]').click()
   const next = page.getByRole('button',{name:'Continue',exact:true})

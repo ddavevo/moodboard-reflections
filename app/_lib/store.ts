@@ -5,25 +5,25 @@
  *
  * Inputs:
  * - start selects a week. importWeek takes incoming pins. update takes a change function.
- * - restore accepts backup data. sorting reads a Week and visualState reads pins and groups.
+ * - restore accepts backup data. getReflectionState reads a Week and getGroupPrioritiesAndReflections reads pins and groups.
  *
  * Manages:
  * - db.weeks holds the records. db.metadata tracks information such as the last export.
  *
  * Outputs:
- * - pinsFor returns active previews. groupsFor also handles older category records.
- * - sorting returns the screen, groups, selections and notes used to render a step.
+ * - getActivePins returns active previews. getWeekGroups also handles older category records.
+ * - getReflectionState returns the screen, groups, selections and notes used to render a step.
  *
  * Saves through:
  * - Dexie transactions in IndexedDB. update skips completed weeks. restore replaces all weeks.
  *
  * Used by:
- * - Pages, DataBackup, Walkthrough and reflection actions
+ * - Pages, DataBackup, ReflectionReviewAndPractice and reflection actions
  */
 import Dexie, { type Table } from 'dexie'
-import { backup, type Pin, type Week } from './history.ts'
-import { blank, complete } from './annotation.ts'
-import { validSelection } from './selection.ts'
+import { backup, legacyWeek, type Pin, type Week } from './history.ts'
+import { blank, isReflectionComplete } from './annotation.ts'
+import { isValidSelection } from './selection.ts'
 
 // One record per week keeps every reflection change atomic.
 export const db = new Dexie('friday-reflection') as Dexie & {
@@ -31,35 +31,40 @@ export const db = new Dexie('friday-reflection') as Dexie & {
   metadata: Table<{key: string, value: string}, string>
 }
 db.version(1).stores({weeks:'start', metadata:'key'})
+db.version(2).stores({weeks:'start', metadata:'key'}).upgrade(async transaction => {
+  await transaction.table('weeks').toCollection().modify((record, context) => {
+    context.value = legacyWeek.parse(record)
+  })
+})
 
 export function emptyWeek(start: string): Week {
   return {
     start,
-    saved: null,
+    savedScreen: null,
     completedAt: null,
-    takeaway: '',
+    weeklyTakeaway: '',
     pins:[],
     categories:[{
       id: 1,
       name: 'Miscellaneous',
       is_misc: 1,
-      rank: null
+      priorityRank: null
     }]}
 }
 
-export function pinsFor(week: Week) {
-  return week.pins.filter(p => p.active).map(
+export function getActivePins(week: Week) {
+  return week.pins.filter(pinRecord => pinRecord.active).map(
     ({id, arena_block_id, type, title, source_url, image_url, created_at}) =>
     ({id, arena_block_id, type, title, source_url, image_url, created_at})
   )
 }
 
 // Read and write in one transaction so each change starts from the latest unfinished week.
-export async function update<T>(start: string, change: (week: Week) => T) {
+export async function updateWeek<T>(start: string, change: (week: Week) => T) {
   return db.transaction('rw', db.weeks, async() => {
     const week = await db.weeks.get(start)
     if (!week || week.completedAt) return
-    
+
     const result = change(week)
     await db.weeks.put(week)
     return result
@@ -67,8 +72,8 @@ export async function update<T>(start: string, change: (week: Week) => T) {
 }
 
 export async function missingPinCount(start: string, incoming: Pin[]) {
-  const known = new Set(pinsFor(await db.weeks.get(start) ?? emptyWeek(start)).map(p => p.arena_block_id))
-  return incoming.filter(p => !known.has(p.arena_block_id)).length
+  const known = new Set(getActivePins(await db.weeks.get(start) ?? emptyWeek(start)).map(pinRecord => pinRecord.arena_block_id))
+  return incoming.filter(pinRecord => !known.has(pinRecord.arena_block_id)).length
 }
 
 // Reuse local IDs for returning blocks so drafts survive a refresh. Missing blocks become inactive.
@@ -76,45 +81,45 @@ export async function importWeek(start: string, incoming: Pin[]) {
   await db.transaction('rw', db.weeks, async() => {
     const week = await db.weeks.get(start) ?? emptyWeek(start)
     if (week.completedAt) return
-    const byBlock = new Map(week.pins.map(p => [p.arena_block_id, p]))
+    const byBlock = new Map(week.pins.map(pinRecord => [pinRecord.arena_block_id, pinRecord]))
     let id = 0
 
-    for (const p of week.pins) {
-      p.active = false
-      id = Math.max(id, p.id)
+    for (const pinRecord of week.pins) {
+      pinRecord.active = false
+      id = Math.max(id, pinRecord.id)
     }
 
     for (const pin of incoming) {
       const existing = byBlock.get(pin.arena_block_id)
       if (existing) Object.assign(existing,pin, {active: true})
-      else byBlock.set(pin.arena_block_id, 
-        {...pin, 
-          id: ++id, 
-          active: true, 
-          category_id: null, 
-          rank: null
+      else byBlock.set(pin.arena_block_id,
+        {...pin,
+          id: ++id,
+          active: true,
+          category_id: null,
+          priorityRank: null
         })
     }
 
     week.pins = [...byBlock.values()].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.arena_block_id-a.arena_block_id)
-    for (const pin of week.pins) if (!pin.active) pin.rank = null
-    if (week.visual) {
-      const active = new Set(week.pins.filter(p => p.active).map(p => p.id))
+    for (const pin of week.pins) if (!pin.active) pin.priorityRank = null
+    if (week.pinGroups) {
+      const active = new Set(week.pins.filter(pinRecord => pinRecord.active).map(pinRecord => pinRecord.id))
       const previous = week.layout?.positions ?? []
-      if (previous.length! == active.size || previous.some(p => !active.has(p.id))) week.saved = 'sort'
-      for (const group of week.visual) {
-        group.ids = group.ids.filter(id => active.has(id))
-        group.picks = group.picks.filter(id => active.has(id))
-        if (!group.ids.length) group.rank = null
+      if (previous.length !== active.size || previous.some(pinRecord => !active.has(pinRecord.id))) week.savedScreen = 'sort'
+      for (const currentGroup of week.pinGroups) {
+        currentGroup.pinIds = currentGroup.pinIds.filter(id => active.has(id))
+        currentGroup.prioritizedPinIds = currentGroup.prioritizedPinIds.filter(id => active.has(id))
+        if (!currentGroup.pinIds.length) currentGroup.priorityRank = null
       }
-      week.visual.filter(g => g.rank).sort(byRank).forEach((g, i) => g.rank = i + 1)
+      week.pinGroups.filter(pinGroup => pinGroup.priorityRank).sort(byRank).forEach((pinGroup, i) => pinGroup.priorityRank = i + 1)
     }
     await db.weeks.put(week)
   })
 }
 
-function byRank(a: {rank: number | null}, b: {rank: number | null}) {
-  return (a.rank ?? 0)-(b.rank ?? 0)
+function byRank(a: {priorityRank: number | null}, b: {priorityRank: number | null}) {
+  return (a.priorityRank ?? 0)-(b.priorityRank ?? 0)
 }
 
 export async function restore(input: unknown) {
@@ -127,72 +132,72 @@ export async function restore(input: unknown) {
 }
 
 // Older weeks already contain the membership and pick order needed for review.
-export function groupsFor(week: Week) {
-  if (week.visual) return week.visual
+export function getWeekGroups(week: Week) {
+  if (week.pinGroups) return week.pinGroups
   return week.categories.flatMap((c, i) => {
-    const pins = week.pins.filter(p => p.active && p.category_id === c.id)
+    const pins = week.pins.filter(pinRecord => pinRecord.active && pinRecord.category_id === c.id)
     if (c.is_misc || !pins.length) return []
     return [{
-      uid: 'category-'+c.id, 
-      icon: i%64, 
-      name: c.name, 
-      rank: c.rank,
-      ids: pins.map(p => p.id), 
-      picks: pins.filter(p => p.rank).sort(byRank).map(p => p.id)}]
+      uid: 'category-'+c.id,
+      icon: i%64,
+      name: c.name,
+      priorityRank: c.priorityRank,
+      pinIds: pins.map(pinRecord => pinRecord.id),
+      prioritizedPinIds: pins.filter(pinRecord => pinRecord.priorityRank).sort(byRank).map(pinRecord => pinRecord.id)}]
   })
 }
 
-// Treat saved as a bookmark. Missing choices can send the user back to an earlier step.
-export function sorting(week: Week) {
-  const {categories, saved} = week
-  const pins = week.pins.filter(p => p.active)
-  const {groups, top, notes} = visualState(pins, groupsFor(week))
-  let screen = saved
-  const chosen = validSelection(top.length, groups.length) && top.every(g => g.name)
-  const incomplete = top.find(g => !validSelection(g.picks.length, g.pins.length))
-  
-  if (!groups.length || saved?.startsWith('sort')) screen = 'sort'
-  else if (!chosen || saved === 'categories') screen = 'categories'
-  else if (!top.some(g => saved === 'pins:'+g.uid)) {
-    const unfinished = notes.find(n => !complete(n.draft))
-    if (incomplete) screen = 'pins:'+incomplete.uid
-    else if (!notes.some(n => saved === n.key)) screen = unfinished?.key ?? 'takeaway'
+// Treat savedScreen as a bookmark. Missing choices can send the user back to an earlier step.
+export function getReflectionState(week: Week) {
+  const {categories, savedScreen} = week
+  const pins = week.pins.filter(pinRecord => pinRecord.active)
+  const {groups, prioritizedGroups, pinReflections} = getGroupPrioritiesAndReflections(pins, getWeekGroups(week))
+  let currentScreen = savedScreen
+  const hasValidGroupSelection = isValidSelection(prioritizedGroups.length, groups.length) && prioritizedGroups.every(pinGroup => pinGroup.name)
+  const incomplete = prioritizedGroups.find(pinGroup => !isValidSelection(pinGroup.prioritizedPinIds.length, pinGroup.pins.length))
+
+  if (!groups.length || savedScreen?.startsWith('sort')) currentScreen = 'sort'
+  else if (!hasValidGroupSelection || savedScreen === 'categories') currentScreen = 'categories'
+  else if (!prioritizedGroups.some(pinGroup => savedScreen === 'pins:'+pinGroup.uid)) {
+    const unfinished = pinReflections.find(reflection => !isReflectionComplete(reflection.draft))
+    if (incomplete) currentScreen = 'pins:'+incomplete.uid
+    else if (!pinReflections.some(reflection => savedScreen === reflection.key)) currentScreen = unfinished?.key ?? 'takeaway'
   }
 
-  const groupIndex = top.findIndex(g => screen === 'pins:'+g.uid)
-  const group = top[groupIndex]
-  const selected = group ? group.pins.filter(p => p.rank).sort(byRank) : top
-  const maximum = Math.min(3, group ? group.pins.length : groups.length)
-  const ready = group ? validSelection(selected.length,maximum) : chosen
-  return { notes, pins, categories, saved, groups, top, group, groupIndex, screen, selected, maximum, ready }
+  const currentGroupIndex = prioritizedGroups.findIndex(pinGroup => currentScreen === 'pins:'+pinGroup.uid)
+  const currentGroup = prioritizedGroups[currentGroupIndex]
+  const prioritizedItems = currentGroup ? currentGroup.pins.filter(pinRecord => pinRecord.priorityRank).sort(byRank) : prioritizedGroups
+  const prioritizationLimit = Math.min(3, currentGroup ? currentGroup.pins.length : groups.length)
+  const canContinue = currentGroup ? isValidSelection(prioritizedItems.length,prioritizationLimit) : hasValidGroupSelection
+  return { pinReflections, pins, categories, savedScreen, groups, prioritizedGroups, currentGroup, currentGroupIndex, currentScreen, prioritizedItems, prioritizationLimit, canContinue }
 }
 
 // A pin can belong to several groups. Give it one note listing all groups that picked it.
-export function visualState(pins: Week['pins'], visual: NonNullable<Week['visual']>) {
-  const byId = new Map(pins.map(p => [p.id, p]))
-  const groups = visual.map((g, i) => ({
-    uid: g.uid,
-    picks: g.picks,
-    rank: g.rank, 
+export function getGroupPrioritiesAndReflections(pins: Week['pins'], pinGroups: NonNullable<Week['pinGroups']>) {
+  const byId = new Map(pins.map(pinRecord => [pinRecord.id, pinRecord]))
+  const groups = pinGroups.map((pinGroup, i) => ({
+    uid: pinGroup.uid,
+    prioritizedPinIds: pinGroup.prioritizedPinIds,
+    priorityRank: pinGroup.priorityRank,
     id: i+1,
     is_misc: 0,
-    name: g.name.trim(),
-    pins: g.ids.flatMap(id => {
+    name: pinGroup.name.trim(),
+    pins: pinGroup.pinIds.flatMap(id => {
       const pin = byId.get(id)
-      return pin 
-      ? [{...pin, category_id: i+1, rank: g.picks.indexOf(id)+1 || null}] 
+      return pin
+      ? [{...pin, category_id: i+1, priorityRank: pinGroup.prioritizedPinIds.indexOf(id)+1 || null}]
       : []
     })
   }))
 
-  const top = groups.filter(g => g.rank).sort(byRank)
-  const notes = top.flatMap(g => g.pins.filter(p => p.rank).sort(byRank).map(pin => ({
+  const prioritizedGroups = groups.filter(pinGroup => pinGroup.priorityRank).sort(byRank)
+  const pinReflections = prioritizedGroups.flatMap(pinGroup => pinGroup.pins.filter(pinRecord => pinRecord.priorityRank).sort(byRank).map(pin => ({
     pin,
-    category: g.name,
+    category: pinGroup.name,
     key: 'annotate:'+pin.id,
     draft: pin.draft ?? blank
-  }))).filter((n, i, list) => list.findIndex(item => item.key === n.key) === i)
-    .map(note => ({...note, category: top.filter(g => g.picks.includes(note.pin.id)).map(g => g.name).join(' · ')}))
-  
-    return {groups, top, notes}
+  }))).filter((reflection, i, list) => list.findIndex(item => item.key === reflection.key) === i)
+    .map(pinReflection => ({...pinReflection, category: prioritizedGroups.filter(pinGroup => pinGroup.prioritizedPinIds.includes(pinReflection.pin.id)).map(pinGroup => pinGroup.name).join(' · ')}))
+
+    return {groups, prioritizedGroups, pinReflections}
 }

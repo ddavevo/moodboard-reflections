@@ -4,7 +4,7 @@
  * Lets the user choose a group or respond to a board prompt.
  *
  * Receives:
- * - board: Sort supplies the model to GroupPicker and BoardDialog. Contents reads its dialog.
+ * - board: SortPins supplies the model to GroupPicker and BoardDialog. Contents reads its dialog.
  * - persistent: Contents tells Guide whether edits survive a reload.
  *
  * Manages:
@@ -14,14 +14,14 @@
  * - Calls the board methods for the selected action or dismisses the prompt.
  *
  * Used by:
- * - Sort
+ * - SortPins
  */
 import { useLayoutEffect, useRef } from 'react'
-import type { Board } from '../../_lib/sorting/board'
+import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { forms, hues, iconName, label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage } from './pin'
 
-export function GroupPicker({ board }: { board: Board }) {
+export function GroupPicker({ board }: { board: SortingBoard }) {
   const picker = useRef<HTMLDivElement>(null)
   return (
     <>
@@ -67,7 +67,7 @@ function Guide({ persistent }: { persistent: boolean }) {
   );
 }
 
-function Contents({ board }: { board: Board }) {
+function Contents({ board }: { board: SortingBoard }) {
   const dialog = board.dialog
   if (!dialog) return null
 
@@ -164,9 +164,9 @@ function Contents({ board }: { board: Board }) {
           <p>Shape</p>{row(forms, k => icon - icon % 8 + k)}
           <p>Color</p>{row(hues, k => k * 8 + icon % 8)}
           <p>{iconName(icon)}{taken ? ' · Already in use' : ''}</p>
-          
-          <button className="on" 
-            onClick={() => 
+
+          <button className="on"
+            onClick={() =>
             board.change(() => { board.groups[group].icon = icon })}>
               Save icon
           </button>
@@ -176,10 +176,10 @@ function Contents({ board }: { board: Board }) {
   }
 }
 
-export function BoardDialog({ board }: { board: Board }) {
+export function BoardDialog({ board }: { board: SortingBoard }) {
   const ref = useRef<HTMLDialogElement>(null)
   const removal = board.dialog?.kind === 'remove'
-  
+
   useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
@@ -188,10 +188,10 @@ export function BoardDialog({ board }: { board: Board }) {
 
   return (
     <dialog id="dlg" ref={ref} className={removal ? 'removal' : undefined}
-      aria-labelledby={removal ? 'removeHeading' : undefined} 
+      aria-labelledby={removal ? 'removeHeading' : undefined}
       onCancel={() => board.show(null)}>
 
-      {!removal && 
+      {!removal &&
       <div style={{ float: 'right' }}>
         <button onClick={() => board.show(null)}>
           Close
@@ -199,7 +199,7 @@ export function BoardDialog({ board }: { board: Board }) {
       </div>}
 
       <Contents board={board} />
-      
+
     </dialog>
   );
 }

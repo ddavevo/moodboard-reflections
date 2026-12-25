@@ -13,7 +13,7 @@
  * - restore returns a previous or later snapshot when one is available.
  *
  * Used by:
- * - The interactive Board model
+ * - The interactive SortingBoard model
  */
 import type { BoardState } from './types'
 

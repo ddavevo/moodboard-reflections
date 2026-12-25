@@ -21,7 +21,7 @@ import type { Pin } from './history.ts'
 
 export async function arenaPins(start: string) {
   if (typeof start !== 'string' || monday(start) !== start) throw Error('Invalid week')
-  
+
   const end = shift(start, 7)
   const pins = new Map<number, Pin>()
 
