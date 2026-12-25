@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import 'fake-indexeddb/auto'
+import { db, emptyWeek } from '../../../app/_lib/store.ts'
+import { blank } from '../../../app/_lib/annotation.ts'
+import { completeReflection, navigateReflection, savePinReflection, saveWeeklyTakeaway } from '../../../app/reflection/_lib/actions.ts'
+
+test('only complete answers unlock the takeaway and late autosaves cannot overwrite them', async () => {
+  const start = '2026-12-14'
+  const screen = 'annotate:1'
+  const week = emptyWeek(start)
+  week.pins = [{
+    id: 1, arena_block_id: 1, active: true, type: 'Text', title: 'Pattern',
+    created_at: start, source_url: null, image_url: null, category_id: null, priorityRank: null
+  }]
+  week.pinGroups = [{ uid: 'color', name: 'Color', icon: 0, pinIds: [1], prioritizedPinIds: [1], priorityRank: 1 }]
+  week.savedScreen = screen
+  await db.weeks.put(week)
+  const next = new FormData()
+  next.set('direction', 'next')
+  await navigateReflection(start, screen, next)
+  assert.equal((await db.weeks.get(start))?.savedScreen, screen)
+  assert.equal(await saveWeeklyTakeaway(start, 'Too early'), false)
+
+  const draft = {
+    creative_language: 'Contrast', why_effective: 'Clear hierarchy',
+    how_to_expand: 'Try other colors', integrate: 0 as const, integrate_specifics: 'Old answer'
+  }
+  assert.equal(await savePinReflection(start, screen, draft), true)
+  await navigateReflection(start, screen, next)
+  assert.equal((await db.weeks.get(start))?.savedScreen, 'takeaway')
+  assert.equal(await savePinReflection(start, screen, blank), false)
+  assert.ok(await completeReflection(start, '   '))
+  assert.equal((await db.weeks.get(start))?.completedAt, null)
+  assert.equal(await completeReflection(start, 'Use contrast'), null)
+  const saved = await db.weeks.get(start)
+  assert.ok(saved?.completedAt)
+  assert.equal(saved.weeklyTakeaway, 'Use contrast')
+  assert.deepEqual(saved.pins[0].draft, { ...draft, integrate_specifics: '' })
+})

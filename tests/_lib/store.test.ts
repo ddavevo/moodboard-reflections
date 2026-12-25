@@ -1,5 +1,6 @@
 // node --test tests/_lib/store.test.ts
 // node --test tests/_lib/*
+// npm test
 
 /*
 - [ • ] A new week starts with no pins.
