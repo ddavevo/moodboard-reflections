@@ -4,10 +4,13 @@
  * Assigns each connection to a week using Los Angeles calendar dates.
  *
  * Inputs:
- * - localDay accepts a Date. monday takes a date string. shift takes a day and day count.
+ * - localDay accepts a Date. 
+ * - monday takes a date string. 
+ * - shift takes a day and day count.
  *
  * Outputs:
- * - Returns YYYY-MM-DD strings. monday falls back to the current local day for invalid input.
+ * - Returns YYYY-MM-DD strings. 
+ * - monday falls back to the current local day for invalid input.
  * - shift uses UTC arithmetic to avoid losing a day at daylight saving changes.
  *
  * Used by:
@@ -19,9 +22,9 @@ export function localDay(date = new Date()) {
 }
 
 // Use UTC only for calendar math so daylight saving never shifts a date.
-export function shift(day: string, days: number) {
+export function shift(day: string, numberOfDaysToMove: number) {
   const date = new Date(day)
-  date.setUTCDate(date.getUTCDate() + days)
+  date.setUTCDate(date.getUTCDate() + numberOfDaysToMove)
   return date.toISOString().slice(0, 10)
 }
 
