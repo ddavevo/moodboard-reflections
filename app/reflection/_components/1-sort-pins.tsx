@@ -22,7 +22,7 @@
  * Used by:
  * - Reflection and ReflectionReviewAndPractice
  */
-import { SortingBoard } from '../_lib/sorting/sorting-board'
+import { pinFilters, SortingBoard } from '../_lib/sorting/sorting-board'
 import { attachGestures } from '../_lib/sorting/gestures'
 import { GroupFilmstrip } from './sorting/group-filmstrip'
 import { BoardDialog, GroupPicker } from './sorting/group-actions'
@@ -87,8 +87,9 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
     if (board && canvas.current) canvas.current.scrollTop = board.mode ? board.state.scroll : 0
   }, [board, board?.mode, board?.state])
 
-  const filters = ['All pins', 'Unreviewed', 'Shared']
+  const filters = Object.entries(pinFilters)
   const filter = board?.filter ?? 0
+  const filterLabel = filters.find(([, value]) => filter === value)?.[0] ?? 'Filter'
   const selected = board?.selected.length ?? 0
   const zoom = (factor: number) => board?.zoom(factor, canvas.current!)
   const style = {
@@ -111,8 +112,10 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         {board && <Pins board={board} />}
       </div>
       <div className="boardFilter">
+        <button title="Keep each group together in filmstrip order, with unreviewed pins last"
+          onClick={() => board?.organizePins(canvas.current!)}>Organize pins</button>
         <button id="filter" popoverTarget="pinFilters" className={filter ? 'on' : ''}
-          aria-label={`Show pins, ${filters[filter]}`} title={filters[filter]}
+          aria-label={`Filter ${filter ? ", " + filterLabel : ""}`} title={filterLabel}
           onClick={e => {
             const rect = e.currentTarget.getBoundingClientRect()
             const menu = e.currentTarget.popoverTargetElement as HTMLElement
@@ -122,17 +125,16 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <path d="M1 3h14M4 8h8M6 13h4" />
           </svg>
-          <span>{filters[filter]}</span>
+          <span>{filterLabel}</span>
         </button>
         <div id="pinFilters" popover="auto" role="group" aria-label="Show pins">
-          {filters.map((name, index) =>
-            <button key={name} aria-pressed={filter === index} onClick={e => {
-              e.currentTarget.parentElement?.hidePopover()
-              if (!board || filter === index) return
-              board.filter = index
-              board.selected = []
-              board.changed()
-            }}>{name}</button>)}
+          {filters.map(([name, value]) =>
+            <label key={name}>
+              <input type="radio" name="pinFilter" checked={filter === value}
+                onChange={() => board?.setFilter(value)} />
+              {name}
+            </label>)}
+          <button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</button>
         </div>
       </div>
       <div className="boardZoom" role="group" aria-label="Zoom controls">
@@ -154,7 +156,7 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
       <footer id="bar">
         <span className="grow">{selected ? selected + ' selected' :
           board.source.filter((_, i) => board.reviewed(i)).length + ' / ' + pins.length + ' reviewed'}</span>
-        {selected > 0 && board.filter === 1 && <button onClick={() => board.markReviewed()}>Mark reviewed</button>}
+        {filter === pinFilters.Unreviewed && board.selected.some(i => !board.reviewed(i)) && <button onClick={() => board.markReviewed()}>Mark reviewed</button>}
         <button className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</button>
       </footer>
       {board.dialog && <BoardDialog board={board} />}

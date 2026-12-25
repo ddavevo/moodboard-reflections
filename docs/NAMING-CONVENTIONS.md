@@ -10,6 +10,7 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | The model that handles canvas interactions | `SortingBoard` |
 | Sorting views | Canvas for free placement and Grid for ordered rows |
 | A collection of related pins | Group. Keep category names for older records and existing compatibility fields. |
+| Pin filters | Grouped (one or more groups), Unreviewed (no group and no review mark), Shared (multiple groups) |
 | A temporary choice on the canvas | Selected, as in `selectedPinIndexes` |
 | A ranked choice for reflection | Prioritized, as in `prioritizedGroups` or `prioritizedPins` |
 | Written answers about one pin | Pin reflection, as in `pinReflection`. Use `draft` for the editable answers. |

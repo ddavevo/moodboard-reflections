@@ -74,8 +74,8 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 
 [BoardState](../app/reflection/_lib/sorting/types.ts) uses indexes while the board is open. Saved [Layout](../app/_lib/history.ts) uses IDs.
 
-- `mode` selects canvas (0) or grid (1). The floating filter button uses `filter` to show all (0), unreviewed (1) or shared (2).
-- `x`, `y` and `z` describe canvas offset and zoom. `gridZoom` and `scroll` preserve the grid view. Optional `gridPinIds` stores grid order by stable ID. The board resolves these to `gridPinIndexes`, skipping missing pins and appending new pins in source order. Older layouts start in source order.
+- `mode` selects canvas (0) or grid (1). `filter` stores one choice of Unreviewed (1), Shared (2) or Grouped (4). Zero shows all pins. Older combinations open with the filter cleared.
+- `x`, `y` and `z` describe canvas offset and zoom. `gridZoom` and `scroll` preserve the grid view. Optional `gridPinIds` stores grid order by stable ID. The board resolves these to `gridPinIndexes`, skipping missing pins and appending new pins in source order. Older layouts start in source order. Organize pins updates this order in Grid or resets positions and zoom in Canvas. Shared pins appear after the exclusive pins of their first group. Group memberships and review data stay unchanged.
 - `active` identifies the open group, saved as a uid or null. `reviewed` tracks manually reviewed pins. Group membership also counts toward review.
 - `positions` stores each pin's `id`, `x`, `y` and optional `edit` pair of strings. `members` in a live BoardGroup becomes `pinIds` on save.
 - `source` holds display items with `id`, `title`, `url` and `image`. `dialog` identifies the current prompt, `toast` a temporary message. [BoardHistory](../app/reflection/_lib/sorting/history.ts) keeps `past` and `future` snapshots for undo and redo.

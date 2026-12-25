@@ -28,12 +28,17 @@ import { BoardHistory } from './history'
 import { label, nextIcon } from './icons'
 import { reorder, toggle } from './selection'
 
+// Keep the numeric values used by saved layouts.
+export const pinFilters = { Grouped: 4, Unreviewed: 1, Shared: 2 } as const
+
+type PinFilter = 0 | typeof pinFilters[keyof typeof pinFilters]
+
 const historyInset = 74
 
 export class SortingBoard {
   state: BoardState
   mode: number
-  filter: number
+  filter: PinFilter
   selected: number[] = []
   history = new BoardHistory()
   dialog: Dialog | null = null
@@ -58,7 +63,8 @@ export class SortingBoard {
     })
     const groups = initial.groups.map(({ uid, name, icon, pinIds }) => ({ uid, name, icon, members: indices(pinIds) }))
     this.mode = layout?.mode ?? 0
-    this.filter = layout?.filter ?? 0
+    // Reopen older multi-filter views with all pins visible.
+    this.filter = Object.values(pinFilters).find(value => value === layout?.filter) ?? 0
     this.state = {
       gridPinIndexes: [...new Set([...indices(layout?.gridPinIds ?? []), ...source.keys()])],
       groups, positions, active: groups.findIndex(g => g.uid === layout?.active),
@@ -72,6 +78,21 @@ export class SortingBoard {
   get active() { return this.groups[this.state.active] }
   memberships(i: number) { return this.groups.filter(g => g.members.includes(i)) }
   reviewed(i: number) { return this.state.reviewed.includes(i) || this.groups.some(g => g.members.includes(i)) }
+
+  matchesFilter(i: number) {
+    switch (this.filter) {
+      case pinFilters.Grouped: return this.memberships(i).length > 0
+      case pinFilters.Shared: return this.memberships(i).length > 1
+      case pinFilters.Unreviewed: return !this.reviewed(i)
+      default: return true
+    }
+  }
+
+  setFilter(filter: PinFilter) {
+    this.filter = filter
+    this.selected = []
+    this.changed()
+  }
 
   private write(callback: Save, advance = false) {
     clearTimeout(this.pending)
@@ -118,6 +139,41 @@ export class SortingBoard {
     if (clear) this.selected = []
     this.dialog = null
     this.changed()
+  }
+  organizePins(board: HTMLElement) {
+    const { gridPinIndexes, positions } = this.state
+    // Give each group two consecutive slots, exclusive pins then shared pins.
+    const ranks = new Map<number, number>()
+    this.groups.forEach((group, j) => {
+      for (const i of group.members) {
+        const first = ranks.get(i)
+        if (first === undefined) ranks.set(i, 2 * j)
+        else if (first % 2 === 0) ranks.set(i, first + 1)
+      }
+    })
+    const ungrouped = 2 * this.groups.length
+    for (const i of this.state.reviewed) {
+      if (!ranks.has(i)) ranks.set(i, ungrouped)
+    }
+    const rank = (i: number) => ranks.get(i) ?? ungrouped + 1
+    // Preserve the current reading order within each group and review status.
+    const order = this.mode ? [...gridPinIndexes] : [...positions.keys()].sort((a, b) =>
+      positions[a].y - positions[b].y || positions[a].x - positions[b].x)
+    order.sort((a, b) => rank(a) - rank(b))
+    if (this.mode) {
+      if (order.some((i, j) => i !== gridPinIndexes[j])) {
+        this.change(() => { this.state.gridPinIndexes = order }, false)
+      }
+      board.scrollTop = 0
+      return
+    }
+    const columns = Math.max(1, Math.floor((board.clientWidth - 20) / 180))
+    this.change(() => {
+      order.forEach((i, j) => {
+        positions[i] = { x: j % columns * 180, y: Math.floor(j / columns) * 222 }
+      })
+      Object.assign(this.state, { x: 20, y: historyInset, z: 1 })
+    }, false)
   }
   reorderGrid(visible: number[], moving: number[], slot: number) {
     const selected = new Set(moving)

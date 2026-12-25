@@ -41,7 +41,7 @@ const group = z.object({
 export type Group = z.infer<typeof group>
 const layout = z.object({
   mode: z.int().min(0).max(1),
-  filter: z.int().min(0).max(2),
+  filter: z.int().min(0).max(7),
   active: z.string().nullable(),
   x: z.number(),
   y: z.number(),

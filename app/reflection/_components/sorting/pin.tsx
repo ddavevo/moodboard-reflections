@@ -108,8 +108,7 @@ export function Pins({board}:{board:SortingBoard}){
   },[tip])
   const {positions,x,y,z}=board.state
   const order=board.mode?board.state.gridPinIndexes:board.source.map((_,i)=>i)
-  const visible=order.filter(i=>board.filter===0 ||
-    (board.filter===1?!board.reviewed(i):board.memberships(i).length>1))
+  const visible=order.filter(i=>board.matchesFilter(i))
   return <>
     {visible.map(i=>{
       const groups=board.memberships(i)
@@ -138,7 +137,7 @@ export function Pins({board}:{board:SortingBoard}){
         <SourceLink board={board} i={i}>↗</SourceLink>
       </div>
     })}
-    {!visible.length && <p style={{padding:24}}>No pins in this view. Choose All pins to return.</p>}
+    {!visible.length && <p style={{padding:24}}>No pins in this view. Clear the filters to show every pin.</p>}
     {tip && <MembershipTip board={board} {...tip} close={close} hold={hold} leave={leave}/>}
   </>
 }

@@ -32,7 +32,10 @@ nav h1{margin:0}
 #filter{display:flex;align-items:center;gap:8px}
 #pinFilters{inset:auto;margin:0;transform:translateX(-100%);padding:5px;border:0;border-radius:12px;background:#fffefa;box-shadow:0 4px 16px #24271f33}
 #pinFilters button{display:block;width:100%;border:0;text-align:left}
-#pinFilters button[aria-pressed=true]{background:#26392f;color:white}
+#pinFilters label{display:flex;align-items:center;gap:10px;padding:9px 13px;cursor:pointer;border-radius:8px}
+#pinFilters label:hover{background:#e6e5dc}
+#pinFilters input{appearance:auto;width:16px;height:16px;padding:0;margin:0;accent-color:#26392f}
+#pinFilters button{border-top:1px solid #d9d9cf;border-radius:0}
 @media(max-width:420px){#filter span{display:none}}
 .boardFilter,.boardHistory,.boardZoom,.boardActions{position:absolute;display:flex;gap:6px;white-space:nowrap;padding:5px;border-radius:13px;background:#fffefa;box-shadow:0 2px 12px #24271f26}
 .boardHistory button:disabled{opacity:.55}
