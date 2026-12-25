@@ -48,6 +48,7 @@ const layout = z.object({
   z: z.number().positive(),
   gridZoom: z.number().positive(),
   scroll: z.number(),
+  gridPinIds: pinIds.optional(),
   reviewed: pinIds,
 
   positions: z.array(z.object({

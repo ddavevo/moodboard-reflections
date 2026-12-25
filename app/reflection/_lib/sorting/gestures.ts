@@ -7,7 +7,7 @@
  * - root: Workspace element. board: Canvas element. model: Live SortingBoard instance.
  *
  * Manages:
- * - fingers tracks active pointers. drag records the current move or selection rectangle.
+ * - fingers tracks active pointers. drag records the current move, grid insertion slot or selection rectangle.
  *
  * Outputs:
  * - attachGestures forwards interactions to the model and returns a cleanup function that
@@ -23,7 +23,7 @@ import { marquee } from './selection'
 type Drag = {
   id:number, start:Point, origin:Point, initial:number[], extend:boolean, moved:boolean,
   pan:boolean, pin:HTMLElement|null, moving:HTMLElement[], box?:HTMLElement,
-  pins:HTMLElement[], bounds:DOMRect[], ghost?:HTMLImageElement
+  pins:HTMLElement[], bounds:DOMRect[], scroll:number, slot?:number, marker?:HTMLElement, ghost?:HTMLImageElement
 }
 const index=(el:HTMLElement)=>Number(el.dataset.pin)
 const point=(e:PointerEvent)=>({x:e.clientX,y:e.clientY})
@@ -125,24 +125,41 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   board.addEventListener('pointerdown',e=>{
     if(drag||e.button>1||!(e.target instanceof Element)||e.target.closest('button,a,#membershipTip')) return
     const pin=e.target.closest<HTMLElement>('[data-pin]')
-    if(model.mode&&(e.button||e.pointerType==='touch'||!pin)) return
+    if(model.mode&&(e.button||e.pointerType==='touch'||e.clientX>=board.getBoundingClientRect().left+board.clientWidth)) return
     const pan=!model.mode&&(space||e.button===1||(!pin&&e.pointerType==='touch'))
     e.preventDefault()
     if(document.activeElement instanceof HTMLElement) document.activeElement.blur()
     const pins=[...board.querySelectorAll<HTMLElement>('[data-pin]')]
     const {x,y}=model.state
     drag={id:e.pointerId,pan,pin,pins,start:point(e),origin:{x,y},initial:model.selected,
-      extend:e.shiftKey,moved:false,moving:[],bounds:[]}
+      scroll:board.scrollTop,extend:e.shiftKey,moved:false,moving:[],bounds:[]}
     if(pan) board.classList.add('panning')
     else if(pin) drag.moving=model.selected.includes(index(pin))?pins.filter(el=>model.selected.includes(index(el))):[pin]
     else{
       drag.box=document.createElement('div')
       drag.box.className='marquee'
       board.append(drag.box)
-      drag.bounds=pins.map(el=>el.getBoundingClientRect())
     }
+    if(!pin||model.mode) drag.bounds=pins.map(el=>el.getBoundingClientRect())
     board.setPointerCapture(e.pointerId)
   },options)
+
+  function showInsertion(d:Drag,e:PointerEvent){
+    d.marker?.classList.remove('insertBefore','insertAfter')
+    d.slot=undefined
+    if(!board.contains(document.elementFromPoint(e.clientX,e.clientY))) return
+    const y=e.clientY+board.scrollTop-d.scroll
+    let nearest=0,distance=Infinity
+    d.bounds.forEach((r,i)=>{
+      const gap=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-y,0,y-r.bottom))
+      if(gap<distance){nearest=i;distance=gap}
+    })
+    const r=d.bounds[nearest]
+    const after=e.clientX>r.left+r.width/2
+    d.slot=nearest+Number(after)
+    d.marker=d.pins[nearest]
+    d.marker.classList.add(after?'insertAfter':'insertBefore')
+  }
 
   function move(e:PointerEvent){
     if(!drag||drag.id!==e.pointerId) return
@@ -164,13 +181,14 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
           root.append(drag.ghost)
         }
         drag.ghost.style.transform=`translate(${e.clientX+8}px,${e.clientY-42}px)`
-        if(model.mode) return
+        if(model.mode) return showInsertion(drag,e)
       }else{drag.ghost?.remove();drag.ghost=undefined}
       for(const el of moving) Object.assign(el.style,{transform:`translate(${dx}px,${dy}px)`,zIndex:'3'})
     }else if(box){
       const rect=board.getBoundingClientRect()
-      const area=new DOMRect(Math.min(start.x,e.clientX),Math.min(start.y,e.clientY),Math.abs(dx),Math.abs(dy))
-      Object.assign(box.style,{left:area.left-rect.left+'px',top:area.top-rect.top+'px',width:area.width+'px',height:area.height+'px'})
+      const y=e.clientY+board.scrollTop-drag.scroll
+      const area=new DOMRect(Math.min(start.x,e.clientX),Math.min(start.y,y),Math.abs(dx),Math.abs(y-start.y))
+      Object.assign(box.style,{left:area.left-rect.left+'px',top:area.top-rect.top+drag.scroll+'px',width:area.width+'px',height:area.height+'px'})
       model.selected=marquee(drag.extend?drag.initial:[],drag.pins,drag.bounds,area)
       model.refresh()
     }
@@ -178,7 +196,8 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   function finish(e?:PointerEvent){
     if(!drag||e&&drag.id!==e.pointerId) return
     if(e) move(e)
-    const {id,pan,initial,moving,pin,moved,start,extend,box,ghost}=drag
+    const {id,pan,initial,moving,pin,moved,start,extend,box,ghost,marker,slot,pins}=drag
+    marker?.classList.remove('insertBefore','insertAfter')
     drag=undefined
     ghost?.remove()
     box?.remove()
@@ -195,7 +214,10 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     else if(pin){
       const target=dropTarget(e)
       if(target) return model.add(Number(target.dataset.j),moving.map(index))
-      if(model.mode) return
+      if(model.mode){
+        if(slot!==undefined) model.reorderGrid(pins.map(index),moving.map(index),slot)
+        return
+      }
       model.change(()=>{
         for(const el of moving){
           const pos=model.state.positions[index(el)]

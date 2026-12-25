@@ -83,7 +83,7 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 
 ## Sorting controls
 
-Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model.
+Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model. Contact sheet gestures call `reorderGrid` with visible pin indexes, moving indexes and the insertion slot. Dragging from empty space updates the temporary selection.
 
 | Component | Props | Local behavior |
 | --- | --- | --- |

@@ -8,7 +8,7 @@
  * - refresh asks React to redraw. submit continues and optional persist saves progress.
  *
  * Manages:
- * - state holds positions, groups and review progress. selected holds highlighted indexes.
+ * - state holds contact sheet order, positions, groups and review progress. selected holds highlighted indexes.
  * - mode and filter control the view. history stores undo snapshots. dialog and toast show
  *   feedback.
  *
@@ -60,6 +60,7 @@ export class SortingBoard {
     this.mode = layout?.mode ?? 0
     this.filter = layout?.filter ?? 0
     this.state = {
+      gridPinIndexes: [...new Set([...indices(layout?.gridPinIds ?? []), ...source.keys()])],
       groups, positions, active: groups.findIndex(g => g.uid === layout?.active),
       reviewed: indices(layout?.reviewed ?? []), scroll: layout?.scroll ?? 0,
       x: layout?.x ?? 32, y: layout?.y ?? historyInset, z: layout?.z ?? 1, gridZoom: layout?.gridZoom ?? 1
@@ -79,6 +80,7 @@ export class SortingBoard {
     const pinId = (i: number) => this.source[i].id
     const layout: Layout = {
       x, y, z, gridZoom, scroll, mode: this.mode, filter: this.filter, active: this.active?.uid ?? null,
+      gridPinIds: this.state.gridPinIndexes.map(pinId),
       reviewed: reviewed.map(pinId),
       positions: positions.map((p, i) => ({ ...p, id: pinId(i), edit: this.edits.get(i) }))
     }
@@ -116,6 +118,18 @@ export class SortingBoard {
     if (clear) this.selected = []
     this.dialog = null
     this.changed()
+  }
+  reorderGrid(visible: number[], moving: number[], slot: number) {
+    const selected = new Set(moving)
+    const keep = (i: number) => !selected.has(i)
+    const next = [...visible.slice(0, slot).filter(keep), ...moving, ...visible.slice(slot).filter(keep)]
+    if (next.every((i, j) => i === visible[j])) return
+    // Keep filtered-out pins in their original slots.
+    const shown = new Set(visible)
+    this.change(() => {
+      let j = 0
+      this.state.gridPinIndexes = this.state.gridPinIndexes.map(i => shown.has(i) ? next[j++] : i)
+    }, false)
   }
   restore(direction: 'undo' | 'redo') {
     const saved = this.history.restore(this.state, direction)

@@ -224,3 +224,28 @@ test.describe('phone sorting',()=>{
     await expect(board.locator('.sel')).toHaveCount(0)
   })
 })
+
+test('contact sheet selects a rectangle and moves the selected pins together',async ({page})=>{
+  await page.setViewportSize({width:1079,height:699})
+  await page.goto(origin+'/reflection/simulate')
+  await page.getByRole('button',{name:'Contact sheet',exact:true}).click()
+  const pins=page.locator('#board [data-pin]')
+  await expect(pins.nth(2)).toBeVisible()
+  const first=(await pins.first().boundingBox())!
+  const second=(await pins.nth(1).boundingBox())!
+  const third=(await pins.nth(2).boundingBox())!
+  const mouse=page.mouse
+  await mouse.move(first.x-6,first.y+6)
+  await mouse.down()
+  await mouse.move(second.x+25,second.y+35,{steps:6})
+  await mouse.up()
+  await expect(page.locator('#board .sel')).toHaveCount(2)
+  await mouse.move(first.x+30,first.y+40)
+  await mouse.down()
+  await mouse.move(third.x+third.width-30,third.y+40,{steps:6})
+  await mouse.up()
+  const order=()=>pins.evaluateAll(items=>items.slice(0,3).map(item=>item.getAttribute('data-pin')))
+  await expect.poll(order).toEqual(['2','0','1'])
+  await page.getByRole('button',{name:'Undo',exact:true}).click()
+  await expect.poll(order).toEqual(['0','1','2'])
+})

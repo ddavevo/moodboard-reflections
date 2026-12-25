@@ -19,7 +19,11 @@ nav{padding-block:20px}
 nav h1{margin:0}
 .boardFrame{position:relative;flex:1;min-height:130px}
 #board{position:absolute;inset:0;overflow:auto;background:#eeede7}
-#board.grid{padding-block:74px}
+#board.grid{padding-block:74px;cursor:crosshair;user-select:none}
+.grid .pin{cursor:grab}
+.grid .pin:is(.insertBefore,.insertAfter)::before{content:"";position:absolute;inset-block:0;width:3px;border-radius:2px;background:#bf451d;pointer-events:none}
+.grid .pin.insertBefore::before{left:-8px}
+.grid .pin.insertAfter::before{right:-8px}
 .boardHistory{top:12px;left:12px}
 .boardActions{bottom:12px;left:50%;transform:translateX(-50%)}
 .boardZoom{top:12px;right:12px}

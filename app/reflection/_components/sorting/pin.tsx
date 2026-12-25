@@ -107,7 +107,8 @@ export function Pins({board}:{board:SortingBoard}){
     return ()=>{events.abort();hold()}
   },[tip])
   const {positions,x,y,z}=board.state
-  const visible=board.source.map((_,i)=>i).filter(i=>board.filter===0 ||
+  const order=board.mode?board.state.gridPinIndexes:board.source.map((_,i)=>i)
+  const visible=order.filter(i=>board.filter===0 ||
     (board.filter===1?!board.reviewed(i):board.memberships(i).length>1))
   return <>
     {visible.map(i=>{

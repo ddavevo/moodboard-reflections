@@ -26,7 +26,7 @@ export type BoardGroup = Omit<Membership,'pinIds'> & {members:number[]}
 export type Point = {x:number,y:number}
 export type BoardState = Point & {
   groups:BoardGroup[], reviewed:number[], active:number, positions:Point[],
-  z:number, gridZoom:number, scroll:number
+  gridPinIndexes:number[], z:number, gridZoom:number, scroll:number
 }
 export type Dialog =
   | {kind:'guide'}
