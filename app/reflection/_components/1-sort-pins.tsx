@@ -1,7 +1,7 @@
 /**
  * Step 1 — SortPins
  *
- * Connects React to the board where the user groups pins.
+ * Connects React to the board where the user groups pins. The floating filter uses a native popover and board.filter.
  *
  * Receives:
  * - pins: Active items. groups: Their saved memberships and choices.
@@ -87,6 +87,8 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
     if (board && canvas.current) canvas.current.scrollTop = board.mode ? board.state.scroll : 0
   }, [board, board?.mode, board?.state])
 
+  const filters = ['All pins', 'Unreviewed', 'Shared']
+  const filter = board?.filter ?? 0
   const selected = board?.selected.length ?? 0
   const zoom = (factor: number) => board?.zoom(factor, canvas.current!)
   const style = {
@@ -100,10 +102,6 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
           <button key={name} className={board?.mode === index ? 'on' : ''}
             onClick={() => { if (board) { board.mode = index; board.changed() } }}>{name}</button>)}
       </div>
-      <select id="filter" aria-label="Show pins" value={board?.filter ?? 0}
-        onChange={e => { if (board) { board.filter = e.target.selectedIndex; board.selected = []; board.changed() } }}>
-        <option value={0}>All pins</option><option value={1}>Unreviewed</option><option value={2}>Shared</option>
-      </select>
       <button onClick={() => board?.show({ kind: 'guide' })}>Guide</button>
     </nav>
     <div className="boardFrame">
@@ -111,6 +109,31 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         className={(board?.mode ? 'grid' : 'free') + (board?.active ? ' group-open' : '')}
         onScroll={e => { if (board?.mode) { board.state.scroll = e.currentTarget.scrollTop; board.saveView() } }}>
         {board && <Pins board={board} />}
+      </div>
+      <div className="boardFilter">
+        <button id="filter" popoverTarget="pinFilters" className={filter ? 'on' : ''}
+          aria-label={`Show pins, ${filters[filter]}`} title={filters[filter]}
+          onClick={e => {
+            const rect = e.currentTarget.getBoundingClientRect()
+            const menu = e.currentTarget.popoverTargetElement as HTMLElement
+            menu.style.left = rect.right + 'px'
+            menu.style.top = rect.bottom + 9 + 'px'
+          }}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M1 3h14M4 8h8M6 13h4" />
+          </svg>
+          <span>{filters[filter]}</span>
+        </button>
+        <div id="pinFilters" popover="auto" role="group" aria-label="Show pins">
+          {filters.map((name, index) =>
+            <button key={name} aria-pressed={filter === index} onClick={e => {
+              e.currentTarget.parentElement?.hidePopover()
+              if (!board || filter === index) return
+              board.filter = index
+              board.selected = []
+              board.changed()
+            }}>{name}</button>)}
+        </div>
       </div>
       <div className="boardZoom" role="group" aria-label="Zoom controls">
         <button aria-label="Zoom out" onClick={() => zoom(.8)}>−</button>

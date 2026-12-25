@@ -43,7 +43,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   document.addEventListener('pointerdown',e=>{
     outsideStart=undefined
     if(root.hidden||!model.active||e.button!==0||!e.isPrimary||!(e.target instanceof Element)) return
-    if(e.target.closest('.tray,.groupPair,#groupActions,[data-pin],#membershipTip,.boardActions,#dlg')) return
+    if(e.target.closest('.tray,.groupPair,#groupActions,[data-pin],#membershipTip,.boardFilter,.boardActions,#dlg')) return
     // The canvas may clear selection on pointerup, before click fires.
     outsideStart={...point(e),hadSelection:model.selected.length>0}
   },capture)

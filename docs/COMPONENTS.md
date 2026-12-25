@@ -83,7 +83,7 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 
 ## Sorting controls
 
-Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model. Contact sheet gestures call `reorderGrid` with visible pin indexes, moving indexes and the insertion slot. Dragging from empty space updates the temporary selection.
+Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model. Both views place history at bottom left, zoom at bottom right and the filter at top right. The filter opens a right-aligned native popover. Choosing a different filter clears the selection and saves the view. Contact sheet gestures call `reorderGrid` with visible pin indexes, moving indexes and the insertion slot. Dragging from empty space updates the temporary selection.
 
 | Component | Props | Local behavior |
 | --- | --- | --- |
