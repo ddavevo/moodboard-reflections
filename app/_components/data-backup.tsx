@@ -1,3 +1,4 @@
+// Manage browser data here. A restore replaces the entire week collection.
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { backup } from '../_lib/history'

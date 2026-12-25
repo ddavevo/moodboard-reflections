@@ -1,3 +1,4 @@
+// Use Los Angeles dates to decide which Monday owns a connection.
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' })
 export function localDay(date = new Date()) {
   return calendar.format(date)

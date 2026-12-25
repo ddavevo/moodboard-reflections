@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project documentation
+
+When changing components, props, state, refs, data structures or save behavior, update the relevant entries in docs/COMPONENTS.md, docs/DATA-DICTIONARY.md and docs/HOW-IT-WORKS.md alongside the code. Keep nearby comments accurate and explain unfamiliar names in plain English.

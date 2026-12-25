@@ -1,3 +1,4 @@
+// Resolve the requested week and give Board its pins, import controls and reflection action.
 'use client'
 
 import { use } from 'react'

@@ -1,3 +1,4 @@
+// Read channel connections on the server so the Are.na token stays there.
 export async function* channelBlocks() {
   const token = process.env.ARENA_TOKEN?.trim()
   const raw = process.env.ARENA_CHANNEL_SLUGS ?? process.env.ARENA_CHANNEL_SLUG ?? ''

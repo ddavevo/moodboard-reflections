@@ -1,3 +1,4 @@
+// Map group icon numbers to shapes, colors and readable labels.
 import type { BoardGroup } from './types'
 
 export const hues=['Blue','Purple','Orange','Green','Rose','Teal','Ochre','Indigo']

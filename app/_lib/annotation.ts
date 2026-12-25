@@ -1,3 +1,4 @@
+// Define one pin’s answers and the conditions for moving past its reflection.
 export type Annotation = {
   creative_language: string
   why_effective: string

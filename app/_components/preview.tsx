@@ -1,3 +1,4 @@
+// Show a fallback when an imported pin has no usable preview.
 'use client'
 import { useState } from 'react'
 

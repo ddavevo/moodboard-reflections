@@ -1,3 +1,4 @@
+// Start with the saved weekly text. Takeaway owns autosave and TakeawayFields reports edits.
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -13,7 +14,7 @@ export function TakeawayExit() {
 
 export function Takeaway(
   { start, initial, children }:
-    { start: string, initial: string, children: React.ReactNode }) {
+  { start: string, initial: string, children: React.ReactNode }) {
 
   const [text, setText] = useState(initial)
   const [status, setStatus] = useState(initial ? 'Saved' : 'Autosave on')
@@ -35,6 +36,7 @@ export function Takeaway(
     return ok
   }
 
+  // Show each keystroke immediately and save after 300 ms without another edit.
   function edit(value: string) {
     setText(value)
     setStatus('Saving…')
@@ -43,6 +45,7 @@ export function Takeaway(
     timer.current = setTimeout(() => save(value), 300)
   }
 
+  // Cancel the timer because navigation writes the latest text itself.
   async function navigate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null

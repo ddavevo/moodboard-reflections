@@ -1,3 +1,4 @@
+// Show the weekly pin grid or recap. The interactive sorting model lives in reflection/_lib/sorting.
 import { DataBackup } from './data-backup'
 import { Summary } from '../reflection/_components/6-summary'
 import { SavedWeeks } from './saved-weeks'

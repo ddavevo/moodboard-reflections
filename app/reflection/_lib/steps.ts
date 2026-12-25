@@ -1,3 +1,4 @@
+// Keep the five step titles and prompts together for the reflection forms.
 export const steps = [
   {
     id: 'sort',

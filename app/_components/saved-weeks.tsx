@@ -1,3 +1,4 @@
+// Navigate by Monday date while keeping the summary preference.
 'use client'
 
 import { useEffect, useState } from 'react'

@@ -1,3 +1,4 @@
+// Display pins by board index and explain shared membership through the badge.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Board } from '../../_lib/sorting/board'
 import type { BoardGroup } from '../../_lib/sorting/types'

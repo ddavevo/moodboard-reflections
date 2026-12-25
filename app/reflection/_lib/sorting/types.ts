@@ -1,3 +1,4 @@
+// Describe the in-memory board and the data passed across its save boundary.
 import type { Group, Layout } from '../../../_lib/history'
 
 export type Source = { id:number, title:string, url:string|null, image:string|null }

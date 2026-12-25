@@ -1,3 +1,4 @@
+// Show one chosen group at a time and report pin choices through submit.
 import type { sorting } from '../../_lib/store'
 import { Preview } from '../../_components/preview'
 

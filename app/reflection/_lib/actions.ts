@@ -1,3 +1,4 @@
+// Change the saved week in the browser. Check the current screen before applying a form event.
 import { update, sorting, groupsFor } from '../../_lib/store.ts'
 import { complete, type Annotation } from '../../_lib/annotation.ts'
 
@@ -15,6 +16,7 @@ export async function begin(start: string) {
   window.location.assign('/reflection?week=' + start)
 }
 
+// The same form field identifies a group on step 2 and a pin on step 3.
 export function pick(start: string, screen: string, form: FormData) {
   const id = Number(form.get('pick'))
 
@@ -51,6 +53,7 @@ export function saveDraft(start: string, current: string, draft: Annotation) {
   })
 }
 
+// Build the route from actual choices so shared pins only need one reflection.
 export async function move(start: string, current: string, form: FormData) {
   await update(start, w => {
     const { notes, saved, screen, top, group, ready } = sorting(w)

@@ -1,3 +1,4 @@
+// Edit one pin’s answers locally and save them before changing screens.
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
@@ -29,6 +30,7 @@ export function Reflect({start,item,number,total,src}:Props) {
   const revision = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  // Use the revision to keep an older response from overwriting newer feedback.
   async function persist(value:Annotation) {
     const version = ++revision.current
     try {

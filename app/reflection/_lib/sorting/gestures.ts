@@ -1,3 +1,4 @@
+// Translate pointer and keyboard input into board operations for the mounted workspace.
 import type { Board } from './board'
 import type { Point } from './types'
 import { marquee } from './selection'

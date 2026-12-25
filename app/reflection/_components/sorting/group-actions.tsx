@@ -1,3 +1,4 @@
+// Route group choices and dialog responses back to the sorting model.
 import { useLayoutEffect, useRef } from 'react'
 import type { Board } from '../../_lib/sorting/board'
 import { forms, hues, iconName, label } from '../../_lib/sorting/icons'

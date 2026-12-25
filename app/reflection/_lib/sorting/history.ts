@@ -1,3 +1,4 @@
+// Keep up to 40 undo snapshots for this sorting session.
 import type { BoardState } from './types'
 
 export class BoardHistory {

@@ -1,3 +1,4 @@
+// Define the saved week format and validate relationships before accepting a backup.
 import { z } from 'zod'
 import { monday } from './week.ts'
 

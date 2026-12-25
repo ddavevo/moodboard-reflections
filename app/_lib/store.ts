@@ -1,3 +1,4 @@
+// Store weeks in this browser and derive the screens that can be shown from each record.
 import Dexie, { type Table } from 'dexie'
 import { backup, type Pin, type Week } from './history.ts'
 import { blank, complete } from './annotation.ts'
@@ -32,6 +33,7 @@ export function pinsFor(week: Week) {
   )
 }
 
+// Read and write in one transaction so each change starts from the latest unfinished week.
 export async function update<T>(start: string, change: (week: Week) => T) {
   return db.transaction('rw', db.weeks, async() => {
     const week = await db.weeks.get(start)
@@ -48,6 +50,7 @@ export async function missingPinCount(start: string, incoming: Pin[]) {
   return incoming.filter(p => !known.has(p.arena_block_id)).length
 }
 
+// Reuse local IDs for returning blocks so drafts survive a refresh. Missing blocks become inactive.
 export async function importWeek(start: string, incoming: Pin[]) {
   await db.transaction('rw', db.weeks, async() => {
     const week = await db.weeks.get(start) ?? emptyWeek(start)
@@ -118,6 +121,7 @@ export function groupsFor(week: Week) {
   })
 }
 
+// Treat saved as a bookmark. Missing choices can send the user back to an earlier step.
 export function sorting(week: Week) {
   const {categories, saved} = week
   const pins = week.pins.filter(p => p.active)
@@ -142,6 +146,7 @@ export function sorting(week: Week) {
   return { notes, pins, categories, saved, groups, top, group, groupIndex, screen, selected, maximum, ready }
 }
 
+// A pin can belong to several groups. Give it one note listing all groups that picked it.
 export function visualState(pins: Week['pins'], visual: NonNullable<Week['visual']>) {
   const byId = new Map(pins.map(p => [p.id, p]))
   const groups = visual.map((g, i) => ({

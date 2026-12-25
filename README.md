@@ -1,5 +1,7 @@
 # Moodboard Reflections
 
+Start with [How it works](docs/HOW-IT-WORKS.md), look up a [data field](docs/DATA-DICTIONARY.md), or find a [component and its props](docs/COMPONENTS.md).
+
 ## Step 0 — inspect your channels
 
 Use Node.js 25.8 or newer. No packages are required.

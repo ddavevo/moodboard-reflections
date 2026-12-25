@@ -1,3 +1,4 @@
+// Work with pin indexes for individual clicks, drag selection and reordering.
 export function toggle(selection:number[],pin:number){
   return selection.includes(pin) ? selection.filter(i=>i!==pin) : [...selection,pin]
 }

@@ -1,3 +1,4 @@
+// Show group members and track the origin of a dragged thumbnail.
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 import type { Board } from '../../_lib/sorting/board'
 import { label } from '../../_lib/sorting/icons'

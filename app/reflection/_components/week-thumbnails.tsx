@@ -1,3 +1,4 @@
+// Show the chosen groups alongside the weekly writing prompt.
 import { Preview } from '../../_components/preview'
 import type { sorting } from '../../_lib/store'
 

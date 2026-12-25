@@ -1,3 +1,4 @@
+// Submit one week parameter per checked week to the simulation page.
 'use client'
 
 import { useState } from 'react'

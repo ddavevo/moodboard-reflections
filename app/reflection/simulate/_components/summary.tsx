@@ -1,3 +1,4 @@
+// Read a practice result from this tab and reuse the normal board and review screens.
 'use client'
 
 import { useEffect, useState, type ComponentProps } from 'react'

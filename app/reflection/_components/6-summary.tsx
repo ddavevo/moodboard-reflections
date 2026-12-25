@@ -1,3 +1,4 @@
+// Combine the weekly takeaway with the chosen groups and each pin’s answers.
 import type { sorting } from '../../_lib/store'
 import { Preview } from '../../_components/preview'
 

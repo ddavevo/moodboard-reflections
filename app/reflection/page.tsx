@@ -1,3 +1,4 @@
+// Choose a step from the live week. Track board and selection writes here while the writing forms manage their own saves.
 'use client'
 
 import { use, useRef, useState } from 'react'
@@ -17,8 +18,9 @@ import { steps } from './_lib/steps'
 import { Walkthrough } from './_components/walkthrough'
 import { pick, move } from './_lib/actions'
 
-export default function Reflection({ searchParams }: {
-  searchParams: Promise<{ week?: string, review?: string, simulation?: string }>
+export default function Reflection(
+  { searchParams }: 
+  { searchParams: Promise<{ week?: string, review?: string, simulation?: string }>
 }) {
   const { week, review, simulation } = use(searchParams)
   const [status, setStatus] = useState('Autosave on')
@@ -56,6 +58,7 @@ export default function Reflection({ searchParams }: {
   const screen = state.screen
   if (!saved || !screen || !pins.length) redirect(board)
 
+  // Only the latest write controls the status message. Keep its operation available for Retry.
   function track(run: () => Promise<unknown>) {
     retry.current = () => track(run)
     const write = run()
@@ -75,6 +78,7 @@ export default function Reflection({ searchParams }: {
       w.saved = advance ? 'categories' : 'sort'
     }))
   }
+  // Ask Sort to start any delayed save before waiting for the write to finish.
   async function exit() {
     flush.current?.()
     try {

@@ -1,3 +1,4 @@
+// Return one entry per block using its latest connection within the requested week.
 'use server'
 
 import { channelBlocks } from './arena.ts'

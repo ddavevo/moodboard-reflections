@@ -1,3 +1,4 @@
+// Combine active pins from requested weeks for a development-only practice run.
 'use client'
 
 import { use } from 'react'

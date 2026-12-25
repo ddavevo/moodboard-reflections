@@ -1,3 +1,4 @@
+// Wrap each page in the shared document and enable feedback tools during development.
 import { Agentation } from 'agentation'
 import './style.css'
 export const metadata = {title:'Moodboard Reflections'}

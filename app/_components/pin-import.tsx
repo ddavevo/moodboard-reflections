@@ -1,3 +1,4 @@
+// Keep checking for new pins separate from importing them. Home supplies both operations.
 'use client'
 
 import { useActionState } from 'react'
