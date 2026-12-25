@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import 'fake-indexeddb/auto'
-import { arenaPins } from '../app/_lib/import-pins.ts'
-import { db, emptyWeek, importWeek, missingPinCount, getActivePins, restore, getReflectionState } from '../app/_lib/store.ts'
-import { blank } from '../app/_lib/annotation.ts'
+import { arenaPins } from '../../app/_lib/import-pins.ts'
+import { db, emptyWeek, importWeek, missingPinCount, getActivePins, restore, getReflectionState } from '../../app/_lib/store.ts'
+import { blank } from '../../app/_lib/annotation.ts'
 
 test('weekly imports isolate saves and preserve existing pin references',async t=>{
   const start = '2026-12-07'
@@ -12,15 +12,15 @@ test('weekly imports isolate saves and preserve existing pin references',async t
   week.pins = [5,1].map((arena_block_id,i)=>({id:43-i,arena_block_id,draft,active:true,
     type:'Image',title:null,created_at:start,category_id:null,priorityRank:null,source_url:null,image_url:null}))
   await db.weeks.add(week)
-  const load = async day=>importWeek(day,await arenaPins(day))
-  const read = async day=>getActivePins(await db.weeks.get(day))
+  const load = async (day: string)=>importWeek(day,await arenaPins(day))
+  const read = async (day: string)=>getActivePins((await db.weeks.get(day))!)
   process.env.ARENA_CHANNEL_SLUGS = 'a, b,a'
   process.env.ARENA_TOKEN = 'test'
-  const pin = (id,connected_at)=>({id,type:'Image',created_at:'2019-01-01',connection:{connected_at}})
+  const pin = (id: number, connected_at: string)=>({id,type:'Image',created_at:'2019-01-01',connection:{connected_at}})
   let fail = false
   let discoveries = 0
-  const calls = []
-  t.mock.method(globalThis,'fetch',async url=>{
+  const calls: string[] = []
+  t.mock.method(globalThis,'fetch',async (url: string)=>{
     if (url.endsWith('/me')) return Response.json({id:123})
     const {pathname,searchParams} = new URL(url)
     if (pathname==='/v3/users/123/contents') {
@@ -50,7 +50,7 @@ test('weekly imports isolate saves and preserve existing pin references',async t
   assert.equal(discoveries,0)
   await load('2026-12-14')
   await load(start)
-  const pins = getReflectionState(await db.weeks.get(start)).pins
+  const pins = getReflectionState((await db.weeks.get(start))!).pins
   assert.deepEqual(pins.map(pinRecord=>pinRecord.arena_block_id),[3,1])
   assert.equal(pins[1].id,42)
   assert.deepEqual(pins[1].draft,draft)

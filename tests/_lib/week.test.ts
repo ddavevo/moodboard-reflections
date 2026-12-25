@@ -1,12 +1,9 @@
-// node --test tests/_lib/week.test.ts
-// node --test tests/_lib/*
-
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { monday, shift } from '../../app/_lib/week.ts'
 
 
-describe('Fetching dates', () => {
+describe('Week calculations', () => {
 
   it('Monday returns itself', () => {
     const date = '2026-12-21';
@@ -29,28 +26,28 @@ describe('Fetching dates', () => {
     assert.equal(result, '2026-12-21');
   });
 
-  it('Shifting into a new month 2', () => {
+  it('shift() crosses a month boundary', () => {
     const date = '2026-11-30';
     const result = shift(date, 7);
 
     assert.equal(result, '2026-12-07');
   });
 
-  it('Shifting into a new year', () => {
+  it('shift() advances into the next year', () => {
     const date = '2026-12-28';
     const result = shift(date, 7);
 
     assert.equal(result, '2027-01-04');
   });
 
-  it('Shifting back to a past year', () => {
+  it('shift() moves into the previous year', () => {
     const date = '2026-01-05';
     const result = shift(date, -7);
 
     assert.equal(result, '2025-12-29');
   });
 
-  it('Leap years', () => {
+  it('shift() includes leap day', () => {
     const date = '2024-02-22';
     const result = shift(date, 7);
 

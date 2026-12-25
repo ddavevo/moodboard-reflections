@@ -72,4 +72,13 @@ Progress lives in the tab, including completion. Reload to start over. Productio
 - `app/page.tsx`, `app/reflection/page.tsx` and `app/reflection/simulate/page.tsx` define the three routes.
 - Each route keeps its UI in `_components/` and supporting logic in `_lib/` where needed. Shared components and logic live in `app/_components/` and `app/_lib/`.
 - `scripts/` contains the channel inspection and SQLite export utilities. Run them from the repository root.
-- `tests/` contains the import tests and browser check. Run the import tests with `node --test tests/import-week.test.mjs`.
+- `tests/` mirrors the application folders. Workflows spanning several screens live in `tests/e2e/`.
+
+## Running tests
+
+- `npm test` runs the Node unit and integration tests.
+- `node --test tests/_lib/import-pins.test.ts` runs the import tests alone.
+- `npm run test:browser` runs Playwright with installed Google Chrome. It starts the development server or reuses one on port 3000.
+- `npm run test:browser -- tests/e2e` runs only the end-to-end workflows.
+
+To use a server on another port, run `TEST_ORIGIN=http://127.0.0.1:3014 npm run test:browser` with that server already running.

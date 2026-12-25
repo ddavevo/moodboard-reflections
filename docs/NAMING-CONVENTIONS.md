@@ -55,3 +55,9 @@ Follow a value from its source to its callers. A new name can signal a change in
 - Apply these conventions to new and renamed code. Keep framework filenames such as `page.tsx` and existing external API fields intact.
 - Check storage and backup compatibility before changing a saved field. For example, the database key remains `start` even though the page calls the date `weekStart`.
 - Update callers, tests, file headers and relevant guides together. Add shared terms here when the project vocabulary changes.
+
+## Tests
+
+Mirror the source folder under `tests/`. Match the source filename when testing one module or component, including reflection step numbers such as `1-sort-pins.spec.ts`. For behavior that spans modules, use a descriptive kebab-case name such as `week-migration.test.ts`. Put browser workflows spanning several screens in `tests/e2e/`.
+
+Use `.test.ts` for Node unit and integration tests and `.spec.ts` for Playwright browser tests. Describe the expected behavior in the test title using the same terms as the interface. Keep older field names in fixtures that exercise compatibility.
