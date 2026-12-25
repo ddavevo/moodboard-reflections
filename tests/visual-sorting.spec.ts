@@ -49,6 +49,10 @@ for (const retry of [false,true]) test('overlapping groups share a single annota
  await expect(redo).toBeDisabled()
  for(let i=0;i<2;i++){
    await pin.click()
+   await expect(pin).toHaveClass(/sel/)
+   await f.getByRole('heading',{name:'What caught your eye?'}).click()
+   await expect(f.locator('.pin.sel')).toHaveCount(0)
+   await pin.click()
    if(i){
      await expect(pin).toHaveCSS('outline-width','3px')
      await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','true')

@@ -11,7 +11,7 @@
 | `currentScreen` | Which step to display. Actions check `expectedScreen` to avoid saving a stale form. |
 | `reflectionState` | Calculated progress from `getReflectionState(currentWeek)`. |
 | `boardUrl` | Return link. Inside sorting controls, `board` is the SortingBoard instance. |
-| `selected` | Temporary canvas indexes or checked practice dates. `prioritizedItems` contains ranked choices. |
+| `selected` | Temporary canvas indexes (cleared on outside click with or without a filmstrip) or checked practice dates. `prioritizedItems` contains ranked choices. |
 | `canContinue` | Whether the reflection choices meet the rules. `ready` in SavedWeeks and TakeawayExit means handlers are attached. |
 
 ## Why two lists of prioritized pins?

@@ -7,6 +7,7 @@
  * - root: Workspace element. board: Canvas element. model: Live SortingBoard instance.
  *
  * Manages:
+ * - outsideStart tracks clicks that clear selection even with the filmstrip closed.
  * - fingers tracks active pointers. drag records the current move, grid insertion slot or selection rectangle.
  *
  * Outputs:
@@ -42,7 +43,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   let outsideStart:(Point & {hadSelection:boolean})|undefined
   document.addEventListener('pointerdown',e=>{
     outsideStart=undefined
-    if(root.hidden||!model.active||e.button!==0||!e.isPrimary||!(e.target instanceof Element)) return
+    if(root.hidden||(!model.active&&!model.selected.length)||e.button!==0||!e.isPrimary||!(e.target instanceof Element)) return
     if(e.target.closest('.tray,.groupPair,#groupActions,[data-pin],#membershipTip,.boardFilter,.boardActions,#dlg')) return
     // The canvas may clear selection on pointerup, before click fires.
     outsideStart={...point(e),hadSelection:model.selected.length>0}
@@ -50,7 +51,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   document.addEventListener('click',e=>{
     const start=outsideStart
     outsideStart=undefined
-    if(!start||!e.detail||root.hidden||!model.active||Math.hypot(e.clientX-start.x,e.clientY-start.y)>=4) return
+    if(!start||!e.detail||root.hidden||(!start.hadSelection&&!model.active)||Math.hypot(e.clientX-start.x,e.clientY-start.y)>=4) return
     if(start.hadSelection){
       if(model.selected.length){
         model.selected=[]
