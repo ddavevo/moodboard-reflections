@@ -1,4 +1,22 @@
-// Read a practice result from this tab and reuse the normal board and review screens.
+/**
+ * SimulationBoard and SimulationReview — Practice results
+ *
+ * Reopens a practice result from this browser tab.
+ *
+ * Receives:
+ * - SimulationBoard receives start, dates, weeks and optional result and view from Home.
+ * - SimulationReview receives board, the return URL from Reflection.
+ *
+ * Manages:
+ * - useSimulation holds the parsed result in simulation, initially null.
+ *
+ * Sends out:
+ * - Passes the result to Board or rebuilds Walkthrough inputs for review.
+ * - Returns to the board URL if the session entry is missing.
+ *
+ * Used by:
+ * - Home and Reflection
+ */
 'use client'
 
 import { useEffect, useState, type ComponentProps } from 'react'

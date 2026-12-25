@@ -1,4 +1,24 @@
-// Use the group’s position for selection and its stable uid for renaming.
+/**
+ * Step 2 — Narrow
+ *
+ * Lets the user name groups and choose which ones to explore.
+ *
+ * Receives:
+ * - groups: Board groups in display order. pins: Active items for their previews.
+ * - select: Optional choice handler. rename: Handler for editing a group name.
+ *
+ * Manages:
+ * - full is calculated from group ranks. The parent owns the choices.
+ *
+ * Sends out:
+ * - select receives a one-based group number. rename receives the stable uid and name.
+ *
+ * Saves through:
+ * - Reflection uses pick() and update(). Walkthrough works on local groups.
+ *
+ * Used by:
+ * - Reflection and Walkthrough
+ */
 import { Preview } from '../../_components/preview'
 import type { Group } from '../../_lib/history'
 import type { sorting } from '../../_lib/store'

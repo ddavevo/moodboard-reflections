@@ -1,4 +1,25 @@
-// Store weeks in this browser and derive the screens that can be shown from each record.
+/**
+ * Browser storage and reflection progress
+ *
+ * Keeps one record per Monday and calculates what the user can do next.
+ *
+ * Inputs:
+ * - start selects a week. importWeek takes incoming pins. update takes a change function.
+ * - restore accepts backup data. sorting reads a Week and visualState reads pins and groups.
+ *
+ * Manages:
+ * - db.weeks holds the records. db.metadata tracks information such as the last export.
+ *
+ * Outputs:
+ * - pinsFor returns active previews. groupsFor also handles older category records.
+ * - sorting returns the screen, groups, selections and notes used to render a step.
+ *
+ * Saves through:
+ * - Dexie transactions in IndexedDB. update skips completed weeks. restore replaces all weeks.
+ *
+ * Used by:
+ * - Pages, DataBackup, Walkthrough and reflection actions
+ */
 import Dexie, { type Table } from 'dexie'
 import { backup, type Pin, type Week } from './history.ts'
 import { blank, complete } from './annotation.ts'

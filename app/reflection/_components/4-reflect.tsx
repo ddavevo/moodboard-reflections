@@ -1,4 +1,27 @@
-// Edit one pin’s answers locally and save them before changing screens.
+/**
+ * Step 4 — Reflect
+ *
+ * Collects answers for one chosen pin, even when several groups picked it.
+ *
+ * Receives:
+ * - start: Monday identifying the week. item: The note with the pin and saved answers.
+ * - number and total: Position and length of the note sequence. src: Preview URL or null.
+ * - ReflectFields takes item, number, total and src plus draft, edit and leaving from its
+ *   parent.
+ *
+ * Manages:
+ * - draft holds answers. status reports saves and leaving guards navigation.
+ * - timer delays writes and revision keeps stale responses from changing the status.
+ *
+ * Sends out:
+ * - ReflectFields calls edit with changed answers. Reflect saves before moving or exiting.
+ *
+ * Saves through:
+ * - saveDraft() writes answers and move() changes the bookmark in actions.ts.
+ *
+ * Used by:
+ * - Reflection renders Reflect. Walkthrough also uses ReflectFields.
+ */
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'

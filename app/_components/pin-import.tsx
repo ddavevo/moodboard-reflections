@@ -1,4 +1,25 @@
-// Keep checking for new pins separate from importing them. Home supplies both operations.
+/**
+ * PinImport — Check and import
+ *
+ * Keeps the two operations separate so checking leaves the saved week untouched.
+ *
+ * Receives:
+ * - check: Home binds the week to a function that returns a message.
+ * - save: Home binds the week to a function that imports its pins.
+ *
+ * Manages:
+ * - message and pending describe the check. ImportButton takes no props and reads its own form
+ *   status.
+ *
+ * Sends out:
+ * - The check form calls run(). The import form calls save().
+ *
+ * Saves through:
+ * - Home calls importWeek() in store.ts after fetching the pins.
+ *
+ * Used by:
+ * - Home supplies these controls to Board
+ */
 'use client'
 
 import { useActionState } from 'react'

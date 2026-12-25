@@ -1,4 +1,25 @@
-// Show one chosen group at a time and report pin choices through submit.
+/**
+ * Step 3 — Prioritize
+ *
+ * Shows the choices for the current group or the available groups.
+ *
+ * Receives:
+ * - state: groups and top describe the groups. group and groupIndex locate the current one.
+ * - state.selected and state.maximum describe the choices and limit.
+ * - submit: Optional form handler. readOnly: Whether to disable edits.
+ *
+ * Manages:
+ * - full compares the selected count with the limit.
+ *
+ * Sends out:
+ * - Calls submit with FormData containing the chosen item's ID under pick.
+ *
+ * Saves through:
+ * - Reflection forwards the form to pick() in actions.ts. Walkthrough handles choices locally.
+ *
+ * Used by:
+ * - Reflection and Walkthrough
+ */
 import type { sorting } from '../../_lib/store'
 import { Preview } from '../../_components/preview'
 

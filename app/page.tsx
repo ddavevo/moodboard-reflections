@@ -1,4 +1,25 @@
-// Resolve the requested week and give Board its pins, import controls and reflection action.
+/**
+ * Home — Weekly board
+ *
+ * Loads the selected week and connects the board to Are.na and the reflection flow.
+ *
+ * Receives:
+ * - searchParams: Next.js supplies week, result, view and simulation from the URL.
+ *
+ * Manages:
+ * - data follows browser storage. current is the matching week or an empty one.
+ * - start is the Monday used for all operations on that week.
+ *
+ * Sends out:
+ * - Passes the current pins and summary to Board, or opens SimulationBoard.
+ * - Gives PinImport the check and save callbacks and binds begin() to the start form.
+ *
+ * Saves through:
+ * - importWeek() in store.ts merges pins. begin() in actions.ts starts or resumes reflection.
+ *
+ * Used by:
+ * - Next.js at /
+ */
 'use client'
 
 import { use } from 'react'

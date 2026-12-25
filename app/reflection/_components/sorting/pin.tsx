@@ -1,4 +1,24 @@
-// Display pins by board index and explain shared membership through the badge.
+/**
+ * Sorting — Pins and membership badges
+ *
+ * Renders the workspace pins and the thumbnails shared by group controls.
+ *
+ * Receives:
+ * - board: The live model. i: A pin's index in board.source.
+ * - PinImage takes an optional group index for dragging. SourceLink wraps children.
+ * - Identity takes a group. Mark takes its numeric icon.
+ * - MembershipTip receives board, i, the badge element and close, hold and leave callbacks.
+ *
+ * Manages:
+ * - failed switches PinImage to a fallback. tip and timer control the membership popup.
+ * - ref points to the popup so it can be positioned beside the badge.
+ *
+ * Sends out:
+ * - SourceLink opens the original item. MembershipTip calls the parent to control dismissal.
+ *
+ * Used by:
+ * - Sort, GroupRail and the group controls
+ */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Board } from '../../_lib/sorting/board'
 import type { BoardGroup } from '../../_lib/sorting/types'

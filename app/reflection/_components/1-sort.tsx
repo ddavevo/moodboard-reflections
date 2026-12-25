@@ -1,4 +1,27 @@
-// Connect the interactive board to React. Send edits through persist and completed sorting through commit.
+/**
+ * Step 1 — Sort
+ *
+ * Connects React to the board where the user groups pins.
+ *
+ * Receives:
+ * - pins: Active items. groups: Their saved memberships and choices.
+ * - layout: Optional positions and view settings. hidden: Whether to hide the workspace.
+ * - persist: Optional progress callback. commit: Callback for continuing to the next step.
+ * - flush: Optional parent ref that lets Exit trigger a delayed save.
+ *
+ * Manages:
+ * - initial keeps the opening inputs. board holds the live model. refresh requests a redraw.
+ * - root and canvas point to the elements that receive gestures.
+ *
+ * Sends out:
+ * - Calls persist or commit with groups and layout after reconciling ranks and picks.
+ *
+ * Saves through:
+ * - Reflection supplies saveBoard(). Walkthrough keeps practice edits local.
+ *
+ * Used by:
+ * - Reflection and Walkthrough
+ */
 import { Board } from '../_lib/sorting/board'
 import { attachGestures } from '../_lib/sorting/gestures'
 import { GroupRail } from './sorting/group-rail'

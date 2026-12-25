@@ -1,4 +1,18 @@
-// Map group icon numbers to shapes, colors and readable labels.
+/**
+ * Group symbols
+ *
+ * Turns a numeric icon into a color and shape that also have readable names.
+ *
+ * Inputs:
+ * - iconName takes an icon number. label takes a group. nextIcon takes existing groups.
+ *
+ * Outputs:
+ * - label uses the group name or its icon description. nextIcon prefers an unused symbol.
+ * - colors, hues and forms supply the palette and labels.
+ *
+ * Used by:
+ * - The Board model and sorting controls
+ */
 import type { BoardGroup } from './types'
 
 export const hues=['Blue','Purple','Orange','Green','Rose','Teal','Ochre','Indigo']

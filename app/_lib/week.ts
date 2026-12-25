@@ -1,4 +1,18 @@
-// Use Los Angeles dates to decide which Monday owns a connection.
+/**
+ * Calendar helpers
+ *
+ * Assigns each connection to a week using Los Angeles calendar dates.
+ *
+ * Inputs:
+ * - localDay accepts a Date. monday takes a date string. shift takes a day and day count.
+ *
+ * Outputs:
+ * - Returns YYYY-MM-DD strings. monday falls back to the current local day for invalid input.
+ * - shift uses UTC arithmetic to avoid losing a day at daylight saving changes.
+ *
+ * Used by:
+ * - Pages, Board, weekly imports and backup validation
+ */
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' })
 export function localDay(date = new Date()) {
   return calendar.format(date)

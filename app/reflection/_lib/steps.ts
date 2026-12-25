@@ -1,4 +1,17 @@
-// Keep the five step titles and prompts together for the reflection forms.
+/**
+ * Reflection prompts
+ *
+ * Keeps the titles and guidance for the five steps in display order.
+ *
+ * Inputs:
+ * - The screens look up an entry in the shared steps array.
+ *
+ * Outputs:
+ * - Each entry supplies an id, title and hint for the interface.
+ *
+ * Used by:
+ * - Reflection and Takeaway
+ */
 export const steps = [
   {
     id: 'sort',

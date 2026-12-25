@@ -1,4 +1,21 @@
-// Route group choices and dialog responses back to the sorting model.
+/**
+ * Sorting — Group controls and dialogs
+ *
+ * Lets the user choose a group or respond to a board prompt.
+ *
+ * Receives:
+ * - board: Sort supplies the model to GroupPicker and BoardDialog. Contents reads its dialog.
+ * - persistent: Contents tells Guide whether edits survive a reload.
+ *
+ * Manages:
+ * - picker points to the chooser. ref points to the native dialog.
+ *
+ * Sends out:
+ * - Calls the board methods for the selected action or dismisses the prompt.
+ *
+ * Used by:
+ * - Sort
+ */
 import { useLayoutEffect, useRef } from 'react'
 import type { Board } from '../../_lib/sorting/board'
 import { forms, hues, iconName, label } from '../../_lib/sorting/icons'

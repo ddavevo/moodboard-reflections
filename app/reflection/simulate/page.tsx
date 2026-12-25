@@ -1,4 +1,21 @@
-// Combine active pins from requested weeks for a development-only practice run.
+/**
+ * Simulate — Practice with saved pins
+ *
+ * Builds a development-only practice set from one or more weeks.
+ *
+ * Receives:
+ * - searchParams: Next.js supplies week as a single date or repeated dates.
+ *
+ * Manages:
+ * - data follows saved weeks. selected holds requested dates with active pins.
+ * - seen keeps the newest occurrence of each block. Sample pins fill an empty set.
+ *
+ * Sends out:
+ * - Offers WeekPicker or sends a fresh set of pins and empty answers to Walkthrough.
+ *
+ * Used by:
+ * - Next.js at /reflection/simulate
+ */
 'use client'
 
 import { use } from 'react'

@@ -1,4 +1,27 @@
-// Reuse the steps for review and simulation. Keep changes separate from saved weeks.
+/**
+ * Walkthrough — Review and practice
+ *
+ * Reuses the reflection screens on a copy of the data.
+ *
+ * Receives:
+ * - board: Return URL. dates: Display label. simulation: Optional practice mode flag.
+ * - pins and categories: Starting items and categories. visual: Optional board groups.
+ * - initial: Starting takeaway. drafts: Answers keyed by pin ID.
+ *
+ * Manages:
+ * - visual, drafts and text hold working copies. current identifies the screen.
+ * - result tracks opening the summary or a storage error.
+ *
+ * Sends out:
+ * - Passes local callbacks to the steps and opens a practice summary on completion.
+ *
+ * Saves through:
+ * - finishSimulation() stores a practice result in this tab's sessionStorage. Saved weeks stay
+ *   unchanged.
+ *
+ * Used by:
+ * - Reflection, Simulate and SimulationReview
+ */
 'use client'
 
 import type { Group } from '../../_lib/history'

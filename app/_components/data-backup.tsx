@@ -1,4 +1,24 @@
-// Manage browser data here. A restore replaces the entire week collection.
+/**
+ * DataBackup — Local data controls
+ *
+ * Lets the user export, replace or clear the weeks saved in this browser.
+ *
+ * Receives:
+ * - No props. Live queries read last export metadata and usage from the database.
+ *
+ * Manages:
+ * - busy and message track progress and feedback.
+ * - dialog and file point to the confirmation dialog and file input.
+ *
+ * Sends out:
+ * - Downloads a JSON backup or opens the latest restored week.
+ *
+ * Saves through:
+ * - restore() in store.ts replaces the collection. db.metadata records exports.
+ *
+ * Used by:
+ * - Board
+ */
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { backup } from '../_lib/history'

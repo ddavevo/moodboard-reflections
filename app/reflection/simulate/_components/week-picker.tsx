@@ -1,4 +1,20 @@
-// Submit one week parameter per checked week to the simulation page.
+/**
+ * WeekPicker — Practice dates
+ *
+ * Lets the user combine saved weeks in one simulation.
+ *
+ * Receives:
+ * - weeks: Simulate supplies Monday dates and readable labels.
+ *
+ * Manages:
+ * - selected holds checked dates, starting with the first week.
+ *
+ * Sends out:
+ * - Submits one week parameter per checked date to /reflection/simulate.
+ *
+ * Used by:
+ * - Simulate
+ */
 'use client'
 
 import { useState } from 'react'

@@ -1,4 +1,18 @@
-// Define one pin’s answers and the conditions for moving past its reflection.
+/**
+ * Reflection answers
+ *
+ * Defines the questions a pin must have answered before the user can continue.
+ *
+ * Inputs:
+ * - complete takes an Annotation with three written answers and an integration decision.
+ *
+ * Outputs:
+ * - blank supplies initial values. complete returns true when the answers are ready.
+ * - A yes decision also requires details about how to use the idea.
+ *
+ * Used by:
+ * - Reflect, Walkthrough, store.ts and reflection actions
+ */
 export type Annotation = {
   creative_language: string
   why_effective: string

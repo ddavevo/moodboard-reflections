@@ -1,4 +1,17 @@
-// Show the chosen groups alongside the weekly writing prompt.
+/**
+ * WeekThumbnails — Visual reminder
+ *
+ * Shows chosen pins beside the weekly writing prompt.
+ *
+ * Receives:
+ * - state: The caller supplies top, the ranked groups with their member pins.
+ *
+ * Sends out:
+ * - Filters and orders each group's picks and passes images to Preview.
+ *
+ * Used by:
+ * - Reflection and Walkthrough
+ */
 import { Preview } from '../../_components/preview'
 import type { sorting } from '../../_lib/store'
 

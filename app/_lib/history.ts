@@ -1,4 +1,18 @@
-// Define the saved week format and validate relationships before accepting a backup.
+/**
+ * Saved records and backup validation
+ *
+ * Defines the shape of a saved week and checks references between its records.
+ *
+ * Inputs:
+ * - backup.parse accepts a versioned object containing an array of weeks.
+ *
+ * Outputs:
+ * - Exports Pin, Group, Layout and Week types. The backup schema rejects invalid records and
+ *   duplicate week dates before a restore can overwrite local data.
+ *
+ * Used by:
+ * - DataBackup, store.ts and code that works with saved records
+ */
 import { z } from 'zod'
 import { monday } from './week.ts'
 

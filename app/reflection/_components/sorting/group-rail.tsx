@@ -1,4 +1,21 @@
-// Show group members and track the origin of a dragged thumbnail.
+/**
+ * Sorting — Group filmstrip
+ *
+ * Lets the user inspect, rename and rearrange groups and their members.
+ *
+ * Receives:
+ * - board: Sort supplies the model with the current groups and pin list.
+ *
+ * Manages:
+ * - menu identifies a group. actions, input and rail reference the controls.
+ * - carry remembers the dragged pin and its original group.
+ *
+ * Sends out:
+ * - Sends names, membership edits and drop positions to the board model.
+ *
+ * Used by:
+ * - Sort
+ */
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 import type { Board } from '../../_lib/sorting/board'
 import { label } from '../../_lib/sorting/icons'

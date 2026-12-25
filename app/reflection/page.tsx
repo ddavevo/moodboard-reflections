@@ -1,4 +1,27 @@
-// Choose a step from the live week. Track board and selection writes here while the writing forms manage their own saves.
+/**
+ * Reflection — Step navigation
+ *
+ * Chooses the next screen from the saved bookmark and the user's actual choices.
+ *
+ * Receives:
+ * - searchParams: Next.js supplies week, review and simulation from the URL.
+ *
+ * Manages:
+ * - current follows the selected week. sorting(current) computes screen and progress.
+ * - status reports writes. flush starts a delayed save, pending tracks the latest write.
+ * - retry holds the operation to repeat after a failure.
+ *
+ * Sends out:
+ * - Passes the current step its data and handlers, or opens Walkthrough for review.
+ *
+ * Saves through:
+ * - saveBoard() and renames use update() in store.ts. pick() and move() handle choices and
+ *   navigation.
+ * - Reflect and Takeaway handle their own writing forms.
+ *
+ * Used by:
+ * - Next.js at /reflection
+ */
 'use client'
 
 import { use, useRef, useState } from 'react'

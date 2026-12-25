@@ -1,4 +1,20 @@
-// Work with pin indexes for individual clicks, drag selection and reordering.
+/**
+ * Canvas selection and ordering
+ *
+ * Works with temporary pin indexes during clicks, drag selection and reordering.
+ *
+ * Inputs:
+ * - toggle takes a selection and pin. marquee takes the initial selection, elements and
+ *   rectangles.
+ * - reorder takes members, a pin and an optional neighbor to insert before.
+ *
+ * Outputs:
+ * - Returns the resulting selection or member order. Dropping without a neighbor moves a pin to
+ *   the end.
+ *
+ * Used by:
+ * - The Board model and gesture handlers
+ */
 export function toggle(selection:number[],pin:number){
   return selection.includes(pin) ? selection.filter(i=>i!==pin) : [...selection,pin]
 }

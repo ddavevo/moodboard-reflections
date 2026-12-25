@@ -1,4 +1,25 @@
-// Show the weekly pin grid or recap. The interactive sorting model lives in reflection/_lib/sorting.
+/**
+ * Board — Weekly overview
+ *
+ * Shows the pin grid or a completed reflection. Sort has its own Board model.
+ *
+ * Receives:
+ * - start: Monday used for links. dates: The label shown to the user.
+ * - weeks: Saved dates and labels for the week picker.
+ * - result: Optional action feedback. view: Optional request for the summary.
+ * - pins: Active previews passed to PinGrid. state: Summary data or null.
+ * - takeaway: The weekly text. simulation: Whether links stay in practice mode.
+ * - pinImport: Optional import controls. children: The start or resume form.
+ *
+ * Manages:
+ * - Derives priorityPins and otherPins by matching pin IDs to the notes.
+ *
+ * Sends out:
+ * - Passes ranked groups, notes and the takeaway to Summary when requested.
+ *
+ * Used by:
+ * - Home and SimulationBoard
+ */
 import { DataBackup } from './data-backup'
 import { Summary } from '../reflection/_components/6-summary'
 import { SavedWeeks } from './saved-weeks'

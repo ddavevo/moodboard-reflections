@@ -1,4 +1,21 @@
-// Navigate by Monday date while keeping the summary preference.
+/**
+ * SavedWeeks — Week picker
+ *
+ * Lets the user jump to a previously imported week.
+ *
+ * Receives:
+ * - weeks: Board supplies Monday dates and readable labels.
+ * - summary: Whether to keep the summary view when changing weeks.
+ *
+ * Manages:
+ * - ready keeps selection disabled until the browser can handle it.
+ *
+ * Sends out:
+ * - Opens the home page with the chosen week in the URL.
+ *
+ * Used by:
+ * - Board
+ */
 'use client'
 
 import { useEffect, useState } from 'react'

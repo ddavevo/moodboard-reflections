@@ -1,4 +1,18 @@
-// Describe the in-memory board and the data passed across its save boundary.
+/**
+ * Sorting data types
+ *
+ * Describes what the live board receives, remembers and passes back to React.
+ *
+ * Inputs:
+ * - Source describes a display pin. Initial carries saved groups and optional layout.
+ *
+ * Outputs:
+ * - BoardState and BoardGroup use temporary pin indexes. Point holds coordinates.
+ * - Dialog describes a prompt. Save passes Membership records with stable pin IDs and a Layout.
+ *
+ * Used by:
+ * - The Board model, sorting controls, gestures and undo history
+ */
 import type { Group, Layout } from '../../../_lib/history'
 
 export type Source = { id:number, title:string, url:string|null, image:string|null }

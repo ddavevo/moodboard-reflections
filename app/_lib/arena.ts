@@ -1,4 +1,18 @@
-// Read channel connections on the server so the Are.na token stays there.
+/**
+ * Are.na channel reader
+ *
+ * Reads connections on the server so the access token stays there.
+ *
+ * Inputs:
+ * - ARENA_TOKEN authenticates requests. ARENA_CHANNEL_SLUGS optionally limits discovery.
+ * - ARENA_CHANNEL_SLUG is the fallback setting for a single channel.
+ *
+ * Outputs:
+ * - channelBlocks yields each block with the date it was added for weekly filtering.
+ *
+ * Used by:
+ * - arenaPins in import-pins.ts
+ */
 export async function* channelBlocks() {
   const token = process.env.ARENA_TOKEN?.trim()
   const raw = process.env.ARENA_CHANNEL_SLUGS ?? process.env.ARENA_CHANNEL_SLUG ?? ''

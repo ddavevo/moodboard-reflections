@@ -1,4 +1,31 @@
-// Start with the saved weekly text. Takeaway owns autosave and TakeawayFields reports edits.
+/**
+ * Step 5 — Takeaway
+ *
+ * Lets the user write their weekly takeaway.
+ *
+ * Receives:
+ * - start: The Monday identifying the current week.
+ * - initial: The previously saved takeaway.
+ * - children: The week's prioritized pin thumbnails supplied by the page.
+ * - TakeawayFields receives text, busy, edit and children. TakeawayExit takes no props.
+ *
+ * Manages:
+ * - text holds the editable takeaway. status reports autosave progress and busy guards
+ *   navigation.
+ * - timer waits for a pause in typing. version identifies the latest edit.
+ * - TakeawayExit uses ready to wait for the form handlers.
+ *
+ * Sends out:
+ * - TakeawayFields calls edit with the new text. TakeawayExit submits the same form from the
+ *   header.
+ *
+ * Saves through:
+ * - saveTakeaway() in actions.ts saves the text. move() changes steps and finish() completes the
+ *   week.
+ *
+ * Used by:
+ * - Reflection renders Takeaway and TakeawayExit. Walkthrough also uses TakeawayFields.
+ */
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'

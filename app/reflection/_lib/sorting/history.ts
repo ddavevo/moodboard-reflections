@@ -1,4 +1,20 @@
-// Keep up to 40 undo snapshots for this sorting session.
+/**
+ * Sorting undo and redo
+ *
+ * Keeps a short history for the mounted board.
+ *
+ * Inputs:
+ * - record takes a BoardState. restore takes the current state and an undo or redo direction.
+ *
+ * Manages:
+ * - past keeps up to 40 snapshots. Recording a new edit clears future, the redo list.
+ *
+ * Outputs:
+ * - restore returns a previous or later snapshot when one is available.
+ *
+ * Used by:
+ * - The interactive Board model
+ */
 import type { BoardState } from './types'
 
 export class BoardHistory {

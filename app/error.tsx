@@ -1,4 +1,17 @@
-// Give the user a way to retry rendering after a route error.
+/**
+ * ErrorPage
+ *
+ * Offers a retry when the page fails to render.
+ *
+ * Receives:
+ * - reset: Next.js gives the button a way to retry the failed route.
+ *
+ * Sends out:
+ * - Calls reset() when the user chooses Try again.
+ *
+ * Used by:
+ * - Next.js route error boundary
+ */
 'use client'
 
 export default function ErrorPage({ reset }: { reset: () => void }) {

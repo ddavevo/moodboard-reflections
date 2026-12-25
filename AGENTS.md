@@ -19,3 +19,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project documentation
 
 When changing components, props, state, refs, data structures or save behavior, update the relevant entries in docs/COMPONENTS.md, docs/DATA-DICTIONARY.md and docs/HOW-IT-WORKS.md alongside the code. Keep nearby comments accurate and explain unfamiliar names in plain English.
+
+Keep a structured file header in each app TypeScript file. Explain its purpose, inputs or props, local state and refs, outputs or callbacks, save path and callers where applicable. Use the Takeaway header as a component example.

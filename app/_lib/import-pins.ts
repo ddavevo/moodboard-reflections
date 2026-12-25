@@ -1,4 +1,18 @@
-// Return one entry per block using its latest connection within the requested week.
+/**
+ * Weekly Are.na import
+ *
+ * Filters channel connections on the server and keeps one entry per block.
+ *
+ * Inputs:
+ * - start: Monday requested by Home. channelBlocks supplies blocks and connection dates.
+ *
+ * Outputs:
+ * - arenaPins returns pin records for that week, keeping the latest matching connection.
+ * - Home decides whether to count missing pins or import the records.
+ *
+ * Used by:
+ * - Home's check and save functions
+ */
 'use server'
 
 import { channelBlocks } from './arena.ts'

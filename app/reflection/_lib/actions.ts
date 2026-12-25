@@ -1,4 +1,22 @@
-// Change the saved week in the browser. Check the current screen before applying a form event.
+/**
+ * Reflection actions
+ *
+ * Applies user choices to the current unfinished week in the browser.
+ *
+ * Inputs:
+ * - start identifies the week. screen or current identifies the step for a form event.
+ * - pick and move read FormData. saveDraft takes answers. saveTakeaway and finish take text.
+ *
+ * Outputs:
+ * - begin opens the reflection. pick changes ranks or picks. move changes the bookmark.
+ * - finish records completion and returns null on success or a message if blocked.
+ *
+ * Saves through:
+ * - update() in store.ts reads and writes the week in one transaction.
+ *
+ * Used by:
+ * - Home, Reflection, Reflect and Takeaway
+ */
 import { update, sorting, groupsFor } from '../../_lib/store.ts'
 import { complete, type Annotation } from '../../_lib/annotation.ts'
 

@@ -1,4 +1,18 @@
-// Combine the weekly takeaway with the chosen groups and each pin’s answers.
+/**
+ * Summary — Completed reflection
+ *
+ * Brings the week's takeaway, chosen groups and answers together.
+ *
+ * Receives:
+ * - state: top contains ranked groups and notes contains one reflection per chosen pin.
+ * - takeaway: The weekly text from the saved record or practice run.
+ *
+ * Sends out:
+ * - Renders the recap and links to individual pins.
+ *
+ * Used by:
+ * - Board and Walkthrough
+ */
 import type { sorting } from '../../_lib/store'
 import { Preview } from '../../_components/preview'
 

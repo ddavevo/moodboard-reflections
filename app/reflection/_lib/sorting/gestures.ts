@@ -1,4 +1,21 @@
-// Translate pointer and keyboard input into board operations for the mounted workspace.
+/**
+ * Sorting gestures
+ *
+ * Connects pointer and keyboard events to canvas operations.
+ *
+ * Inputs:
+ * - root: Workspace element. board: Canvas element. model: Live Board instance.
+ *
+ * Manages:
+ * - fingers tracks active pointers. drag records the current move or selection rectangle.
+ *
+ * Outputs:
+ * - attachGestures forwards interactions to the model and returns a cleanup function that
+ *   removes listeners, animation work and temporary drag elements.
+ *
+ * Used by:
+ * - Sort when the workspace mounts
+ */
 import type { Board } from './board'
 import type { Point } from './types'
 import { marquee } from './selection'

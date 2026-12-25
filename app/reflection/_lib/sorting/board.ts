@@ -1,4 +1,27 @@
-// Manage the live canvas and translate pin indexes to saved IDs when exporting its state.
+/**
+ * Board — Interactive sorting model
+ *
+ * Tracks the workspace while the user moves pins and edits groups.
+ *
+ * Inputs:
+ * - source: Display items. initial: Saved groups and optional layout. width: Available space.
+ * - refresh asks React to redraw. submit continues and optional persist saves progress.
+ *
+ * Manages:
+ * - state holds positions, groups and review progress. selected holds highlighted indexes.
+ * - mode and filter control the view. history stores undo snapshots. dialog and toast show
+ *   feedback.
+ *
+ * Outputs:
+ * - Converts temporary pin indexes back to local pin IDs for the membership and layout
+ *   callbacks.
+ *
+ * Saves through:
+ * - Sort connects submit and persist to the parent callbacks.
+ *
+ * Used by:
+ * - Sort, its controls and gesture handlers
+ */
 import type { Layout } from '../../../_lib/history'
 import type { BoardState, Dialog, Initial, Save, Source } from './types'
 import { BoardHistory } from './history'
