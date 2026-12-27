@@ -19,7 +19,7 @@
 Imagine Color prioritizes pins 8 and 3, and Motion prioritizes 3 and 5.
 
 - `group.prioritizedPinIds` stores each group's choices in order, here `[8, 3]` and `[3, 5]`. Pin 3 has different ranks in the two groups.
-- `prioritizedPinIdSet` in WeeklyBoard contains 8, 3 and 5 once each. It answers whether a pin belongs in the prioritized section. The board filters its existing pin list, preserving board order.
+- `prioritizedPinIdSet` in WeeklyBoard contains 8, 3 and 5 once each. It answers whether a pin belongs in the prioritized section. The board keeps one preview per source URL, ignoring common tracking parameters and matching X and Twitter posts by status ID. Image pins use their image URL when available. Pins without a source use the image URL or fall back to the block ID.
 - `prioritizedPins` contains the actual pin objects shown in that section. Pin 3 has one reflection with both group names.
 
 Version 2 automatically converts version 1 IndexedDB records and imports version 1 JSON backups. The older names `visual`, `ids`, `picks`, `rank`, `saved` and `takeaway` become `pinGroups`, `pinIds`, `prioritizedPinIds`, `priorityRank`, `savedScreen` and `weeklyTakeaway` respectively.

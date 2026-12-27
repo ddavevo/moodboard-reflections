@@ -35,7 +35,7 @@ Home or SimulationBoard supplies these props. `WeeklyBoardProps` covers the firs
 | `pinImport?` | ReactNode | Import controls supplied by Home |
 | `children?` | ReactNode | Start or resume form supplied by Home |
 
-WeeklyBoard derives `completed` from the presence of `reflectionState`. It splits `pins` into `prioritizedPins` and `otherPins` using `prioritizedPinIdSet`, a set of unique pin IDs from all the reflections. Its **PinGrid** takes `pins` (a subset of that array) and renders previews.
+WeeklyBoard derives `completed` from the presence of `reflectionState`. It calls `getBoardPins` before counting previews. A prioritized copy takes precedence at the first matching position. It splits the resulting `pins` into `prioritizedPins` and `otherPins` using `prioritizedPinIdSet`, a set of unique pin IDs from all the reflections. Its **PinGrid** takes `pins` (a subset of that array) and renders previews.
 
 | Component | Props and source | State, refs and actions |
 | --- | --- | --- |

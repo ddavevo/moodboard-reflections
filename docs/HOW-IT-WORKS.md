@@ -47,6 +47,7 @@ ReflectionSummary ← completeReflection ← WeeklyTakeaway ← ReflectOnPin
 | Question | Follow this path |
 | --- | --- |
 | Why did I return to an earlier step? | Compare `savedScreen` with `currentScreen` in [getReflectionState](../app/_lib/store.ts). Missing choices can override the bookmark. |
+| Why does a post saved in several channels appear once? | The weekly board counts and shows matching previews once across both sections. Saved blocks, group memberships and reflections stay intact. |
 | Why did an imported pin disappear? | `importWeek` marks absent blocks inactive. `getActivePins` filters them out. |
 | What happens on Exit? | Reflection flushes delayed board edits and awaits the pending write. ReflectOnPin and WeeklyTakeaway handle their own form exits. |
 | Does reviewing change my week? | [ReflectionReviewAndPractice](../app/reflection/_components/reflection-review-and-practice.tsx) works on copies. Development simulations can pass a result through this tab's `sessionStorage`. |

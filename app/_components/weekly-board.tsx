@@ -7,12 +7,12 @@
  * - weekStart: Monday used for links. weekLabel: The label shown to the user.
  * - weeks: Saved weekLabel and labels for the week picker.
  * - result: Optional action feedback. view: Optional request for the summary.
- * - pins: Active previews passed to PinGrid. reflectionState: ReflectionSummary data or null.
+ * - pins: Active previews before matching content. reflectionState: ReflectionSummary data or null.
  * - weeklyTakeaway: The weekly text. simulation: Whether links stay in practice mode.
  * - pinImport: Optional import controls. children: The start or resume form.
  *
  * Manages:
- * - Derives prioritizedPins and otherPins by matching pin IDs to the pinReflections.
+ * - Combines matching previews for display only. Derives prioritizedPins and otherPins by matching pin IDs to the pinReflections.
  *
  * Sends out:
  * - Passes ranked groups, pinReflections and the takeaway to ReflectionSummary when requested.
@@ -20,6 +20,7 @@
  * Used by:
  * - Home and SimulationBoard
  */
+import { getBoardPins } from '../_lib/board-pins'
 import { DataBackup } from './data-backup'
 import { ReflectionSummary } from '../reflection/_components/6-reflection-summary'
 import { SavedWeeks } from './saved-weeks'
@@ -36,7 +37,7 @@ export type WeeklyBoardProps = {
   view?: string;
 }
 
-export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins, reflectionState, weeklyTakeaway, simulation, pinImport, children }: WeeklyBoardProps & {
+export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: activePins, reflectionState, weeklyTakeaway, simulation, pinImport, children }: WeeklyBoardProps & {
   pins: ReturnType<typeof getActivePins>,
   reflectionState: ComponentProps<typeof ReflectionSummary>['reflectionState'] | null,
   weeklyTakeaway: string,
@@ -49,6 +50,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins, r
   const summary = completed && view === 'summary'
   // A pin can be prioritized in multiple groups. Show it once on the weekly board.
   const prioritizedPinIdSet = new Set(reflectionState?.pinReflections.map(pinReflection => pinReflection.pin.id))
+  const pins = getBoardPins(activePins, prioritizedPinIdSet)
   const prioritizedPins = pins.filter(pin => prioritizedPinIdSet.has(pin.id))
   const otherPins = pins.filter(pin => !prioritizedPinIdSet.has(pin.id))
   const viewQuery = summary ? '&view=summary' : ''
