@@ -14,6 +14,7 @@
  * - DataBackup, store.ts and code that works with saved records
  */
 import { z } from 'zod'
+import { annotation, groupReflection } from './annotation.ts'
 import { monday } from './week.ts'
 
 const id = z.int().positive()
@@ -65,6 +66,7 @@ const week = z.object({
   completedAt: z.iso.datetime().nullable(),
   weeklyTakeaway: z.string(),
   pinGroups: z.array(group).optional(),
+  groupReflections: z.record(z.string().min(1), groupReflection).optional(),
   layout: layout.optional(),
 
   categories: z.array(z.object({
@@ -79,13 +81,7 @@ const week = z.object({
     category_id: id.nullable(),
     priorityRank,
 
-    draft: z.object({
-      creative_language: z.string(),
-      why_effective: z.string(),
-      how_to_expand: z.string(),
-      integrate: z.union([z.literal(0),z.literal(1),z.null()]),
-      integrate_specifics: z.string()
-    }).optional()
+    draft: annotation.optional()
   }))
 
 }).refine(weekRecord => {

@@ -30,8 +30,8 @@ export const steps = [
   },
   {
     id: 'annotate',
-    title: 'Reflect on each pin',
-    hint: 'Look closely at one creative decision and consider how it could inform your work.'
+    title: 'Reflect on pins and groups',
+    hint: 'Notice what stands out and explore what contributes to it.'
   },
   {
     id: 'takeaway',

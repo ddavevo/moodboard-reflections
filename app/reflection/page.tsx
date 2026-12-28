@@ -17,7 +17,7 @@
  * Saves through:
  * - saveBoard() and renames use updateWeek() in store.ts. togglePriority() and navigateReflection() handle choices and
  *   navigation.
- * - ReflectOnPin and WeeklyTakeaway handle their own writing forms.
+ * - ReflectOnPin handles Binder navigation and both types of drafts. WeeklyTakeaway saves the final text.
  *
  * Used by:
  * - Next.js at /reflection
@@ -70,7 +70,7 @@ export default function Reflection(
 
   if (completed && review === 'true' && reflectionState.pins.length) {
     return <ReflectionReviewAndPractice key={weekStart} boardUrl={boardUrl} weekLabel={weekLabel}
-      initialTakeaway={weeklyTakeaway} pinGroups={getWeekGroups(currentWeek)} pins={reflectionState.pins.map(pin => ({ ...pin }))}
+      initialGroupReflections={currentWeek.groupReflections} initialTakeaway={weeklyTakeaway} pinGroups={getWeekGroups(currentWeek)} pins={reflectionState.pins.map(pin => ({ ...pin }))}
       categories={reflectionState.categories.map(category => ({ ...category }))}
       drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection => [pinReflection.pin.id, { ...pinReflection.draft }]))} />
   }
@@ -141,16 +141,17 @@ export default function Reflection(
     </main>
   );
 
-  const index = steps.findIndex(step => step.id === currentScreen.split(':')[0])
+  const destination = reflectionState.destinations.find(item => item.key === currentScreen)
+  const index = steps.findIndex(step => step.id === (destination ? 'annotate' : currentScreen.split(':')[0]))
   const narrowing = currentScreen === 'categories' || !!currentGroup
   const blocked = narrowing && !canContinue
   if (index < 0) redirect(boardUrl)
 
-  const noteIndex = reflectionState.pinReflections.findIndex(item => item.key === currentScreen)
-  const pinReflection = reflectionState.pinReflections[noteIndex]
+  const pinVisits = reflectionState.destinations.filter(item => item.kind === 'pin')
+  const noteIndex = pinVisits.findIndex(item => item.key === currentScreen)
 
   return (
-    <main className="reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8">
+    <main className={'reflection mx-auto flex min-h-dvh flex-col py-8 ' + (destination ? 'max-w-[1600px] px-[3vw]' : 'max-w-5xl px-[6vw]')}>
 
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -159,7 +160,7 @@ export default function Reflection(
         </div>
         {currentScreen === 'takeaway'
           ? <TakeawayExit />
-          : pinReflection
+          : destination
             ? <button className="secondary" form="annotation" value="exit" formNoValidate> Exit </button>
             : <button className="secondary" onClick={exit}> Exit </button>}
       </div>
@@ -173,9 +174,9 @@ export default function Reflection(
         ? <WeeklyTakeaway key={weekStart} weekStart={weekStart} initialTakeaway={weeklyTakeaway}>
           <WeekThumbnails reflectionState={reflectionState} />
         </WeeklyTakeaway>
-        : pinReflection
-          ? <ReflectOnPin key={currentScreen} weekStart={weekStart} item={{ ...pinReflection, pin: { ...pinReflection.pin }, draft: { ...pinReflection.draft } }} number={noteIndex + 1}
-            total={reflectionState.pinReflections.length} src={pinReflection.pin.image_url} />
+        : destination
+          ? <ReflectOnPin key={currentScreen} weekStart={weekStart} item={destination} binder={reflectionState.binder} number={noteIndex + 1}
+            total={pinVisits.length} />
           : <>
             {currentScreen === 'categories'
               ? <PrioritizeGroups groups={currentWeek.pinGroups ?? []} pins={pins}

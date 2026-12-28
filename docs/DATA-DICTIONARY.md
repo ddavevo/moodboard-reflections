@@ -31,7 +31,8 @@ Version 2 automatically converts version 1 IndexedDB records and imports version
 | Week field | Type | Meaning |
 | --- | --- | --- |
 | `start` | string | Monday in YYYY-MM-DD form. [week.ts](../app/_lib/week.ts) uses Los Angeles calendar days. |
-| `savedScreen` | string or null | Resume bookmark, initially null. Examples include `sort`, `categories`, `pins:abc`, `annotate:17` and `takeaway`. |
+| `groupReflections` | optional record keyed by group UID | Each draft stores `observation` and `differences` as strings. Both need non-whitespace text for completion. |
+| `savedScreen` | string or null | Resume bookmark, initially null. Examples include `sort`, `categories`, `pins:abc`, `annotate:17`, `annotate:17:abc` (shared pin in a later group), `group-reflection:abc` and `takeaway`. |
 | `completedAt` | ISO timestamp or null | Set by `completeReflection` when the week is complete. |
 | `weeklyTakeaway` | string | Weekly text, initially empty. |
 | `pins` | stored pin[] | Includes inactive pins so a returning block can keep its draft. |
@@ -57,7 +58,8 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 - **Imported Pin** has `arena_block_id`, `type`, nullable `title`, `source_url` and `image_url`, and `created_at` for the connection time. `getActivePins` returns these fields plus `id` for active pins.
 - **Stored pin** also has `active` (present in the latest import), `category_id` and `priorityRank` for older selections, and optional `draft`. A derived group gets copies with that group's category and rank.
 - **Group** adds `name` and `icon` (0–63) to `uid`, `pinIds`, `prioritizedPinIds` and `priorityRank`. [icons.ts](../app/reflection/_lib/sorting/icons.ts) maps the number to a color and shape.
-- **Annotation** holds `creative_language` (the decision), `why_effective` (its effect), `how_to_expand` (what to try), `integrate` (null unanswered, 0 no, 1 yes) and `integrate_specifics` (how). [isReflectionComplete](../app/_lib/annotation.ts) requires all three written answers and a decision, plus specifics for yes.
+- **Annotation** stores two strings, `observation` and `contributingFactors`. Both need non-whitespace text to advance. The same schema validates drafts on backup export and restore.
+- **Legacy annotation** holds `creative_language` (the decision), `why_effective` (its effect), `how_to_expand` (what to try), `integrate` (null unanswered, 0 no, 1 yes) and `integrate_specifics` (how). [isReflectionComplete](../app/_lib/annotation.ts) requires all three written answers and a decision, plus specifics for yes.
 
 ## Calculated by [getReflectionState](../app/_lib/store.ts)
 
@@ -65,7 +67,8 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | --- | --- |
 | `pins`, `categories` | Active stored pins and the week's category list. |
 | `groups`, `prioritizedGroups` | Groups with their pin objects attached, then only ranked groups in priority order. |
-| `pinReflections` | One per chosen pin. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
+| `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
+| `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
 | `savedScreen`, `currentScreen` | Stored bookmark and the screen the current choices allow. |
 | `currentGroupIndex`, `currentGroup` | Zero-based position in `prioritizedGroups` and the corresponding group. Outside pin selection these are −1 and undefined. |
 | `prioritizedItems`, `prioritizationLimit`, `canContinue` | Ranked choices, limit and permission to advance. With one option choose one, with two choose one or two, with three or more choose three. Selected groups also need names. See [selection.ts](../app/_lib/selection.ts). |

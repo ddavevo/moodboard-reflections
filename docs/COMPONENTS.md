@@ -70,8 +70,10 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 
 ### 4. [ReflectOnPin and ReflectFields](../app/reflection/_components/4-reflect-on-pin.tsx)
 
-- **ReflectOnPin** receives `weekStart` (Monday string), `item` (one note), `number` and `total` (progress numbers), and `src` (preview URL or null). `draft` holds editable answers, `status` reports saves and `leaving` guards navigation. Refs `timerRef` and `revisionRef` delay writes and identify the latest edit. `persist` calls `savePinReflection`. Navigation saves before exiting or calling `navigateReflection`.
-- **ReflectFields** receives `item`, `number`, `total` and `src` as above, plus `draft` (Annotation), `leaving` (boolean) and `onEdit` (callback receiving just the changed fields). ReflectOnPin or ReflectionReviewAndPractice merges those changes.
+- **ReflectOnPin** receives `weekStart` (Monday string), `item` (pin or group destination), `binder` (ordered sections), `number` and `total` (pin visits including repeats). `draft` holds editable answers, `status` reports saves and `leaving` guards navigation. Refs `timerRef` and `revisionRef` delay writes and identify the latest edit. `persist` calls `savePinReflection` or `saveGroupReflection`. Navigation saves before exiting or calling `moveReflection`.
+- [ReflectionBinder](../app/reflection/_components/reflection-binder.tsx) takes `binder`, `active`, `disabled` and `onJump`. Live and practice sections show only groups with prioritized pins and only those pins. Each group heading uses the sorting board’s Mark icon. Its navigation ref scrolls the active row into view. Each thumbnail remembers load failure and falls back to a link or document icon.
+- **GroupFields** receives the collective `item`, `draft`, `disabled` and `onEdit`. It keeps the expanded reference ID locally while the parent owns the two answers. The preview doubles as a resize button with an accessible label and no visible caption. The editor stays mounted during inspection. Pin and group screens share the same heading, reference column and answer layout.
+- **ReflectFields** receives `item`, `number`, `total` and `src` (preview URL or null), plus `draft` (Annotation), `leaving` (boolean) and `onEdit` (callback receiving just the changed fields). ReflectOnPin or ReflectionReviewAndPractice merges those changes. New drafts use two multiline fields with native cursor movement. Existing four-question drafts keep their original controls. ReflectionSummary shows integration decisions only for those older drafts.
 
 ### 5. [WeeklyTakeaway, TakeawayFields and TakeawayExit](../app/reflection/_components/5-weekly-takeaway.tsx)
 
@@ -79,7 +81,7 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 - **TakeawayFields** receives `text` (string), `busy` (boolean), `children` (ReactNode) and `onEdit` (callback receiving the entire new string). The caller decides how to save.
 - **TakeawayExit** has no props. `ready` enables the header button once mounted. Its HTML `form` attribute connects it to the takeaway form.
 
-[WeekThumbnails](../app/reflection/_components/week-thumbnails.tsx) takes `reflectionState` containing `prioritizedGroups` and displays ranked pins. [ReflectionSummary](../app/reflection/_components/6-reflection-summary.tsx) takes `reflectionState` containing `prioritizedGroups` and `pinReflections`, plus `weeklyTakeaway` (string). Both derive their display from props.
+[WeekThumbnails](../app/reflection/_components/week-thumbnails.tsx) takes `reflectionState` containing `prioritizedGroups` and displays ranked pins. [ReflectionSummary](../app/reflection/_components/6-reflection-summary.tsx) takes `reflectionState` containing `prioritizedGroups`, `pinReflections` and optional `groupReflections`, plus `weeklyTakeaway` (string). Both derive their display from props.
 
 ## Sorting controls
 
@@ -106,9 +108,9 @@ These two flows share a component because they show the same steps without writi
 - **Review** opens a completed week in read-only mode. You can revisit the prioritized groups, pins, answers and takeaway.
 - **Practice** starts with a fresh copy of pins in development. You can edit them and finish a temporary reflection. Its summary lives in this tab.
 
-[ReflectionReviewAndPractice](../app/reflection/_components/reflection-review-and-practice.tsx) receives `boardUrl` (return URL), `weekLabel` (label), `pins` and `categories` (arrays), `pinGroups?` (Group array), `initialTakeaway` (takeaway string), `drafts` (answers keyed by pin ID) and `simulation?` (boolean). Reflection, Simulate or SimulationReview supplies them.
+[ReflectionReviewAndPractice](../app/reflection/_components/reflection-review-and-practice.tsx) receives `boardUrl` (return URL), `weekLabel` (label), `pins` and `categories` (arrays), `pinGroups?` (Group array), `initialTakeaway` (takeaway string), `initialGroupReflections` (optional answers keyed by group UID), `drafts` (answers keyed by pin ID) and `simulation?` (boolean). Reflection, Simulate or SimulationReview supplies them.
 
-Its local `pinGroups`, `drafts` and `text` hold working copies. `currentScreen` is the screen key and `go` changes it. `sections` groups steps, `path` flattens them and `blocked` checks progress. `result` tracks opening a simulation summary or a storage failure.
+Its local `pinGroups`, `groupReflections`, `drafts` and `text` hold working copies. `currentScreen` is the screen key and `go` changes it. `sections` groups steps, `path` flattens them and `blocked` checks progress. `result` tracks opening a simulation summary or a storage failure.
 
 | Component | Props and behavior |
 | --- | --- |

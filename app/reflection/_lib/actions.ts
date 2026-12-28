@@ -5,10 +5,10 @@
  *
  * Inputs:
  * - weekStart identifies the week. currentScreen or expectedScreen identifies the step for a form event.
- * - togglePriority and navigateReflection read FormData. savePinReflection takes answers. saveWeeklyTakeaway and completeReflection take text.
+ * - togglePriority and navigateReflection read FormData. savePinReflection and saveGroupReflection take answers. saveWeeklyTakeaway and completeReflection take text.
  *
  * Outputs:
- * - startReflection opens the reflection. togglePriority changes group ranks or pin priorities. navigateReflection changes the bookmark.
+ * - startReflection opens the reflection. togglePriority changes group ranks or pin priorities. navigateReflection wraps moveReflection, which reports whether the bookmark changed.
  * - completeReflection records completion and returns null on success or a message if blocked.
  *
  * Saves through:
@@ -18,7 +18,7 @@
  * - Home, Reflection, ReflectOnPin and WeeklyTakeaway
  */
 import { updateWeek, getReflectionState, getWeekGroups } from '../../_lib/store.ts'
-import { isReflectionComplete, type Annotation } from '../../_lib/annotation.ts'
+import { type GroupReflectionDraft, type Annotation } from '../../_lib/annotation.ts'
 
 export async function startReflection(weekStart: string) {
   await updateWeek(weekStart, weekRecord => {
@@ -59,36 +59,62 @@ export function togglePriority(weekStart: string, currentScreen: string, form: F
 
 export function savePinReflection(weekStart: string, expectedScreen: string, draft: Annotation) {
   return updateWeek(weekStart, weekRecord => {
-    const { currentScreen, pinReflections } = getReflectionState(weekRecord)
-    const pinReflection = pinReflections.find(reflection => reflection.key === expectedScreen)
+    const { currentScreen, destinations } = getReflectionState(weekRecord)
+    const pinReflection = destinations.find(reflection => reflection.key === expectedScreen)
 
-    if (!weekRecord.savedScreen || currentScreen !== expectedScreen || !pinReflection) return false
+    if (!weekRecord.savedScreen || currentScreen !== expectedScreen || pinReflection?.kind !== 'pin') return false
 
-    weekRecord.pins.find(pinRecord => pinRecord.id === pinReflection.pin.id)!.draft = { ...draft, integrate_specifics: draft.integrate === 1 ? draft.integrate_specifics : '' }
+    weekRecord.pins.find(pinRecord => pinRecord.id === pinReflection.pin.id)!.draft = 'integrate' in draft && draft.integrate !== 1
+      ? { ...draft, integrate_specifics: '' }
+      : { ...draft }
     weekRecord.savedScreen = expectedScreen
 
     return true
   })
 }
 
+export function saveGroupReflection(weekStart: string, expectedScreen: string, draft: GroupReflectionDraft) {
+  return updateWeek(weekStart, week => {
+    const { currentScreen, destinations } = getReflectionState(week)
+    const item = destinations.find(entry => entry.key === expectedScreen)
+    if (!week.savedScreen || currentScreen !== expectedScreen || item?.kind !== 'group') return false
+    week.savedScreen = expectedScreen
+    week.groupReflections = { ...week.groupReflections, [item.uid]: { ...draft } }
+    return true
+  })
+}
+
 // Build the route from actual choices so shared pins only need one reflection.
 export async function navigateReflection(weekStart: string, expectedScreen: string, form: FormData) {
-  await updateWeek(weekStart, weekRecord => {
-    const { pinReflections, savedScreen, currentScreen, prioritizedGroups, currentGroup, canContinue } = getReflectionState(weekRecord)
+  await moveReflection(weekStart, expectedScreen, form)
+}
+
+export function moveReflection(weekStart: string, expectedScreen: string, form: FormData) {
+  return updateWeek(weekStart, weekRecord => {
+    const { destinations, savedScreen, currentScreen, prioritizedGroups, currentGroup, canContinue } = getReflectionState(weekRecord)
     const direction = form.get('direction')
 
-    if (!savedScreen || expectedScreen !== currentScreen || (direction !== 'back' && direction !== 'next')) return
+    if (!savedScreen || expectedScreen !== currentScreen) return
 
+    const targetKey = form.get('target')
+    if (direction === 'jump' && targetKey && destinations.some(item => item.key === expectedScreen) &&
+        destinations.some(item => item.key === targetKey)) {
+      weekRecord.savedScreen = String(targetKey)
+      return targetKey !== expectedScreen
+    }
+    if (direction !== 'back' && direction !== 'next') return
     const delta = direction === 'next' ? 1 : -1
-    const path = ['sort', 'categories', ...prioritizedGroups.map(c => 'pins:' + c.uid), ...pinReflections.map(reflection => reflection.key), 'takeaway']
+    const path = ['sort', 'categories', ...prioritizedGroups.map(c => 'pins:' + c.uid), ...destinations.map(item => item.key), 'takeaway']
     const index = path.indexOf(expectedScreen)
     if (delta === 1 && (expectedScreen === 'categories' || currentGroup) && !canContinue) return
 
-    const pinReflection = pinReflections.find(reflection => reflection.key === expectedScreen)
-    if (delta === 1 && pinReflection && !isReflectionComplete(pinReflection.draft)) return
+    const entry = destinations.find(item => item.key === expectedScreen)
+    if (delta === 1 && entry && !entry.complete) return
 
     const target = path[index + delta]
-    if (index > 0 && target) weekRecord.savedScreen = target
+    if (index > 0 && target) weekRecord.savedScreen = target === 'takeaway'
+      ? destinations.find(item => !item.complete)?.key ?? target : target
+    return weekRecord.savedScreen !== expectedScreen
   })
 }
 
@@ -103,8 +129,8 @@ export function saveWeeklyTakeaway(weekStart: string, text: string) {
 
 export async function completeReflection(weekStart: string, text: string) {
   const done = await updateWeek(weekStart, weekRecord => {
-    const { currentScreen, pinReflections } = getReflectionState(weekRecord)
-    if (currentScreen !== 'takeaway' || !pinReflections.length || !pinReflections.every(reflection => isReflectionComplete(reflection.draft)) || !text.trim()) return false
+    const { currentScreen, destinations } = getReflectionState(weekRecord)
+    if (currentScreen !== 'takeaway' || !destinations.length || !destinations.every(item => item.complete) || !text.trim()) return false
 
     weekRecord.weeklyTakeaway = text
     weekRecord.completedAt = new Date().toISOString()

@@ -122,11 +122,13 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await p.locator('[name=pick]').first().click()
  await btn(p,'Next').click()
  }
- await expect(p.getByText(/Pin 1 of 1/)).toBeVisible()
+ await expect(p.getByText(/Pin 1 of 3/)).toBeVisible()
  await expect(p.getByRole('heading',{name:'Motion · Rhythm'})).toBeVisible()
- for (const field of await p.locator('main textarea').all()) await field.fill('Test observation')
- await p.getByLabel('No',{exact:true}).check()
- await btn(p,'Next').click()
+ for (let i=0;i<3;i++) {
+   await expect(p.getByText('Pin '+(i+1)+' of 3',{exact:false})).toBeVisible()
+   for (const field of await p.locator('main textarea').all()) await field.fill('Test observation')
+   await btn(p,'Next').click()
+ }
  await p.locator('main textarea').fill('I noticed recurring shapes')
  if (retry) {
    await p.evaluate(()=>{
@@ -145,7 +147,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
    const key=Object.keys(sessionStorage).find(k=>k.startsWith('simulation:'))!
    return JSON.parse(sessionStorage.getItem(key)!)
  })
- expect(summary.reflectionState.pinReflections).toHaveLength(1)
+ expect(summary.reflectionState.pinReflections).toHaveLength(3)
  expect(summary.reflectionState.prioritizedGroups).toHaveLength(2)
  expect(summary.pins).toHaveLength(3)
 })

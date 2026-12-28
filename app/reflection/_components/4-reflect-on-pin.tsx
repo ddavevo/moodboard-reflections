@@ -1,11 +1,11 @@
 /**
  * Step 4 — ReflectOnPin
  *
- * Collects answers for one chosen pin, even when several groups picked it.
+ * Collects one pin or group draft. The binder lists every destination and flushes edits before jumps.
  *
  * Receives:
- * - weekStart: Monday identifying the week. item: The note with the pin and saved answers.
- * - number and total: Position and length of the note sequence. src: PinPreview URL or null.
+ * - weekStart: Monday identifying the week. item: Current destination. binder: Ordered sections.
+ * - number and total: Position and length of the pin sequence. ReflectFields receives a preview URL or null.
  * - ReflectFields takes item, number, total and src plus draft, onEdit and leaving from its
  *   parent.
  *
@@ -17,7 +17,7 @@
  * - ReflectFields calls onEdit with changed answers. ReflectOnPin saves before moving or exiting.
  *
  * Saves through:
- * - savePinReflection() writes answers and navigateReflection() changes the bookmark in actions.ts.
+ * - savePinReflection() or saveGroupReflection() writes answers and moveReflection() changes the bookmark in actions.ts.
  *
  * Used by:
  * - Reflection renders ReflectOnPin. ReflectionReviewAndPractice also uses ReflectFields.
@@ -25,12 +25,18 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { isReflectionComplete, type Annotation } from '../../_lib/annotation'
+import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
 import type { getReflectionState } from '../../_lib/store'
 import { PinPreview } from '../../_components/pin-preview'
-import { navigateReflection, savePinReflection } from '../_lib/actions'
+import { GroupFields, ReflectionBinder, type Destination } from './reflection-binder'
+import { moveReflection, saveGroupReflection, savePinReflection } from '../_lib/actions'
 
 const questions = [
+  ['observation', 'What stands out to you?'],
+  ['contributingFactors', 'What factors contribute to that?']
+] as const
+
+const legacyQuestions = [
   ['creative_language','What is the creative language or decision?'],
   ['why_effective','Why is it effective or not effective?'],
   ['how_to_expand','How could the idea be expanded or improved?']
@@ -44,9 +50,12 @@ type Props = {
   src:string|null
 }
 
-export function ReflectOnPin({weekStart,item,number,total,src}:Props) {
+export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'item'|'src'> & {
+  item: Destination, binder: ReturnType<typeof getReflectionState>['binder']
+}) {
   const {key} = item
   const [draft,setDraft] = useState(item.draft)
+  const complete = 'differences' in draft ? isGroupReflectionComplete(draft) : isReflectionComplete(draft)
   const [status,setStatus] = useState('Autosave on')
   const [leaving,setLeaving] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -54,10 +63,11 @@ export function ReflectOnPin({weekStart,item,number,total,src}:Props) {
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   // Use the revision to keep an older response from overwriting newer feedback.
-  async function persist(value:Annotation) {
+  async function persist(value:Annotation | GroupReflectionDraft) {
     const saveRevision = ++revisionRef.current
     try {
-      const ok = await savePinReflection(weekStart,key,value)
+      const ok = 'differences' in value ? await saveGroupReflection(weekStart,key,value)
+        : await savePinReflection(weekStart,key,value)
       if (saveRevision === revisionRef.current) setStatus(ok ? 'Saved' : 'Session changed. Reload to resume.')
       return ok
     } catch {
@@ -66,8 +76,7 @@ export function ReflectOnPin({weekStart,item,number,total,src}:Props) {
     }
   }
 
-  function onEdit(change:Partial<Annotation>) {
-    const value = {...draft,...change}
+  function onEdit(value:Annotation | GroupReflectionDraft) {
     setDraft(value)
     setStatus('Saving…')
     revisionRef.current++
@@ -78,11 +87,14 @@ export function ReflectOnPin({weekStart,item,number,total,src}:Props) {
   async function navigate(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-    const direction = button?.value
-    if (!direction || leaving || (direction === 'next' && !isReflectionComplete(draft))) return
+    await move(button?.value)
+  }
+
+  async function move(direction?: string, target?: string) {
+    if (target === key || !direction || leaving || (direction === 'next' && !complete)) return
     setLeaving(true)
     clearTimeout(timerRef.current)
-    // Flush the most recent keystroke before changing the saved pin or exiting.
+    // Flush the most recent keystroke before changing destinations or exiting.
     if (!await persist(draft)) return setLeaving(false)
     if (direction === 'exit') {
       window.location.assign('/?week='+weekStart)
@@ -90,22 +102,31 @@ export function ReflectOnPin({weekStart,item,number,total,src}:Props) {
     }
     const data = new FormData()
     data.set('direction',direction)
+    if (target) data.set('target',target)
     try {
-      await navigateReflection(weekStart,key,data)
+      // Keep the old form disabled until the live query mounts the new destination.
+      if (await moveReflection(weekStart,key,data)) return
+      setStatus('Session changed. Reload to resume.')
     } catch {
       setStatus('Navigation failed. Try again.')
-    } finally {
-      setLeaving(false)
     }
+    setLeaving(false)
   }
 
-  return <form id="annotation" onSubmit={navigate} className="annotation flex flex-1 flex-col">
-    <ReflectFields item={item} number={number} total={total} src={src} draft={draft} onEdit={onEdit} leaving={leaving}/>
+  return <form id="annotation" onSubmit={navigate} className="annotation binder-layout mt-6">
+    <ReflectionBinder binder={binder} active={key} disabled={leaving} onJump={target=>move('jump',target)}/>
+    <div className="min-w-0">
+    {item.kind === 'group' && 'differences' in draft
+      ? <GroupFields item={item} draft={draft} disabled={leaving} onEdit={onEdit}/>
+      : item.kind === 'pin' && !('differences' in draft) &&
+        <ReflectFields item={item} number={number} total={total} src={item.pin.image_url} draft={draft}
+          onEdit={change=>onEdit({...draft,...change})} leaving={leaving}/>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
       <button className="secondary" value="back" formNoValidate disabled={leaving}>Back</button>
       <p role="status">{status}</p>
       {status.startsWith('Save failed') && <button type="button" onClick={()=>persist(draft)}>Retry</button>}
-      <button value="next" disabled={leaving || !isReflectionComplete(draft)}>Next</button>
+      <button value="next" disabled={leaving || !complete}>Next</button>
+    </div>
     </div>
   </form>
 }
@@ -144,31 +165,37 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
   const title = pin.title || domain || pin.type
 
   return (
-    <div className="my-auto grid gap-8 py-8 md:grid-cols-2 md:gap-12">
-      <div>
-        <p>Step 4 of 5 · Pin {number} of {total}</p>
-        <h1 className="mb-5 mt-2">{category}</h1>
-        <PinPreview src={src} title={title}/>
-        {src && <div className="mt-3 line-clamp-2">{title}</div>}
-        {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
-      </div>
-      <fieldset disabled={leaving} onKeyDown={navigateFields} className="flex min-w-0 flex-col gap-4">
-        {questions.map(([field,label])=><label key={field}>{label}
-          <textarea required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
-        </label>)}
-        <fieldset>
-          <legend>Do I want to integrate this into my own work?</legend>
-          {([1,0] as const).map(choice=><label key={choice} className="mr-6 mt-2 inline-flex items-center gap-2">
-            <input type="radio" name="integrate" required checked={draft.integrate===choice}
-              onChange={()=>onEdit({integrate:choice,integrate_specifics:''})}/>
-            {choice ? 'Yes' : 'No'}
+    <div className="py-6">
+      <p>Step 4 of 5 · Pin {number} of {total}</p>
+      <h1 className="mt-2 mb-6">{category}</h1>
+      <div className="comparison">
+        <section className="pin-reference" aria-label="Pin reference">
+          <PinPreview src={src} title={title}/>
+          {src && <div className="mt-3 line-clamp-2">{title}</div>}
+          {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
+        </section>
+        <fieldset disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
+          {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
+            <textarea required rows={6} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
+          </label>) : <>
+          {legacyQuestions.map(([field,label])=><label key={field}>{label}
+            <textarea required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
           </label>)}
+          <fieldset>
+            <legend>Do I want to integrate this into my own work?</legend>
+            {([1,0] as const).map(choice=><label key={choice} className="mr-6 mt-2 inline-flex items-center gap-2">
+              <input type="radio" name="integrate" required checked={draft.integrate===choice}
+                onChange={()=>onEdit({integrate:choice,integrate_specifics:''})}/>
+              {choice ? 'Yes' : 'No'}
+            </label>)}
+          </fieldset>
+          {draft.integrate===1 && <label>What specifically? (required)
+            <textarea required rows={2} value={draft.integrate_specifics}
+              onChange={e=>onEdit({integrate_specifics:e.target.value})}/>
+          </label>}
+          </>}
         </fieldset>
-        {draft.integrate===1 && <label>What specifically? (required)
-          <textarea required rows={2} value={draft.integrate_specifics}
-            onChange={e=>onEdit({integrate_specifics:e.target.value})}/>
-        </label>}
-      </fieldset>
+      </div>
     </div>
   )
 }

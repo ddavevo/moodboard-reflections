@@ -1,0 +1,104 @@
+/**
+ * ReflectionBinder and GroupFields — Step 4 navigation and comparison
+ *
+ * Inputs: Ordered sections with group icons, active bookmark and draft, navigation and edit callbacks.
+ * State: The nav ref keeps the active row visible. Each thumbnail tracks load failure. GroupFields tracks the enlarged reference.
+ * Outputs: Destination keys and group answers. The parent owns autosave or practice state.
+ * Used by: ReflectOnPin and ReflectionReviewAndPractice.
+ */
+import { useEffect, useRef, useState } from 'react'
+import { Mark } from './sorting/pin'
+import { PinPreview } from '../../_components/pin-preview'
+import type { GroupReflectionDraft } from '../../_lib/annotation'
+import type { getReflectionState } from '../../_lib/store'
+
+type State = ReturnType<typeof getReflectionState>
+export type Destination = State['destinations'][number]
+type PinEntry = Extract<Destination, {kind:'pin'}>
+
+function title(pin: PinEntry['pin']) {
+  return pin.title || (pin.source_url && new URL(pin.source_url).hostname) || pin.type
+}
+
+function Thumbnail({pin}: {pin: PinEntry['pin']}) {
+  const [failed, setFailed] = useState(false)
+  if (pin.image_url && !failed) return <img alt="" src={pin.image_url} onError={() => setFailed(true)} />
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-label={pin.type}>
+    {pin.source_url ? <path d="M10 14l4-4M8 11l-2 2a4 4 0 005 6l3-3M16 13l2-2a4 4 0 00-5-6l-3 3"/> :
+      <path d="M5 3h10l4 4v14H5z M9 11h6M9 15h6"/>}
+  </svg>
+}
+
+export function ReflectionBinder({binder, active, disabled, onJump}: {
+  binder: State['binder'], active: string, disabled: boolean, onJump: (key:string)=>void
+}) {
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+  }, [active])
+  function row(item: Destination) {
+    const label = item.kind === 'pin' ? title(item.pin) : 'Reflect on group'
+    return <button type="button" className="secondary" key={item.key} title={label}
+      aria-current={item.key === active ? 'step' : undefined} disabled={disabled} onClick={()=>onJump(item.key)}>
+      {item.kind === 'pin' ? <Thumbnail pin={item.pin}/> : <span aria-hidden>↳</span>}
+      <span className="truncate">{label}</span>
+      <span aria-label={item.complete ? 'Complete' : 'Incomplete'}>{item.complete ? '✓' : '○'}</span>
+    </button>
+  }
+  return <nav ref={nav} className="binder" aria-label="Reflection binder">
+    {binder.map(section=><section key={section.uid}>
+      <h2 className="mb-2 flex items-center gap-2 font-semibold wrap-anywhere">
+        {section.icon != null && <Mark icon={section.icon}/>}
+        <span>{section.name}</span>
+      </h2>
+      {section.items.map(row)}
+      {section.collective && row(section.collective)}
+    </section>)}
+  </nav>
+}
+
+export function GroupFields({item, draft, disabled, onEdit}: {
+  item: Extract<Destination, {kind:'group'}>, draft: GroupReflectionDraft,
+  disabled: boolean, onEdit: (draft: GroupReflectionDraft)=>void
+}) {
+  const [expanded, setExpanded] = useState<number | null>(null)
+  return <div className="py-6">
+    <p>Step 4 of 5 · Collective reflection</p>
+    <h1 className="mt-2 mb-6">{item.name}</h1>
+    <div className="comparison">
+      <section aria-label="References and individual reflections">
+        {item.items.map(({pin,draft: note})=>{
+          const enlarged = expanded === pin.id
+          return <article key={pin.id}>
+            <div className={enlarged ? 'col-span-full' : ''}>
+              <button type="button" className="secondary" aria-label={'Resize reference ' + title(pin)}
+                aria-expanded={enlarged} onClick={()=>setExpanded(enlarged ? null : pin.id)}>
+                <PinPreview src={pin.image_url} title={title(pin)}/>
+              </button>
+              {pin.source_url && <a className="underline" href={pin.source_url} target="_blank" rel="noreferrer">Open source ↗</a>}
+            </div>
+            <dl className={enlarged ? 'col-span-full' : ''}>
+              {'observation' in note ? <>
+                <dt>What stands out</dt><dd>{note.observation || 'No note yet'}</dd>
+                <dt>Contributing factors</dt><dd>{note.contributingFactors || 'No note yet'}</dd>
+              </> : <>
+                <dt>Creative decision</dt><dd>{note.creative_language}</dd>
+                <dt>Effectiveness</dt><dd>{note.why_effective}</dd>
+                <dt>How to expand</dt><dd>{note.how_to_expand}</dd>
+                <dt>Integration</dt><dd>{note.integrate === 1 ? note.integrate_specifics : note.integrate === 0 ? 'No' : '—'}</dd>
+              </>}
+            </dl>
+          </article>
+        })}
+      </section>
+      <fieldset disabled={disabled} className="grid min-w-0 gap-5">
+        <label>What do you notice when looking at these together?
+          <textarea required rows={6} value={draft.observation} onChange={e=>onEdit({...draft, observation:e.target.value})}/>
+        </label>
+        <label>How do these references approach it differently?
+          <textarea required rows={6} value={draft.differences} onChange={e=>onEdit({...draft, differences:e.target.value})}/>
+        </label>
+      </fieldset>
+    </div>
+  </div>
+}

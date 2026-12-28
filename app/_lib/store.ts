@@ -9,7 +9,7 @@
  * - update takes a change function.
  * - restore accepts backup data. 
  * - getReflectionState reads a Week
- * - getGroupPrioritiesAndReflections reads pins and groups.
+ * - getGroupPrioritiesAndReflections reads active pins, groups, group drafts and completion status.
  *
  * Manages:
  * - db.weeks holds the records. 
@@ -18,7 +18,7 @@
  * Outputs:
  * - getActivePins returns active previews. 
  * - getWeekGroups also handles older category records.
- * - getReflectionState returns the screen, groups, selections and notes used to render a step.
+ * - getReflectionState returns the screen, groups, selections, binder sections and destinations used to render a step.
  *
  * Saves through:
  * - Dexie transactions in IndexedDB. 
@@ -30,7 +30,7 @@
  */
 import Dexie, { type Table } from 'dexie'
 import { backup, legacyWeek, type Pin, type Week } from './history.ts'
-import { blank, isReflectionComplete } from './annotation.ts'
+import { blank, isReflectionComplete, isGroupReflectionComplete } from './annotation.ts'
 import { isValidSelection } from './selection.ts'
 
 // One record per week keeps every reflection change atomic.
@@ -163,7 +163,8 @@ export function getWeekGroups(week: Week) {
 export function getReflectionState(week: Week) {
   const { categories, savedScreen } = week
   const pins = week.pins.filter(pinRecord => pinRecord.active)
-  const { groups, prioritizedGroups, pinReflections } = getGroupPrioritiesAndReflections(pins, getWeekGroups(week))
+  const reflections = getGroupPrioritiesAndReflections(pins, getWeekGroups(week), week.groupReflections, !!week.completedAt)
+  const { groups, prioritizedGroups, destinations } = reflections
   let currentScreen = savedScreen
   const hasValidGroupSelection = isValidSelection(prioritizedGroups.length, groups.length) && prioritizedGroups.every(pinGroup => pinGroup.name)
   const incomplete = prioritizedGroups.find(pinGroup => !isValidSelection(pinGroup.prioritizedPinIds.length, pinGroup.pins.length))
@@ -171,9 +172,9 @@ export function getReflectionState(week: Week) {
   if (!groups.length || savedScreen?.startsWith('sort')) currentScreen = 'sort'
   else if (!hasValidGroupSelection || savedScreen === 'categories') currentScreen = 'categories'
   else if (!prioritizedGroups.some(pinGroup => savedScreen === 'pins:' + pinGroup.uid)) {
-    const unfinished = pinReflections.find(reflection => !isReflectionComplete(reflection.draft))
+    const unfinished = destinations.find(item => !item.complete)
     if (incomplete) currentScreen = 'pins:' + incomplete.uid
-    else if (!pinReflections.some(reflection => savedScreen === reflection.key)) currentScreen = unfinished?.key ?? 'takeaway'
+    else if (!destinations.some(item => savedScreen === item.key)) currentScreen = unfinished?.key ?? 'takeaway'
   }
 
   const currentGroupIndex = prioritizedGroups.findIndex(pinGroup => currentScreen === 'pins:' + pinGroup.uid)
@@ -181,14 +182,17 @@ export function getReflectionState(week: Week) {
   const prioritizedItems = currentGroup ? currentGroup.pins.filter(pinRecord => pinRecord.priorityRank).sort(byRank) : prioritizedGroups
   const prioritizationLimit = Math.min(3, currentGroup ? currentGroup.pins.length : groups.length)
   const canContinue = currentGroup ? isValidSelection(prioritizedItems.length, prioritizationLimit) : hasValidGroupSelection
-  return { pinReflections, pins, categories, savedScreen, groups, prioritizedGroups, currentGroup, currentGroupIndex, currentScreen, prioritizedItems, prioritizationLimit, canContinue }
+  return { ...reflections, groupReflections: week.groupReflections, pins, categories, savedScreen, currentGroup, currentGroupIndex, currentScreen, prioritizedItems, prioritizationLimit, canContinue }
 }
 
 // A pin can belong to several groups. Give it one note listing all groups that picked it.
-export function getGroupPrioritiesAndReflections(pins: Week['pins'], pinGroups: NonNullable<Week['pinGroups']>) {
+export function getGroupPrioritiesAndReflections(
+  pins: Week['pins'], pinGroups: NonNullable<Week['pinGroups']>,
+  groupReflections: Week['groupReflections'] = {}, completed = false) {
   const byId = new Map(pins.map(pinRecord => [pinRecord.id, pinRecord]))
   const groups = pinGroups.map((pinGroup, i) => ({
     uid: pinGroup.uid,
+    icon: pinGroup.icon,
     prioritizedPinIds: pinGroup.prioritizedPinIds,
     priorityRank: pinGroup.priorityRank,
     id: i + 1,
@@ -211,5 +215,35 @@ export function getGroupPrioritiesAndReflections(pins: Week['pins'], pinGroups: 
   }))).filter((reflection, i, list) => list.findIndex(item => item.key === reflection.key) === i)
     .map(pinReflection => ({ ...pinReflection, category: prioritizedGroups.filter(pinGroup => pinGroup.prioritizedPinIds.includes(pinReflection.pin.id)).map(pinGroup => pinGroup.name).join(' · ') }))
 
-  return { groups, prioritizedGroups, pinReflections }
+  // Keep existing ungrouped notes available when reviewing older completed weeks.
+  const grouped = new Set(pinGroups.flatMap(group => group.pinIds))
+  const ungrouped = pins.filter(pin => completed && pin.draft && !grouped.has(pin.id))
+    .map(pin => ({ pin: { ...pin, category_id: 0, priorityRank: null }, category: 'Ungrouped',
+      key: 'annotate:' + pin.id, draft: pin.draft ?? blank }))
+  pinReflections.push(...ungrouped)
+
+  // Repeated rows keep their group context for direct jumps, but share one pin draft.
+  const seen = new Set<number>()
+  function pinEntry(item: typeof pinReflections[number], uid: string) {
+    const repeated = seen.has(item.pin.id)
+    seen.add(item.pin.id)
+    return { ...item, kind: 'pin' as const, repeated, complete: isReflectionComplete(item.draft),
+      key: repeated ? item.key + ':' + uid : item.key }
+  }
+  const binder = prioritizedGroups.map(group => {
+    const items = group.prioritizedPinIds.flatMap(id => {
+      const item = pinReflections.find(note => note.pin.id === id)
+      return item ? [pinEntry(item, group.uid)] : []
+    })
+    const saved = Object.hasOwn(groupReflections, group.uid) ? groupReflections[group.uid] : undefined
+    const draft = saved ?? { observation: '', differences: '' }
+    const collective = items.length >= 2 && (!completed || saved) ? {
+      kind: 'group' as const, key: 'group-reflection:' + group.uid, uid: group.uid,
+      name: group.name, items, draft, repeated: false, complete: isGroupReflectionComplete(draft)
+    } : null
+    return { name: group.name, uid: group.uid, icon: group.icon as number | null, items, collective }
+  }).filter(section => section.items.length > 0)
+  if (ungrouped.length) binder.push({ name: 'Ungrouped', icon: null, uid: '', items: ungrouped.map(item => pinEntry(item, '')), collective: null })
+  const destinations = binder.flatMap(section => section.collective ? [...section.items, section.collective] : section.items)
+  return { groups, prioritizedGroups, pinReflections, binder, destinations }
 }
