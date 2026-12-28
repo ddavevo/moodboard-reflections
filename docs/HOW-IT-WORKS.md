@@ -57,4 +57,4 @@ For another practice trace, search for `onRenameGroup=` in Reflection. Follow th
 
 ## Archive a reflection export
 
-Run `node scripts/archive-reflections.mjs path/to/export.json` with a JSON export from Data & backup. The script validates the export, copies the original bytes to a new folder under `data/archives/` and writes one Markdown file per week. This folder is ignored by Git. Keep a separate copy for safekeeping. The script reads the supplied snapshot only and leaves browser storage untouched.
+Run `node scripts/archive-reflections.mjs path/to/export.json` with a JSON export from Data & backup. The script validates the export, copies the original bytes to a new folder under `data/archives/` and writes a linked Markdown index and one file per week. Each pin has a question and answer table. Empty answers appear as dashes. This folder is ignored by Git. Keep a separate copy for safekeeping. The script reads the supplied snapshot only and leaves browser storage untouched.
