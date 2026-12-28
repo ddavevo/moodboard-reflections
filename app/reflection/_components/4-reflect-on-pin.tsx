@@ -165,35 +165,37 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
   const title = pin.title || domain || pin.type
 
   return (
-    <div className="my-auto grid gap-8 py-8 md:grid-cols-2 md:gap-12">
-      <div>
-        <p>Step 4 of 5 · Pin {number} of {total}</p>
-        <h1 className="mb-5 mt-2">{category}</h1>
-        <PinPreview src={src} title={title}/>
-        {src && <div className="mt-3 line-clamp-2">{title}</div>}
-        {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
-      </div>
-      <fieldset disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="flex min-w-0 flex-col gap-4">
-        {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
-          <textarea required rows={5} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
-        </label>) : <>
-        {legacyQuestions.map(([field,label])=><label key={field}>{label}
-          <textarea required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
-        </label>)}
-        <fieldset>
-          <legend>Do I want to integrate this into my own work?</legend>
-          {([1,0] as const).map(choice=><label key={choice} className="mr-6 mt-2 inline-flex items-center gap-2">
-            <input type="radio" name="integrate" required checked={draft.integrate===choice}
-              onChange={()=>onEdit({integrate:choice,integrate_specifics:''})}/>
-            {choice ? 'Yes' : 'No'}
+    <div className="py-6">
+      <p>Step 4 of 5 · Pin {number} of {total}</p>
+      <h1 className="mt-2 mb-6">{category}</h1>
+      <div className="comparison">
+        <section className="pin-reference" aria-label="Pin reference">
+          <PinPreview src={src} title={title}/>
+          {src && <div className="mt-3 line-clamp-2">{title}</div>}
+          {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
+        </section>
+        <fieldset disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
+          {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
+            <textarea required rows={6} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
+          </label>) : <>
+          {legacyQuestions.map(([field,label])=><label key={field}>{label}
+            <textarea required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
           </label>)}
+          <fieldset>
+            <legend>Do I want to integrate this into my own work?</legend>
+            {([1,0] as const).map(choice=><label key={choice} className="mr-6 mt-2 inline-flex items-center gap-2">
+              <input type="radio" name="integrate" required checked={draft.integrate===choice}
+                onChange={()=>onEdit({integrate:choice,integrate_specifics:''})}/>
+              {choice ? 'Yes' : 'No'}
+            </label>)}
+          </fieldset>
+          {draft.integrate===1 && <label>What specifically? (required)
+            <textarea required rows={2} value={draft.integrate_specifics}
+              onChange={e=>onEdit({integrate_specifics:e.target.value})}/>
+          </label>}
+          </>}
         </fieldset>
-        {draft.integrate===1 && <label>What specifically? (required)
-          <textarea required rows={2} value={draft.integrate_specifics}
-            onChange={e=>onEdit({integrate_specifics:e.target.value})}/>
-        </label>}
-        </>}
-      </fieldset>
+      </div>
     </div>
   )
 }

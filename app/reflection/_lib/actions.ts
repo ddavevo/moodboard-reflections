@@ -104,7 +104,7 @@ export function moveReflection(weekStart: string, expectedScreen: string, form: 
     }
     if (direction !== 'back' && direction !== 'next') return
     const delta = direction === 'next' ? 1 : -1
-    const path = ['sort', 'categories', ...prioritizedGroups.map(c => 'pins:' + c.uid), ...destinations.filter(item => !item.repeated || item.key === expectedScreen).map(item => item.key), 'takeaway']
+    const path = ['sort', 'categories', ...prioritizedGroups.map(c => 'pins:' + c.uid), ...destinations.map(item => item.key), 'takeaway']
     const index = path.indexOf(expectedScreen)
     if (delta === 1 && (expectedScreen === 'categories' || currentGroup) && !canContinue) return
 

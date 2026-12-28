@@ -1,12 +1,13 @@
 /**
  * ReflectionBinder and GroupFields — Step 4 navigation and comparison
  *
- * Inputs: Ordered sections, active bookmark and draft, navigation and edit callbacks.
+ * Inputs: Ordered sections with group icons, active bookmark and draft, navigation and edit callbacks.
  * State: The nav ref keeps the active row visible. Each thumbnail tracks load failure. GroupFields tracks the enlarged reference.
  * Outputs: Destination keys and group answers. The parent owns autosave or practice state.
  * Used by: ReflectOnPin and ReflectionReviewAndPractice.
  */
 import { useEffect, useRef, useState } from 'react'
+import { Mark } from './sorting/pin'
 import { PinPreview } from '../../_components/pin-preview'
 import type { GroupReflectionDraft } from '../../_lib/annotation'
 import type { getReflectionState } from '../../_lib/store'
@@ -46,7 +47,10 @@ export function ReflectionBinder({binder, active, disabled, onJump}: {
   }
   return <nav ref={nav} className="binder" aria-label="Reflection binder">
     {binder.map(section=><section key={section.uid}>
-      <h2 className="mb-2 font-semibold wrap-anywhere">{section.name}</h2>
+      <h2 className="mb-2 flex items-center gap-2 font-semibold wrap-anywhere">
+        {section.icon != null && <Mark icon={section.icon}/>}
+        <span>{section.name}</span>
+      </h2>
       {section.items.map(row)}
       {section.collective && row(section.collective)}
     </section>)}
@@ -70,7 +74,6 @@ export function GroupFields({item, draft, disabled, onEdit}: {
               <button type="button" className="secondary" aria-label={'Resize reference ' + title(pin)}
                 aria-expanded={enlarged} onClick={()=>setExpanded(enlarged ? null : pin.id)}>
                 <PinPreview src={pin.image_url} title={title(pin)}/>
-                <span className="mt-2 block text-left font-semibold">{enlarged ? '−' : '+'} {title(pin)}</span>
               </button>
               {pin.source_url && <a className="underline" href={pin.source_url} target="_blank" rel="noreferrer">Open source ↗</a>}
             </div>

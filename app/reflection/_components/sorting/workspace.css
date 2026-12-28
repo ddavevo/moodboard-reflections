@@ -142,15 +142,6 @@ nav .grow{flex-basis:100%}
 #board.group-open .pin:not(.member):is(:hover,:focus-within,.sel) > img{opacity:.75}
 @media(prefers-reduced-motion:no-preference){#board .pin > img{transition:opacity .14s ease}
 }
-.mark{display:inline-block;flex:none;width:1em;height:1em;background:var(--tone);vertical-align:middle;pointer-events:none}
-.f0{border-radius:15%}
-.f1{clip-path:polygon(50% 0,100% 97%,0 97%)}
-.f2{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.f3{border-radius:50%}
-.f4{clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
-.f5{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
-.f6{clip-path:polygon(50% 0,64% 33%,100% 36%,72% 61%,81% 98%,50% 77%,19% 98%,28% 61%,0 36%,36% 33%)}
-.f7{border-radius:100% 100% 0 0;transform:scaleY(.78)}
 .identity,.groupTitle,.examples,.chip,.pin .membership{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
 .groupTitle{display:flex;gap:1px}
 .groupTitle input{min-width:0}

@@ -17,7 +17,7 @@
  * - SourceLink opens the original item. MembershipTip calls the parent to control dismissal.
  *
  * Used by:
- * - SortPins, GroupFilmstrip and the group controls
+ * - SortPins, GroupFilmstrip, the group controls and ReflectionBinder
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'

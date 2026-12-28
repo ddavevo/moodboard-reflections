@@ -67,7 +67,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | --- | --- |
 | `pins`, `categories` | Active stored pins and the week's category list. |
 | `groups`, `prioritizedGroups` | Groups with their pin objects attached, then only ranked groups in priority order. |
-| `binder`, `destinations` | Ordered sections and their rows. A repeated pin has its own bookmark and shares its answers. Completion is derived from the draft. |
+| `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
 | `savedScreen`, `currentScreen` | Stored bookmark and the screen the current choices allow. |
 | `currentGroupIndex`, `currentGroup` | Zero-based position in `prioritizedGroups` and the corresponding group. Outside pin selection these are −1 and undefined. |

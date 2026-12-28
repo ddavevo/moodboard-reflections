@@ -63,7 +63,7 @@ export function ReflectionReviewAndPractice(props: Props) {
     pins.map(pin => ({ ...pin, draft: drafts[pin.id] })), pinGroups, groupReflections, !simulation)
   const sections = [
     simulation ? ['studio'] : [], ['categories'], prioritizedGroups.map(c => 'pins:' + c.id),
-    destinations.filter(item => !item.repeated || currentScreen === item.key).map(item => item.key), ['takeaway']
+    destinations.map(item => item.key), ['takeaway']
   ]
   const path = sections.flat()
   const index = path.indexOf(currentScreen)
@@ -74,7 +74,8 @@ export function ReflectionReviewAndPractice(props: Props) {
   const prioritizationLimit = Math.min(3, currentGroup ? currentGroup.pins.length : groups.length)
   const reflectionState = { pins, categories, groups, prioritizedGroups, pinReflections, groupReflections, currentGroup, currentGroupIndex, prioritizedItems, prioritizationLimit }
   const entry = destinations.find(item => item.key === currentScreen)
-  const noteIndex = entry?.kind === 'pin' ? pinReflections.findIndex(note => note.pin.id === entry.pin.id) : -1
+  const pinVisits = destinations.filter(item => item.kind === 'pin')
+  const noteIndex = pinVisits.findIndex(item => item.key === currentScreen)
   const next = path[index + 1]
   const nextScreen = simulation && next === 'takeaway' ? destinations.find(item => !item.complete)?.key ?? next : next
 
@@ -151,7 +152,7 @@ export function ReflectionReviewAndPractice(props: Props) {
             {entry.kind === 'group'
               ? <GroupFields key={entry.key} item={entry} draft={entry.draft} disabled={!simulation}
                   onEdit={draft => setGroupReflections({...groupReflections, [entry.uid]:draft})}/>
-              : <ReflectFields key={currentScreen} item={entry} number={noteIndex + 1} total={pinReflections.length}
+              : <ReflectFields key={currentScreen} item={entry} number={noteIndex + 1} total={pinVisits.length}
                   src={entry.pin.image_url} leaving={!simulation} draft={entry.draft}
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
           </div> : <TakeawayFields text={text} busy={!simulation} onEdit={setText}>

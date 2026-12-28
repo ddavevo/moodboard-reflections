@@ -57,6 +57,10 @@ test('group drafts survive backup and reordering while stale writes and incomple
   const first = {observation:'Rhythm\nRepeats',differences:'Spacing'}
   assert.equal(await saveGroupReflection(start,a,first),true)
   await navigateReflection(start,a,next)
+  for (const key of ['annotate:1:b','annotate:2:b']) {
+    assert.equal((await db.weeks.get(start))?.savedScreen,key)
+    await navigateReflection(start,key,next)
+  }
   assert.equal((await db.weeks.get(start))?.savedScreen,b)
   assert.equal(await saveGroupReflection(start,a,{...first,observation:'Late'}),false)
   const partial = {observation:'Light',differences:'  '}

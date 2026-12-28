@@ -192,6 +192,7 @@ export function getGroupPrioritiesAndReflections(
   const byId = new Map(pins.map(pinRecord => [pinRecord.id, pinRecord]))
   const groups = pinGroups.map((pinGroup, i) => ({
     uid: pinGroup.uid,
+    icon: pinGroup.icon,
     prioritizedPinIds: pinGroup.prioritizedPinIds,
     priorityRank: pinGroup.priorityRank,
     id: i + 1,
@@ -240,9 +241,9 @@ export function getGroupPrioritiesAndReflections(
       kind: 'group' as const, key: 'group-reflection:' + group.uid, uid: group.uid,
       name: group.name, items, draft, repeated: false, complete: isGroupReflectionComplete(draft)
     } : null
-    return { name: group.name, uid: group.uid, items, collective }
+    return { name: group.name, uid: group.uid, icon: group.icon as number | null, items, collective }
   }).filter(section => section.items.length > 0)
-  if (ungrouped.length) binder.push({ name: 'Ungrouped', uid: '', items: ungrouped.map(item => pinEntry(item, '')), collective: null })
+  if (ungrouped.length) binder.push({ name: 'Ungrouped', icon: null, uid: '', items: ungrouped.map(item => pinEntry(item, '')), collective: null })
   const destinations = binder.flatMap(section => section.collective ? [...section.items, section.collective] : section.items)
   return { groups, prioritizedGroups, pinReflections, binder, destinations }
 }

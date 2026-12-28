@@ -147,7 +147,8 @@ export default function Reflection(
   const blocked = narrowing && !canContinue
   if (index < 0) redirect(boardUrl)
 
-  const noteIndex = destination?.kind === 'pin' ? reflectionState.pinReflections.findIndex(item => item.pin.id === destination.pin.id) : -1
+  const pinVisits = reflectionState.destinations.filter(item => item.kind === 'pin')
+  const noteIndex = pinVisits.findIndex(item => item.key === currentScreen)
 
   return (
     <main className={'reflection mx-auto flex min-h-dvh flex-col py-8 ' + (destination ? 'max-w-[1600px] px-[3vw]' : 'max-w-5xl px-[6vw]')}>
@@ -175,7 +176,7 @@ export default function Reflection(
         </WeeklyTakeaway>
         : destination
           ? <ReflectOnPin key={currentScreen} weekStart={weekStart} item={destination} binder={reflectionState.binder} number={noteIndex + 1}
-            total={reflectionState.pinReflections.length} />
+            total={pinVisits.length} />
           : <>
             {currentScreen === 'categories'
               ? <PrioritizeGroups groups={currentWeek.pinGroups ?? []} pins={pins}
