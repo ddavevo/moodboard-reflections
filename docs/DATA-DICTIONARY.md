@@ -57,7 +57,8 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 - **Imported Pin** has `arena_block_id`, `type`, nullable `title`, `source_url` and `image_url`, and `created_at` for the connection time. `getActivePins` returns these fields plus `id` for active pins.
 - **Stored pin** also has `active` (present in the latest import), `category_id` and `priorityRank` for older selections, and optional `draft`. A derived group gets copies with that group's category and rank.
 - **Group** adds `name` and `icon` (0–63) to `uid`, `pinIds`, `prioritizedPinIds` and `priorityRank`. [icons.ts](../app/reflection/_lib/sorting/icons.ts) maps the number to a color and shape.
-- **Annotation** holds `creative_language` (the decision), `why_effective` (its effect), `how_to_expand` (what to try), `integrate` (null unanswered, 0 no, 1 yes) and `integrate_specifics` (how). [isReflectionComplete](../app/_lib/annotation.ts) requires all three written answers and a decision, plus specifics for yes.
+- **Annotation** stores two strings, `observation` and `contributingFactors`. Both need non-whitespace text to advance. The same schema validates drafts on backup export and restore.
+- **Legacy annotation** holds `creative_language` (the decision), `why_effective` (its effect), `how_to_expand` (what to try), `integrate` (null unanswered, 0 no, 1 yes) and `integrate_specifics` (how). [isReflectionComplete](../app/_lib/annotation.ts) requires all three written answers and a decision, plus specifics for yes.
 
 ## Calculated by [getReflectionState](../app/_lib/store.ts)
 

@@ -71,7 +71,7 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 ### 4. [ReflectOnPin and ReflectFields](../app/reflection/_components/4-reflect-on-pin.tsx)
 
 - **ReflectOnPin** receives `weekStart` (Monday string), `item` (one note), `number` and `total` (progress numbers), and `src` (preview URL or null). `draft` holds editable answers, `status` reports saves and `leaving` guards navigation. Refs `timerRef` and `revisionRef` delay writes and identify the latest edit. `persist` calls `savePinReflection`. Navigation saves before exiting or calling `navigateReflection`.
-- **ReflectFields** receives `item`, `number`, `total` and `src` as above, plus `draft` (Annotation), `leaving` (boolean) and `onEdit` (callback receiving just the changed fields). ReflectOnPin or ReflectionReviewAndPractice merges those changes.
+- **ReflectFields** receives `item`, `number`, `total` and `src` as above, plus `draft` (Annotation), `leaving` (boolean) and `onEdit` (callback receiving just the changed fields). ReflectOnPin or ReflectionReviewAndPractice merges those changes. New drafts use two multiline fields with native cursor movement. Existing four-question drafts keep their original controls. ReflectionSummary shows integration decisions only for those older drafts.
 
 ### 5. [WeeklyTakeaway, TakeawayFields and TakeawayExit](../app/reflection/_components/5-weekly-takeaway.tsx)
 

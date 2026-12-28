@@ -64,7 +64,9 @@ export function savePinReflection(weekStart: string, expectedScreen: string, dra
 
     if (!weekRecord.savedScreen || currentScreen !== expectedScreen || !pinReflection) return false
 
-    weekRecord.pins.find(pinRecord => pinRecord.id === pinReflection.pin.id)!.draft = { ...draft, integrate_specifics: draft.integrate === 1 ? draft.integrate_specifics : '' }
+    weekRecord.pins.find(pinRecord => pinRecord.id === pinReflection.pin.id)!.draft = 'integrate' in draft && draft.integrate !== 1
+      ? { ...draft, integrate_specifics: '' }
+      : { ...draft }
     weekRecord.savedScreen = expectedScreen
 
     return true

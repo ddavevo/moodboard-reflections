@@ -4,7 +4,6 @@ import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { db, emptyWeek, restore, getReflectionState } from '../../app/_lib/store.ts'
 import { backup } from '../../app/_lib/history.ts'
-import { blank } from '../../app/_lib/annotation.ts'
 
 test('version 1 storage and JSON preserve group order, shared pins, drafts and progress', async () => {
   const start = '2026-12-14'
@@ -14,7 +13,7 @@ test('version 1 storage and JSON preserve group order, shared pins, drafts and p
     pins: [1, 2].map(id => ({
       id, arena_block_id: id, type: 'Text', title: null, source_url: null, image_url: null,
       created_at: start, active: true, category_id: null, rank: null,
-      draft: { ...blank, creative_language: 'Answer ' + id }
+      draft: { why_effective: '', how_to_expand: '', integrate: null, integrate_specifics: '', creative_language: 'Answer ' + id }
     })),
     visual: [
       { uid: 'a', name: 'Color', icon: 0, ids: [1, 2], picks: [2, 1], rank: 1 },
@@ -35,7 +34,7 @@ test('version 1 storage and JSON preserve group order, shared pins, drafts and p
   assert.deepEqual(migrated.pinGroups.map(group => group.prioritizedPinIds), [[2, 1], [2]])
   const { pinReflections } = getReflectionState(migrated)
   assert.deepEqual(pinReflections.map(item => item.pin.id), [2, 1])
-  assert.equal(pinReflections[0].draft.creative_language, 'Answer 2')
+  assert.deepEqual(pinReflections[0].draft, original.pins[1].draft)
   assert.equal(pinReflections[0].category, 'Color · Shape')
 
   await restore({ version: 1, weeks: [original] })

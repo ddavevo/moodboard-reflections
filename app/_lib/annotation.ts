@@ -1,33 +1,33 @@
 /**
- * Reflection answers
+ * Pin reflection answers
  *
- * Defines the questions a pin must have answered before the user can continue.
- *
- * Inputs:
- * - isReflectionComplete takes an Annotation with three written answers and an integration decision.
- *
- * Outputs:
- * - blank supplies initial values. isReflectionComplete returns true when the answers are ready.
- * - A yes decision also requires details about how to use the idea.
- *
- * Used by:
- * - ReflectOnPin, ReflectionReviewAndPractice, store.ts and reflection actions
+ * Inputs: A saved or editable draft, including earlier four-question reflections.
+ * Outputs: The backup schema, empty two-question draft and completion check.
+ * Used by: history, store, reflection actions, ReflectOnPin and ReflectionReviewAndPractice.
+ * Storage: The editor saves the draft on its pin through savePinReflection.
  */
-export type Annotation = {
-  creative_language: string
-  why_effective: string
-  how_to_expand: string
-  integrate: 0 | 1 | null
-  integrate_specifics: string
-}
+import { z } from 'zod'
 
-export const blank: Annotation = {
-  creative_language: '', why_effective: '', how_to_expand: '',
-  integrate: null, integrate_specifics: ''
-}
+const pinReflection = z.object({
+  observation: z.string(),
+  contributingFactors: z.string()
+})
 
-export function isReflectionComplete(pinReflection: Annotation) {
-  return Boolean(pinReflection.creative_language.trim() && pinReflection.why_effective.trim() &&
-    pinReflection.how_to_expand.trim() && (pinReflection.integrate === 0 ||
-      (pinReflection.integrate === 1 && pinReflection.integrate_specifics.trim())))
+const legacyAnnotation = z.object({
+  creative_language: z.string(),
+  why_effective: z.string(),
+  how_to_expand: z.string(),
+  integrate: z.union([z.literal(0), z.literal(1), z.null()]),
+  integrate_specifics: z.string()
+})
+
+export const annotation = z.union([pinReflection, legacyAnnotation])
+export type Annotation = z.infer<typeof annotation>
+export const blank: z.infer<typeof pinReflection> = { observation: '', contributingFactors: '' }
+
+export function isReflectionComplete(draft: Annotation) {
+  if ('observation' in draft) return Boolean(draft.observation.trim() && draft.contributingFactors.trim())
+  return Boolean(draft.creative_language.trim() && draft.why_effective.trim() &&
+    draft.how_to_expand.trim() && (draft.integrate === 0 ||
+      (draft.integrate === 1 && draft.integrate_specifics.trim())))
 }

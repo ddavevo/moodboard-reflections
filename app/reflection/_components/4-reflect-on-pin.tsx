@@ -31,6 +31,11 @@ import { PinPreview } from '../../_components/pin-preview'
 import { navigateReflection, savePinReflection } from '../_lib/actions'
 
 const questions = [
+  ['observation', 'What stands out to you?'],
+  ['contributingFactors', 'What factors contribute to that?']
+] as const
+
+const legacyQuestions = [
   ['creative_language','What is the creative language or decision?'],
   ['why_effective','Why is it effective or not effective?'],
   ['how_to_expand','How could the idea be expanded or improved?']
@@ -152,8 +157,11 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
         {src && <div className="mt-3 line-clamp-2">{title}</div>}
         {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
       </div>
-      <fieldset disabled={leaving} onKeyDown={navigateFields} className="flex min-w-0 flex-col gap-4">
-        {questions.map(([field,label])=><label key={field}>{label}
+      <fieldset disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="flex min-w-0 flex-col gap-4">
+        {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
+          <textarea required rows={5} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
+        </label>) : <>
+        {legacyQuestions.map(([field,label])=><label key={field}>{label}
           <textarea required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
         </label>)}
         <fieldset>
@@ -168,6 +176,7 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
           <textarea required rows={2} value={draft.integrate_specifics}
             onChange={e=>onEdit({integrate_specifics:e.target.value})}/>
         </label>}
+        </>}
       </fieldset>
     </div>
   )

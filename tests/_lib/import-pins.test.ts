@@ -8,7 +8,7 @@ import { blank } from '../../app/_lib/annotation.ts'
 test('weekly imports isolate saves and preserve existing pin references',async t=>{
   const start = '2026-12-07'
   const week = emptyWeek(start)
-  const draft = {...blank,creative_language:'a'}
+  const draft = {...blank,observation:'a'}
   week.pins = [5,1].map((arena_block_id,i)=>({id:43-i,arena_block_id,draft,active:true,
     type:'Image',title:null,created_at:start,category_id:null,priorityRank:null,source_url:null,image_url:null}))
   await db.weeks.add(week)

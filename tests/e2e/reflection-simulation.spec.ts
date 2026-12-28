@@ -125,7 +125,6 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await expect(p.getByText(/Pin 1 of 1/)).toBeVisible()
  await expect(p.getByRole('heading',{name:'Motion · Rhythm'})).toBeVisible()
  for (const field of await p.locator('main textarea').all()) await field.fill('Test observation')
- await p.getByLabel('No',{exact:true}).check()
  await btn(p,'Next').click()
  await p.locator('main textarea').fill('I noticed recurring shapes')
  if (retry) {
