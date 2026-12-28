@@ -78,7 +78,7 @@ function Contents({ board }: { board: SortingBoard }) {
       <>
         <h2>{dialog.count} {dialog.count === 1 ? 'pin is' : 'pins are'} still ungrouped</h2>
         <p>
-          These pins will stay on the board and skip narrowing.
+          These pins will appear under Ungrouped for individual reflection.
         </p>
 
         <button onClick={() => board.show(null)}>

@@ -8,7 +8,7 @@
  * - weeklyTakeaway: The weekly text from the saved record or practice run.
  *
  * Sends out:
- * - Renders the recap and links to individual pins.
+ * - Renders the recap, group reflections by UID and individual pins including ungrouped drafts.
  *
  * Used by:
  * - WeeklyBoard and ReflectionReviewAndPractice
@@ -17,8 +17,13 @@ import type { getReflectionState } from '../../_lib/store'
 import { PinPreview } from '../../_components/pin-preview'
 
 export function ReflectionSummary({reflectionState,weeklyTakeaway}:{
-  reflectionState:Pick<ReturnType<typeof getReflectionState>,'pinReflections'|'prioritizedGroups'>, weeklyTakeaway:string
+  reflectionState:Pick<ReturnType<typeof getReflectionState>,'pinReflections'|'prioritizedGroups'|'groupReflections'>, weeklyTakeaway:string
 }) {
+  const sections = reflectionState.prioritizedGroups.map(group => ({
+    ...group, notes: reflectionState.pinReflections.filter(note => group.prioritizedPinIds.includes(note.pin.id)),
+    collective: group.prioritizedPinIds.length >= 2 ? reflectionState.groupReflections?.[group.uid] : undefined
+  }))
+  const ungrouped = reflectionState.pinReflections.filter(note => note.pin.category_id === 0)
   return <section className="recap py-10">
     <h2>My takeaway</h2>
     <div className="whitespace-pre-wrap text-xl leading-relaxed">{weeklyTakeaway}</div>
@@ -32,9 +37,13 @@ export function ReflectionSummary({reflectionState,weeklyTakeaway}:{
         </li>)}
     </ul>
     </>}
-    {reflectionState.prioritizedGroups.map(category=><section key={category.id}>
+    {[...sections, ...(ungrouped.length ? [{id:0, name:'Ungrouped', notes:ungrouped, collective:undefined}] : [])].map(category=><section key={category.id}>
       <h2>{category.name}</h2>
-      {reflectionState.pinReflections.filter(reflection=>category.pins.some(pinRecord=>pinRecord.id===reflection.pin.id && pinRecord.priorityRank)).map(({pin,draft})=>{
+      {category.collective && <dl className="whitespace-pre-wrap mb-6">
+        <dt>What do you notice when looking at these together?</dt><dd>{category.collective.observation}</dd>
+        <dt>How do these references approach it differently?</dt><dd>{category.collective.differences}</dd>
+      </dl>}
+      {category.notes.map(({pin,draft})=>{
         const src = pin.image_url
         const title = pin.title || pin.type
         return <article key={pin.id} id={pin.category_id===category.id?'pin-'+pin.id:undefined} className="grid gap-7 border-t border-stone-200 py-7 sm:grid-cols-2">

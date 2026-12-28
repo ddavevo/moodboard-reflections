@@ -34,6 +34,12 @@ for (const week of weeks) {
   const lines = ['[All weeks](README.md)', '', '# Week of ' + week.start, '', status, '',
     '## Weekly takeaway', '', cell(week.weeklyTakeaway), '']
   if (!count) lines.push('No pin reflections saved yet.', '')
+  for (const [uid, draft] of Object.entries(week.groupReflections ?? {})) {
+    const name = groups.find(group => group.uid === uid)?.name || uid
+    lines.push('## Group · ' + cell(name), '', '| Question | Answer |', '| --- | --- |',
+      '| What do you notice when looking at these together? | ' + cell(draft.observation) + ' |',
+      '| How do these references approach it differently? | ' + cell(draft.differences) + ' |', '')
+  }
   for (const pin of week.pins) {
     const draft = pin.draft
     if (!draft) continue

@@ -80,3 +80,30 @@ main:not(.reflection) .recap {padding-top:0}
 main:not(.reflection) .recap > h2:first-child {margin-top:0}
 
 .pin-import button {border:0;padding:2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+/* Step 4 keeps the reference, individual answers and group editor side by side. */
+.binder-layout {display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.binder {position:sticky;top:16px;max-height:90dvh;overflow:auto;border-right:1px solid #deded7;padding-right:14px}
+.binder section {margin-bottom:22px}
+.reflection .binder button {display:grid;width:100%;grid-template-columns:32px minmax(0,1fr) 14px;align-items:center;gap:9px;padding:5px 7px;text-align:left;border:0}
+.binder button[aria-current] {background:#e7e9de}
+.binder img,.binder svg {width:32px;height:32px;object-fit:cover}
+.binder svg {padding:5px;background:#f0efe9;border-radius:5px}
+.binder button span:first-child {text-align:center}
+.comparison {display:grid;grid-template-columns:58% minmax(0,1fr);gap:4%;align-items:start;overflow-wrap:anywhere}
+.comparison fieldset {position:sticky;top:20px}
+.comparison article {display:grid;grid-template-columns:46% minmax(0,1fr);gap:16px 5%;align-items:start;border-top:1px solid #deded7;padding:20px 0}
+.comparison dt {color:#686961;font-size:13px}
+.comparison dd {white-space:pre-wrap;margin:4px 0 16px;font-size:15px}
+.reflection .comparison button {width:100%;min-width:0;padding:0;border:0}
+.comparison .col-span-full img {max-height:75dvh}
+@media(max-width:1050px){
+  .binder-layout {grid-template-columns:minmax(0,1fr)}
+  .binder {position:static;max-height:150px;border:1px solid #deded7;border-radius:7px;padding:10px}
+}
+@media(max-width:850px){
+  .comparison {display:block}
+  .comparison section {max-height:42dvh;overflow:auto;border-bottom:1px solid #deded7;margin-bottom:16px}
+  .comparison fieldset {position:static}
+  .comparison textarea {height:110px}
+}

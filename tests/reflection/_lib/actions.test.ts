@@ -38,3 +38,41 @@ test('only complete answers unlock the takeaway and late autosaves cannot overwr
   assert.equal(saved.weeklyTakeaway, 'Use contrast')
   assert.deepEqual(saved.pins[0].draft, { ...draft, integrate_specifics: '' })
 })
+
+test('group drafts survive backup and reordering while stale writes and incomplete takeaways are blocked', async () => {
+  const { saveGroupReflection } = await import('../../../app/reflection/_lib/actions.ts')
+  const { getReflectionState, restore, updateWeek } = await import('../../../app/_lib/store.ts')
+  const start = '2026-12-21'
+  const week = emptyWeek(start)
+  week.pins = [1,2].map(id=>({id, arena_block_id:id, type:'Text', title:null, created_at:start,
+    source_url:null, image_url:null, active:true, category_id:null, priorityRank:null,
+    draft:{observation:'Color', contributingFactors:'Light'}}))
+  week.pinGroups = ['a','b'].map((uid,i)=>({uid,name:uid,icon:i,priorityRank:i+1,pinIds:[1,2],prioritizedPinIds:[1,2]}))
+  const a = 'group-reflection:a'
+  const b = 'group-reflection:b'
+  week.savedScreen = a
+  await db.weeks.put(week)
+  const next = new FormData()
+  next.set('direction','next')
+  const first = {observation:'Rhythm\nRepeats',differences:'Spacing'}
+  assert.equal(await saveGroupReflection(start,a,first),true)
+  await navigateReflection(start,a,next)
+  assert.equal((await db.weeks.get(start))?.savedScreen,b)
+  assert.equal(await saveGroupReflection(start,a,{...first,observation:'Late'}),false)
+  const partial = {observation:'Light',differences:'  '}
+  await saveGroupReflection(start,b,partial)
+  await navigateReflection(start,b,next)
+  assert.equal((await db.weeks.get(start))?.savedScreen,b)
+  await updateWeek(start, record=>{
+    record.pinGroups!.reverse()[0].name = 'Renamed'
+    record.savedScreen = 'takeaway'
+  })
+  await restore(JSON.parse(JSON.stringify({version:2,weeks:[await db.weeks.get(start)]})))
+  const saved = (await db.weeks.get(start))!
+  assert.deepEqual(saved.groupReflections,{a:first,b:partial})
+  assert.equal(getReflectionState(saved).currentScreen,b)
+  assert.ok(await completeReflection(start,'Too early'))
+  assert.equal(await saveGroupReflection(start,b,{...partial,differences:'Shadow'}),true)
+  await navigateReflection(start,b,next)
+  assert.equal((await db.weeks.get(start))?.savedScreen,'takeaway')
+})

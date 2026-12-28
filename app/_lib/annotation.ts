@@ -1,10 +1,10 @@
 /**
- * Pin reflection answers
+ * Pin and group reflection answers
  *
  * Inputs: A saved or editable draft, including earlier four-question reflections.
  * Outputs: The backup schema, empty two-question draft and completion check.
  * Used by: history, store, reflection actions, ReflectOnPin and ReflectionReviewAndPractice.
- * Storage: The editor saves the draft on its pin through savePinReflection.
+ * Storage: The editor saves the draft on its pin or by group UID on the week.
  */
 import { z } from 'zod'
 
@@ -30,4 +30,14 @@ export function isReflectionComplete(draft: Annotation) {
   return Boolean(draft.creative_language.trim() && draft.why_effective.trim() &&
     draft.how_to_expand.trim() && (draft.integrate === 0 ||
       (draft.integrate === 1 && draft.integrate_specifics.trim())))
+}
+
+export const groupReflection = z.object({
+  observation: z.string(),
+  differences: z.string()
+})
+export type GroupReflectionDraft = z.infer<typeof groupReflection>
+
+export function isGroupReflectionComplete(draft: GroupReflectionDraft) {
+  return Boolean(draft.observation.trim() && draft.differences.trim())
 }

@@ -21,7 +21,7 @@ test('a shared pin has one pin reflection after restore and loses priority when 
     return saved
   }
   const reflectionState=getReflectionState(await read())
-  assert.equal(reflectionState.pinReflections.length,1)
+  assert.deepEqual(reflectionState.pinReflections.map(item=>item.category),['Color · Motion','Ungrouped'])
   assert.equal(reflectionState.pinReflections[0].category,'Color · Motion')
   assert.equal(reflectionState.currentScreen,'annotate:1')
   assert.equal(await savePinReflection(start,reflectionState.currentScreen,{...blank,observation:'Rhythm'}),true)

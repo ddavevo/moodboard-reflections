@@ -49,6 +49,6 @@ export function SimulationReview({boardUrl}:{boardUrl:string}) {
   if (!simulation) return null
   const {pins,categories,weekLabel,weeklyTakeaway,reflectionState} = simulation
   return <ReflectionReviewAndPractice pinGroups={simulation.pinGroups} boardUrl={boardUrl+'&simulation=true'} weekLabel={weekLabel}
-    pins={pins} categories={categories} initialTakeaway={weeklyTakeaway}
+    pins={pins} categories={categories} initialTakeaway={weeklyTakeaway} initialGroupReflections={reflectionState.groupReflections}
     drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection=>[pinReflection.pin.id,pinReflection.draft]))}/>
 }
