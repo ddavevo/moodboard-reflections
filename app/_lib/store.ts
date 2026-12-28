@@ -214,9 +214,9 @@ export function getGroupPrioritiesAndReflections(
   }))).filter((reflection, i, list) => list.findIndex(item => item.key === reflection.key) === i)
     .map(pinReflection => ({ ...pinReflection, category: prioritizedGroups.filter(pinGroup => pinGroup.prioritizedPinIds.includes(pinReflection.pin.id)).map(pinGroup => pinGroup.name).join(' · ') }))
 
-  // Only pins outside every group are ungrouped. Older completed weeks may have no such notes.
+  // Keep existing ungrouped notes available when reviewing older completed weeks.
   const grouped = new Set(pinGroups.flatMap(group => group.pinIds))
-  const ungrouped = pins.filter(pin => !grouped.has(pin.id) && (!completed || pin.draft))
+  const ungrouped = pins.filter(pin => completed && pin.draft && !grouped.has(pin.id))
     .map(pin => ({ pin: { ...pin, category_id: 0, priorityRank: null }, category: 'Ungrouped',
       key: 'annotate:' + pin.id, draft: pin.draft ?? blank }))
   pinReflections.push(...ungrouped)
@@ -241,7 +241,7 @@ export function getGroupPrioritiesAndReflections(
       name: group.name, items, draft, repeated: false, complete: isGroupReflectionComplete(draft)
     } : null
     return { name: group.name, uid: group.uid, items, collective }
-  })
+  }).filter(section => section.items.length > 0)
   if (ungrouped.length) binder.push({ name: 'Ungrouped', uid: '', items: ungrouped.map(item => pinEntry(item, '')), collective: null })
   const destinations = binder.flatMap(section => section.collective ? [...section.items, section.collective] : section.items)
   return { groups, prioritizedGroups, pinReflections, binder, destinations }

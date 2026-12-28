@@ -20,6 +20,7 @@ test('binder flushes direct jumps, shares answers and restores collective writin
   const binder = page.getByRole('navigation',{name:'Reflection binder'})
   const groups = binder.getByText('Reflect on group')
   await expect(groups).toHaveCount(2)
+  await expect(binder).not.toContainText('Reference 4')
   const fields = page.locator('main textarea')
   async function answer(value:string) {
     await fields.first().fill(value)
@@ -52,9 +53,6 @@ test('binder flushes direct jumps, shares answers and restores collective writin
   await click('Exit')
   await click('Resume reflection')
   await expect(fields.first()).toHaveValue('Different')
-  await click('Next')
-  await expect(page.locator('h1')).toHaveText('Ungrouped')
-  await answer('Fourth')
   await click('Next')
   await page.locator('#answer').fill('Takeaway')
   await click('Complete week')

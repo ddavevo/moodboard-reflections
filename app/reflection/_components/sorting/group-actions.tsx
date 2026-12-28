@@ -78,7 +78,7 @@ function Contents({ board }: { board: SortingBoard }) {
       <>
         <h2>{dialog.count} {dialog.count === 1 ? 'pin is' : 'pins are'} still ungrouped</h2>
         <p>
-          These pins will appear under Ungrouped for individual reflection.
+          Only pins you prioritize in a group will appear in reflection.
         </p>
 
         <button onClick={() => board.show(null)}>
