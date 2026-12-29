@@ -80,7 +80,37 @@ function selectionProblem(editor: HTMLElement, range: Range | null) {
   return ''
 }
 
-function dropRange(editor: HTMLElement, x: number, y: number) {
+// Edits can split a single word across adjacent text nodes. Measure the whole
+// run without normalizing the DOM, which would change the browser's selection.
+function snapToWordBoundary(range: Range) {
+  const { startContainer, startOffset } = range
+  const node = startContainer instanceof Text ? startContainer : startContainer.childNodes[startOffset]
+  if (!(node instanceof Text)) return
+
+  let first = node
+  let offset = startContainer === node ? startOffset : 0
+  while (first.previousSibling instanceof Text) {
+    first = first.previousSibling
+    offset += first.length
+  }
+
+  const words = /[\p{L}\p{M}\p{N}_]+(?:['’‐‑-][\p{L}\p{M}\p{N}_]+)*/gu
+  for (const match of first.wholeText.matchAll(words)) {
+    const start = match.index
+    const end = start + match[0].length
+    if (offset <= start) return
+    if (offset >= end) continue
+    let position = offset - start < end - offset ? start : end
+    while (position > first.length && first.nextSibling instanceof Text) {
+      position -= first.length
+      first = first.nextSibling
+    }
+    range.setStart(first, position)
+    return
+  }
+}
+
+function dropRange(editor: HTMLElement, x: number, y: number, movingPhrase: boolean) {
   const point = document.caretPositionFromPoint?.(x, y)
   const range = point ? document.createRange() : document.caretRangeFromPoint?.(x, y)
   if (!range) return
@@ -92,6 +122,7 @@ function dropRange(editor: HTMLElement, x: number, y: number) {
     if (x < rect.left + rect.width / 2) range.setStartBefore(block)
     else range.setStartAfter(block)
   }
+  if (movingPhrase) snapToWordBoundary(range)
   range.collapse(true)
   return range
 }
@@ -170,7 +201,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
 
   function showDropCaret(editor: HTMLElement, x: number, y: number) {
     const caret = dropCaretRef.current
-    const range = dropRange(editor, x, y)
+    const range = dropRange(editor, x, y, draggedRef.current instanceof HTMLElement)
     if (!caret || !range) return hideDropCaret()
 
     // A collapsed range between non-editable marks can have no rectangle.
@@ -392,15 +423,18 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
         event.preventDefault()
         draggedRef.current = null
         const editor = event.currentTarget
-        const range = dropRange(editor, event.clientX, event.clientY)
+        const range = dropRange(editor, event.clientX, event.clientY, item instanceof HTMLElement)
         if (!(item instanceof HTMLElement)) return insert(item, range)
         if (!range || busy || readOnly || !editor.contains(item)) return
         // A live range follows the destination as the source is removed.
         const source = document.createRange()
         source.selectNode(item)
         if (source.isPointInRange(range.startContainer, range.startOffset)) return
-        const previous = item.previousSibling
-        const next = item.nextSibling
+        // Inserting at a text edge can leave an empty node before or after the mark.
+        let previous = item.previousSibling
+        let next = item.nextSibling
+        while (previous instanceof Text && !previous.length) previous = previous.previousSibling
+        while (next instanceof Text && !next.length) next = next.nextSibling
         if (next instanceof Text && next.data.startsWith(' ') &&
             (!previous || previous.textContent?.endsWith(' '))) next.deleteData(0, 1)
         else if (!next && previous instanceof Text && previous.data.endsWith(' ')) {

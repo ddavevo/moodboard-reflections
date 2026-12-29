@@ -154,6 +154,26 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
   await wording.press('Enter')
   await expect(blocks).toHaveCount(0)
   await expect(editor).toHaveText('Try ! today.')
+
+  await editor.fill('Explore typography.')
+  await editor.evaluate(e => getSelection()!.collapse(e.firstChild, 0))
+  await editor.press('ArrowRight')
+  await editor.press('ArrowLeft')
+  await click('Insert Movement')
+  const word = await editor.evaluate(e => {
+    const text = e.lastChild as Text
+    const range = document.createRange()
+    range.setStart(text, text.data.indexOf('typography'))
+    range.setEnd(text, text.data.indexOf('.'))
+    return range.getBoundingClientRect().toJSON()
+  })
+  await blocks.hover()
+  await page.mouse.down()
+  await page.mouse.move(word.x + word.width * 0.75, word.y + word.height / 2, {steps:12})
+  await expect(caret).toBeVisible()
+  expect(Math.abs((await caret.boundingBox())!.x - word.right)).toBeLessThan(3)
+  await page.mouse.up()
+  expect(await editor.textContent()).toBe('Explore typography Movement.')
 })
 
 test('link selected writing to multiple reflections and mention at the caret', async ({page}) => {
