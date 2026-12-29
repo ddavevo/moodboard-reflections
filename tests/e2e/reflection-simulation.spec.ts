@@ -137,7 +137,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await expect(reflections).toContainText('Motion · Rhythm')
  await reflections.locator('summary').click()
  await reflections.getByLabel('Concept name (optional)').fill('Pulse')
- await p.locator('main textarea').fill('I noticed recurring shapes')
+ await p.locator('#answer').fill('I noticed recurring shapes')
  if (retry) {
    await p.evaluate(()=>{
      Object.defineProperty(sessionStorage,'setItem',{configurable:true,value:()=>{throw new Error('Full')}})

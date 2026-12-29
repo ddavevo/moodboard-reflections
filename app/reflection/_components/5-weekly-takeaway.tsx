@@ -32,6 +32,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
 import type { TakeawayDraft } from '../../_lib/history'
 import { ReflectionPanel, type Destinations } from './reflection-panel'
+import { TakeawayEditor } from './takeaway-editor'
 import { steps } from '../_lib/steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
@@ -143,10 +144,8 @@ export function TakeawayFields({
         readOnly={readOnly} onChangeConcepts={concepts => onEdit({ ...draft, concepts })} />
       <div className="takeaway-writing">
         <p>Step 5 of 5 · Weekly takeaway</p>
-        <h1><label htmlFor="answer">{steps[4].hint}</label></h1>
-        <textarea id="answer" autoComplete="off" rows={8} required value={draft.text} disabled={busy || readOnly}
-          className="w-full flex-1 rounded-lg border border-stone-300 bg-white p-5 text-lg"
-          onChange={event => onEdit({ ...draft, text: event.target.value })} />
+        <h1 id="takeaway-prompt">{steps[4].hint}</h1>
+        <TakeawayEditor draft={draft} busy={busy} readOnly={readOnly} onEdit={onEdit} />
       </div>
     </section>
   );

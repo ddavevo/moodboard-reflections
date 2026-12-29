@@ -105,7 +105,7 @@ test('binder flushes direct jumps, shares answers and restores collective writin
   await expect(cards).toHaveCount(5)
   await expect(panel).toContainText('Negative space')
   await expect(panel).toContainText('Cadence')
-  await expect(page.locator('#answer')).toBeDisabled()
+  await expect(page.locator('#answer')).toHaveAttribute('aria-readonly','true')
   await click('Notes')
   await groups.first().click()
   await expect(fields.first()).toBeDisabled()

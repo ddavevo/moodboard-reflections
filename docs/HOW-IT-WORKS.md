@@ -7,7 +7,7 @@ Start with one question. **When I type a takeaway, where does the text go?** Fol
 1. [Reflection](../app/reflection/page.tsx) reads the URL. For `/reflection?week=2026-12-23`, `monday(week)` gives `2026-12-21`. That string, called `weekStart`, identifies the record to load.
 2. `useLiveQuery` watches the browser database. Once the record arrives, `currentWeek` holds the week. The page takes `weeklyTakeaway` from it and passes `initialDraft={getTakeawayDraft(weeklyTakeaway)}` to [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx).
 3. `useState(initialDraft)` gives the editor its starting `draft`. Change the writing or a concept name and `draft` can differ from the saved takeaway. React uses `key={weekStart}` to start a fresh editor when the week changes.
-4. `TakeawayFields` calls `onEdit` with the full writing and concepts. The parent updates `draft` immediately. Each edit restarts a 300 ms timer.
+4. [TakeawayEditor](../app/reflection/_components/takeaway-editor.tsx) starts with plain text and inline blocks from [getSegments](../app/reflection/_lib/takeaway.ts). Each input produces a new text and range snapshot through `getWriting`. The editor calls the `onEdit` callback from `TakeawayFields` with the full draft, including concept names. The parent updates `draft` immediately. Each edit restarts a 300 ms timer.
 5. After the pause, `saveWeeklyTakeaway(weekStart, value)` checks the screen and writes `weekRecord.weeklyTakeaway` through [updateWeek](../app/_lib/store.ts). A successful write updates the live query. An older save response cannot replace the latest status because the editor checks `versionRef`.
 
 ```text
