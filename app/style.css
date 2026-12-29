@@ -65,7 +65,7 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .takeaway-writing,.reflection-panel {display:flex;flex-direction:column;min-width:0;gap:16px}
 .takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
 .takeaway-editor {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:16rem;max-height:max(16rem,calc(100dvh - 450px));overflow:auto;cursor:text}
-.takeaway-editor mark {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
+.takeaway-editor mark, .reflection-drag-preview {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
 .takeaway-tools button {min-width:0;padding:7px 12px}
 .reflection-panel .reflection-choice {text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
 .reflection-choice[aria-pressed=true] {border-color:#647953;background:#eff1e9}
@@ -76,23 +76,28 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-card {position:relative}
 .reflection-card + .reflection-card {margin-top:10px}
 .reflection-card:has(.insert-reflection) summary {padding-right:52px}
+.reflection-drag-preview {position:fixed;top:0;left:-100vw;pointer-events:none;max-width:min(260px,80vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reflection-card summary[draggable=true] {cursor:grab}
 .reflection-card summary img {pointer-events:none}
 .reflection-panel button {min-width:0;padding:8px 12px}
 .reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;font-size:21px;line-height:1;background:white}
 .takeaway-editor mark {cursor:pointer}
-.takeaway-editor mark .mark {font-size:.72em;margin-right:4px}
+/* The surrounding editable paragraph can still supply proofing underlines. */
+.takeaway-editor mark::spelling-error,
+.takeaway-editor mark span::spelling-error {text-decoration:none}
+.takeaway-editor mark::grammar-error,
+.takeaway-editor mark span::grammar-error {text-decoration:none}
+.takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {background:white;box-shadow:inset 0 0 0 1px #29252466}
+.takeaway-editor mark .mark, .reflection-drag-preview .mark {font-size:.72em;margin-right:4px}
 .reflection-symbol .mark {font-size:11px;margin-right:4px}
 .reflection-symbol:last-of-type .mark {margin-right:6px}
 .takeaway-editor mark:focus,.takeaway-editor mark:focus-within {outline:2px solid #647953;outline-offset:1px}
 .takeaway-editor mark span {outline:none;cursor:text}
 .reflection-list details[open] {border-color:#939b87}
-.reflection-list summary {display:grid;grid-template-columns:60px 1fr 10px;gap:12px;padding:15px;align-items:center;cursor:pointer;list-style:none;border-radius:10px}
+.reflection-list summary {display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:15px;align-items:center;cursor:pointer;list-style:none;border-radius:10px}
 .reflection-list summary::-webkit-details-marker {display:none}
 .reflection-list summary:hover,.reflection-list details[open] summary {background:#eff1e9}
-.reflection-list summary::after {content:"";width:7px;height:7px;border:solid #686961;border-width:0 1px 1px 0;transform:rotate(45deg)}
-.reflection-list details[open] summary::after {transform:rotate(225deg)}
-.reflection-excerpt {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:5px}
+.reflection-excerpt {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:5px}
 .concept-hint {display:block;margin-top:8px;font-size:12px;color:#536346}
 .reflection-list details[open] .concept-hint,.reflection-list details[open] .reflection-excerpt {display:none}
 .reflection-list dl {padding:15px}

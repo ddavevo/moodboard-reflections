@@ -1,7 +1,7 @@
 /**
  * TakeawayEditor — Step 5 writing surface
  *
- * Receives: binder supplies group colors and icons for linked phrases. draft with writing, concepts and optional phrases. busy and readOnly lock editing.
+ * Receives: binder supplies pin tints and group icons. draft with writing, concepts and optional phrases. busy and readOnly lock editing.
  * Manages: editorRef points to the browser-owned writing surface. initialRef seeds it once.
  * The browser keeps the selection, composition and native undo history across autosaves.
  * caretRef remembers the last writing position. draggedRef holds a reflection insertion or an existing phrase element.
@@ -13,6 +13,7 @@
  * Sends out: onPick opens the panel. ref exposes insert, link, unlink, cancel and drag actions. onInspect selects a phrase.
  * onEdit receives a full draft after an input event.
  * Saves through: TakeawayFields forwards changes to WeeklyTakeaway or temporary practice state.
+ * ReflectionPanel also uses showGroups to style the drag preview.
  * Used by: TakeawayFields in active reflection, review and practice.
  */
 'use client'
@@ -45,25 +46,34 @@ function createBlock(id: string, text: string) {
 
 // The browser owns the editable DOM. Keep the same empty, colored shapes as
 // Step 4's Mark so copying and measuring the phrase only includes its wording.
-function showGroups(block: HTMLElement, groups: ReturnType<typeof getReflectionGroups>) {
-  const title = groups.length ? groups.map(group => group.name).join(' · ') : 'Show supporting reflections'
+export function showGroups(block: HTMLElement, binder: Binder, reflections: ReflectionReference[]) {
+  const linkedGroups = reflections.filter(item => item.kind === 'group')
+  const hasGroup = linkedGroups.length > 0
+  const groups = getReflectionGroups(binder, hasGroup ? linkedGroups : reflections)
+  const source = !hasGroup ? 'Pin' : linkedGroups.length === reflections.length ? 'Group' : 'Pin and group'
+  const title = [source, ...groups.map(group => group.name)].join(' · ')
   const icons = groups.map(group => group.icon).join(',')
   if (block.dataset.icons === icons && block.title === title) return
   block.dataset.icons = icons
   block.title = title
   block.querySelectorAll('.mark').forEach(mark => mark.remove())
+  block.toggleAttribute('data-has-group', hasGroup)
+  if (hasGroup) {
+    block.style.background = ''
+    block.prepend(...groups.map(({icon}) => {
+      const mark = document.createElement('i')
+      mark.className = 'mark f' + icon % 8
+      mark.style.setProperty('--tone', colors[icon >> 3])
+      mark.setAttribute('role', 'img')
+      mark.setAttribute('aria-label', iconName(icon))
+      return mark
+    }))
+    return
+  }
   const tones = groups.map(({icon}) => colors[icon >> 3])
   block.style.background = tones.length > 1
     ? 'linear-gradient(105deg, ' + tones.map(color => color + '21').join(', ') + ')'
     : tones.length ? tones[0] + '21' : ''
-  block.prepend(...groups.map(({icon}, index) => {
-    const mark = document.createElement('i')
-    mark.className = 'mark f' + icon % 8
-    mark.style.setProperty('--tone', tones[index])
-    mark.setAttribute('role', 'img')
-    mark.setAttribute('aria-label', iconName(icon))
-    return mark
-  }))
 }
 
 function blockAt(target: EventTarget | null) {
@@ -181,7 +191,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
       block.draggable = !busy && !readOnly && !block.querySelector('span')
       const phrase = draft.linkedPhrases?.find(item => item.id === block.dataset.phrase)
       if (!phrase) continue
-      showGroups(block, getReflectionGroups(binder, phrase.reflections))
+      showGroups(block, binder, phrase.reflections)
       if (phrase.wordingMode !== 'automatic' || block.querySelector('span')) continue
       const wording = draft.text.slice(phrase.start, phrase.end)
       if (block.lastChild && block.textContent !== wording) block.lastChild.textContent = wording
@@ -215,7 +225,10 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
       const neighbor = next ?? previous
       if (neighbor) {
         range.selectNodeContents(neighbor)
-        const lines = Array.from(range.getClientRects())
+        // Include the padding when previewing a drop next to a linked phrase.
+        const lines = Array.from(neighbor instanceof HTMLElement && neighbor.matches('mark')
+          ? neighbor.getClientRects()
+          : range.getClientRects())
         rect = (next ? lines[0] : lines.at(-1)) ?? rect
         left = next ? rect.left : rect.right
       }

@@ -10,6 +10,7 @@
  * - binder: Step 4 entries and group icons for cards and picker results.
  *
  * Manages:
+ * - A temporary mark previews the proposed wording above the pointer during drag start.
  * - ReflectionPicker tracks its own query and selected reflections. Panel query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. popupRef tracks the floating controls.
  *
  * Sends out:
@@ -22,6 +23,7 @@
  * Used by:
  * - Reflection and ReflectionReviewAndPractice through TakeawayFields.
  */
+import { showGroups } from './takeaway-editor'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { PinPreview } from '../../_components/pin-preview'
 import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
@@ -249,6 +251,15 @@ export function ReflectionPanel({
                   if (!canInsert) return event.preventDefault()
                   event.dataTransfer.effectAllowed = 'copy'
                   event.dataTransfer.setData('application/x-reflection', key)
+                  const preview = document.createElement('mark')
+                  preview.className = 'reflection-drag-preview'
+                  preview.textContent = item.wording
+                  preview.setAttribute('aria-hidden', 'true')
+                  showGroups(preview, binder, [reflection])
+                  document.body.append(preview)
+                  // Keep the drop caret clear while the browser captures the phrase.
+                  event.dataTransfer.setDragImage(preview, 0, preview.offsetHeight + 18)
+                  requestAnimationFrame(() => preview.remove())
                   onDrag(item)
                 }}
                 onDragEnd={() => onDrag(null)}>

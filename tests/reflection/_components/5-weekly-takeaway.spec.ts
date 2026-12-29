@@ -80,9 +80,28 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
   await click('Resume reflection')
   const editor = page.locator('#answer')
+  await page.setViewportSize({width:1131,height:699})
   const cards = page.locator('.reflection-card summary')
+  const excerpt = cards.locator('.reflection-excerpt')
+  await expect(excerpt).toHaveCSS('white-space','nowrap')
+  await expect(excerpt).toHaveCSS('text-overflow','ellipsis')
+  expect(await cards.evaluate(card => getComputedStyle(card,'::after').content)).toBe('none')
   const blocks = editor.locator('mark')
-  if (browserName === 'chromium') await cards.dragTo(editor)
+  if (browserName === 'chromium') {
+    await page.evaluate(() => {
+      const capture = DataTransfer.prototype.setDragImage
+      DataTransfer.prototype.setDragImage = function(element, x, y) {
+        DataTransfer.prototype.setDragImage = capture
+        document.body.dataset.previewText = element.textContent ?? ''
+        document.body.dataset.previewGap = String(y - element.getBoundingClientRect().height)
+        capture.call(this, element, x, y)
+      }
+    })
+    await cards.dragTo(editor)
+    await expect(page.locator('body')).toHaveAttribute('data-preview-text', 'A small shift in the…')
+    expect(Number(await page.locator('body').getAttribute('data-preview-gap'))).toBeGreaterThan(0)
+    await expect(page.locator('.reflection-drag-preview')).toHaveCount(0)
+  }
   else await click('Insert A small shift in the…')
   await expect(blocks).toHaveText('A small shift in the…')
   await cards.click()
@@ -99,6 +118,13 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
   await blocks.first().dblclick()
   const wording = page.getByLabel('Phrase wording')
   await expect(wording).toHaveJSProperty('spellcheck', false)
+  for (const target of [blocks.first(), wording]) {
+    for (const pseudo of ['::spelling-error', '::grammar-error']) {
+      const decoration = await target.evaluate((element, selector) =>
+        getComputedStyle(element, selector).textDecorationLine, pseudo)
+      expect(decoration).toBe('none')
+    }
+  }
   await wording.fill('Playful rhythm')
   await wording.press('Enter')
   await expect(blocks).toHaveText(['Playful rhythm','Movement'])
@@ -213,7 +239,9 @@ test('link selected writing to multiple reflections and mention at the caret', a
   await choose('Visual voice')
   await click('Link selection')
   await expect(block).toHaveText('expressive')
-  // Both references are in the same group, so only one symbol belongs here.
+  await expect(block).toHaveAttribute('title','Pin and group · Type')
+  await expect(block).not.toHaveCSS('box-shadow','none')
+  // Only the directly linked group contributes an icon.
   await expect(block.locator('.mark')).toHaveCount(1)
   await expect(block.locator('.mark')).toHaveAttribute('aria-label','Blue square')
   expect(await editor.textContent()).toBe(text)
@@ -228,6 +256,10 @@ test('link selected writing to multiple reflections and mention at the caret', a
   await click('Edit link')
   await choose('Contrast')
   await click('Update link')
+  await expect(block).toHaveAttribute('title','Group · Type')
+  await expect(block).toHaveCSS('border-radius','5px')
+  await expect(block).toHaveCSS('background-color','rgb(255, 255, 255)')
+  await expect(block.locator('.mark')).toHaveCount(1)
   await expect(page.locator('.phrase-popup .reflection-card')).toHaveCount(1)
   await click('Edit link')
   await choose('Visual voice')
@@ -242,6 +274,11 @@ test('link selected writing to multiple reflections and mention at the caret', a
   await search.fill('Rhythm')
   await search.press('Enter')
   await expect(block).toHaveText('Rhythm')
+  await expect(block).toHaveAttribute('title','Pin · Type')
+  await expect(block).toHaveCSS('box-shadow','none')
+  await expect(block).toHaveCSS('border-radius','5px')
+  await expect(block.locator('.mark')).toHaveCount(0)
+  await expect(block).not.toHaveCSS('background-color','rgb(255, 255, 255)')
   expect(await editor.textContent()).toBe('Try Rhythm')
   await editor.evaluate(e => getSelection()!.selectAllChildren(e))
   await click('Link text')
