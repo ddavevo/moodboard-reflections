@@ -20,7 +20,7 @@ test('only complete answers unlock the takeaway and late autosaves cannot overwr
   next.set('direction', 'next')
   await navigateReflection(start, screen, next)
   assert.equal((await db.weeks.get(start))?.savedScreen, screen)
-  assert.equal(await saveWeeklyTakeaway(start, 'Too early'), false)
+  assert.equal(await saveWeeklyTakeaway(start, { text: 'Too early', concepts: [] }), false)
 
   const draft = {
     creative_language: 'Contrast', why_effective: 'Clear hierarchy',
@@ -30,12 +30,12 @@ test('only complete answers unlock the takeaway and late autosaves cannot overwr
   await navigateReflection(start, screen, next)
   assert.equal((await db.weeks.get(start))?.savedScreen, 'takeaway')
   assert.equal(await savePinReflection(start, screen, blank), false)
-  assert.ok(await completeReflection(start, '   '))
+  assert.ok(await completeReflection(start, { text: '   ', concepts: [] }))
   assert.equal((await db.weeks.get(start))?.completedAt, null)
-  assert.equal(await completeReflection(start, 'Use contrast'), null)
+  assert.equal(await completeReflection(start, { text: 'Use contrast', concepts: [] }), null)
   const saved = await db.weeks.get(start)
   assert.ok(saved?.completedAt)
-  assert.equal(saved.weeklyTakeaway, 'Use contrast')
+  assert.deepEqual(saved.weeklyTakeaway, { text: 'Use contrast', concepts: [] })
   assert.deepEqual(saved.pins[0].draft, { ...draft, integrate_specifics: '' })
 })
 
@@ -75,7 +75,7 @@ test('group drafts survive backup and reordering while stale writes and incomple
   const saved = (await db.weeks.get(start))!
   assert.deepEqual(saved.groupReflections,{a:first,b:partial})
   assert.equal(getReflectionState(saved).currentScreen,b)
-  assert.ok(await completeReflection(start,'Too early'))
+  assert.ok(await completeReflection(start, { text: 'Too early', concepts: [] }))
   assert.equal(await saveGroupReflection(start,b,{...partial,differences:'Shadow'}),true)
   await navigateReflection(start,b,next)
   assert.equal((await db.weeks.get(start))?.savedScreen,'takeaway')

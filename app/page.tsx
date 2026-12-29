@@ -21,6 +21,7 @@
  * - Next.js at /
  */
 'use client'
+import { getTakeawayDraft } from './_lib/history'
 
 import { use } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -77,7 +78,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
   const pins = getActivePins(currentWeek)
 
   return (
-    <WeeklyBoard {...props} pins={pins} reflectionState={completed ? getReflectionState(currentWeek) : null} weeklyTakeaway={weeklyTakeaway}
+    <WeeklyBoard {...props} pins={pins} reflectionState={completed ? getReflectionState(currentWeek) : null} weeklyTakeaway={getTakeawayDraft(weeklyTakeaway).text}
       pinImport={!completed &&
       <PinImport key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
 

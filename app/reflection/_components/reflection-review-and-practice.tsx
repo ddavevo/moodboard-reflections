@@ -7,10 +7,10 @@
  * Receives:
  * - boardUrl: Return URL. weekLabel: Display label. simulation: Optional practice mode flag.
  * - pins and categories: Starting items and categories. pinGroups: Optional board groups.
- * - initialGroupReflections: Answers by UID, copied into local groupReflections. initialTakeaway: Starting takeaway. drafts: Answers keyed by pin ID.
+ * - initialGroupReflections: Answers by UID, copied into local groupReflections. initialDraft: Starting takeaway. drafts: Answers keyed by pin ID.
  *
  * Manages:
- * - pinGroups, drafts and text hold working copies. currentScreen identifies the screen.
+ * - pinGroups, drafts and the weekly draft hold working copies. currentScreen identifies the screen.
  * - result tracks opening the summary or a storage error.
  *
  * Sends out:
@@ -25,7 +25,7 @@
  */
 'use client'
 
-import type { Group } from '../../_lib/history'
+import type { Group, TakeawayDraft } from '../../_lib/history'
 import { SortPins } from './1-sort-pins'
 import { PrioritizeGroups } from './2-prioritize-groups'
 import { useState } from 'react'
@@ -39,13 +39,12 @@ import { ReflectFields } from './4-reflect-on-pin'
 import { PrioritizePins } from './3-prioritize-pins'
 
 import { TakeawayFields } from './5-weekly-takeaway'
-import { WeekThumbnails } from './week-thumbnails'
 
 type State = ReturnType<typeof getReflectionState>
 type Props = Pick<State, 'pins' | 'categories'> & {
   boardUrl: string, weekLabel: string, simulation?: boolean, pinGroups?: Group[],
   initialGroupReflections?: Record<string, GroupReflectionDraft>
-  initialTakeaway: string, drafts: Record<number, Annotation>
+  initialDraft: TakeawayDraft, drafts: Record<number, Annotation>
 }
 
 export function ReflectionReviewAndPractice(props: Props) {
@@ -55,7 +54,7 @@ export function ReflectionReviewAndPractice(props: Props) {
 
   const [groupReflections, setGroupReflections] = useState(props.initialGroupReflections ?? {})
   const [drafts, setDrafts] = useState(props.drafts)
-  const [text, setText] = useState(props.initialTakeaway)
+  const [draft, setDraft] = useState(props.initialDraft)
   const router = useRouter()
   const [result, setResult] = useState<'opening' | 'storage-error' | null>(null)
   const [currentScreen, go] = useState(simulation ? 'studio' : 'categories')
@@ -83,13 +82,13 @@ export function ReflectionReviewAndPractice(props: Props) {
     step === 0 ? true :
       step === 1 && prioritizedGroups.some(pinGroup => !pinGroup.name) ? true :
         step <= 2 ? !isValidSelection(prioritizedItems.length, prioritizationLimit) :
-          entry ? !entry.complete : step === 4 && !text.trim()
+          entry ? !entry.complete : step === 4 && !draft.text.trim()
   )
 
   function finishSimulation() {
     try {
       sessionStorage.setItem('simulation:v2:' + boardUrl, JSON.stringify({
-        weekLabel, weeklyTakeaway: text, pins, categories, pinGroups, reflectionState: { pinReflections, prioritizedGroups, groupReflections }
+        weekLabel, weeklyTakeaway: draft, pins, categories, pinGroups, reflectionState: { pinReflections, prioritizedGroups, groupReflections }
       }))
     } catch {
       setResult('storage-error')
@@ -121,11 +120,11 @@ export function ReflectionReviewAndPractice(props: Props) {
       <button onClick={finishSimulation}>Retry opening on board</button>
       <a className="ml-4" href={boardUrl}>Back to Board</a>
     </div>}
-    <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={text} />
+    <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={draft.text} />
   </main>
 
   return <main className={simulation && step === 0 ? 'reflection flex h-dvh flex-col' :
-    entry ? 'reflection mx-auto min-h-dvh max-w-[1600px] px-[3vw] py-8' : 'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
+    entry || currentScreen === 'takeaway' ? 'reflection mx-auto min-h-dvh max-w-[1600px] px-[3vw] py-8' : 'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
     <div className="flex items-center justify-between gap-4 px-4">
       <div><strong>{simulation ? 'Simulation · Nothing is saved' : 'Review reflection · Read only'}</strong><p>{weekLabel}</p></div>
       <div className="flex flex-wrap justify-end gap-x-5 gap-y-2 py-3">
@@ -155,9 +154,7 @@ export function ReflectionReviewAndPractice(props: Props) {
               : <ReflectFields key={currentScreen} item={entry} number={noteIndex + 1} total={pinVisits.length}
                   src={entry.pin.image_url} leaving={!simulation} draft={entry.draft}
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
-          </div> : <TakeawayFields text={text} busy={!simulation} onEdit={setText}>
-            <WeekThumbnails reflectionState={reflectionState} />
-          </TakeawayFields>}
+          </div> : <TakeawayFields draft={draft} binder={binder} readOnly={!simulation} onEdit={setDraft} />}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
         <button className="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>

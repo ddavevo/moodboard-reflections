@@ -5,24 +5,24 @@ Start with one question. **When I type a takeaway, where does the text go?** Fol
 ## Follow one edit
 
 1. [Reflection](../app/reflection/page.tsx) reads the URL. For `/reflection?week=2026-12-23`, `monday(week)` gives `2026-12-21`. That string, called `weekStart`, identifies the record to load.
-2. `useLiveQuery` watches the browser database. Once the record arrives, `currentWeek` holds the week. The page takes `weeklyTakeaway` from it and passes `initialTakeaway={weeklyTakeaway}` to [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx).
-3. `useState(initialTakeaway)` gives the editor its starting `text`. Type a letter and `text` can differ from the saved takeaway. React uses `key={weekStart}` to start a fresh editor when the week changes.
-4. `TakeawayFields` calls `onEdit(event.target.value)`. The parent updates `text` immediately. Each edit restarts a 300 ms timer.
+2. `useLiveQuery` watches the browser database. Once the record arrives, `currentWeek` holds the week. The page takes `weeklyTakeaway` from it and passes `initialDraft={getTakeawayDraft(weeklyTakeaway)}` to [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx).
+3. `useState(initialDraft)` gives the editor its starting `draft`. Change the writing or a concept name and `draft` can differ from the saved takeaway. React uses `key={weekStart}` to start a fresh editor when the week changes.
+4. [TakeawayEditor](../app/reflection/_components/takeaway-editor.tsx) starts with plain text and inline blocks from [getSegments](../app/reflection/_lib/takeaway.ts). Each input produces a new text and range snapshot through `getWriting`. The editor calls the `onEdit` callback from `TakeawayFields` with the full draft, including concept names. The parent updates `draft` immediately. Each edit restarts a 300 ms timer.
 5. After the pause, `saveWeeklyTakeaway(weekStart, value)` checks the screen and writes `weekRecord.weeklyTakeaway` through [updateWeek](../app/_lib/store.ts). A successful write updates the live query. An older save response cannot replace the latest status because the editor checks `versionRef`.
 
 ```text
 Reflection
-  ↓ initialTakeaway
-WeeklyTakeaway → text and onEdit → TakeawayFields
+  ↓ initialDraft
+WeeklyTakeaway → draft and onEdit → TakeawayFields
   ↑                                      │
-  └──────────── onEdit(new text) ────────┘
+  └──────────── onEdit(nextDraft) ────────┘
   ↓ after 300 ms
 saveWeeklyTakeaway → updateWeek → db.weeks
                                     ↓
 Reflection ←────────────────── useLiveQuery
 ```
 
-**How to read a prop** In `initialTakeaway={weeklyTakeaway}`, the left side is the child's name and the braces contain the parent's expression. In `onEdit={onEdit}`, the value is a function. The child can call it later. Content between opening and closing tags becomes `children`, here the week's thumbnails.
+**How to read a prop** In `initialDraft={getTakeawayDraft(weeklyTakeaway)}`, the left side is the child's name and the braces contain the parent's expression. In `onEdit={onEdit}`, the value is a function. The child can call it later.
 
 ## Follow a pin from import to summary
 
@@ -41,6 +41,11 @@ ReflectionSummary ← completeReflection ← WeeklyTakeaway ← ReflectOnPin
 - **Choose.** Clicking a group calls `onToggleGroupPriority(i + 1)` in [PrioritizeGroups](../app/reflection/_components/2-prioritize-groups.tsx). Reflection puts the number into a form field named `pick`. [togglePriority](../app/reflection/_lib/actions.ts) updates group ranks. On the next step, PrioritizePins sends a pin ID through `onTogglePinPriority` and the same action updates that group's `prioritizedPinIds`.
 - **ReflectOnPin.** The binder displays each group’s sorting icon beside its name. If two groups pick the same pin, `getGroupPrioritiesAndReflections` creates one note with both names. ReflectOnPin saves both answers on that pin after 300 ms of inactivity or before navigation. Partial drafts can be saved and resumed. Next requires both answers. Earlier drafts keep their original prompts and completion rules. `moveReflection` follows priority order, reopens shared answers for editing each time a pin appears and visits a collective draft after each group with at least two prioritized pins. Live and practice reflections skip ungrouped pins. Completed weeks still show existing ungrouped notes.
 - **Binder.** A direct jump saves even a partial answer. Shared rows open the same draft in their own group context. Group answers live on the week by UID, so sorting and renaming preserve them. Only eligible groups contribute to completion. The last Next returns to any unfinished answer before opening the takeaway. Review opens saved answers read-only. Practice keeps its own copies.
+- **Your reflections.** Step 5 shows Step 4 answers beside the writing field. On narrow screens, writing comes first and the reflections appear below it. Shared pins appear once with their group names. Search matches concept names, group names, pin titles and answers. Expand a card to name a concept. Clear the field to remove its name. The writing and concepts save together without changing Step 4. Completion still requires writing. Practice keeps names in the tab’s simulation result.
+- **Insert a reflection.** Your reflections lists groups first, followed by individual pins. Drag a card into the writing or choose + to insert at the last caret position. If the caret is inside a word, + inserts at the nearer end of the word. A tie puts the phrase after the word. A compact preview above the pointer shows the linked phrase and leaves the drop caret visible. When the writing ends with a linked phrase, the typing caret appears just beyond its edge. Choose **+ Name concept** on an unnamed card to open it and start typing a name. Each new phrase starts with the concept name or the first five words of the first answer. Longer unnamed answers get an ellipsis. Inserted phrases follow the concept name as you type. Clearing the name restores the abbreviated answer. Editing one phrase makes its wording independent. Escape cancels the edit and restores its previous behavior. Linking words you wrote always preserves them.
+- **Inspect and edit.** Pin-only phrases have a tinted background without icons. Phrases linked to groups have a white background, a thin outline and icons for the directly linked groups, even when they also link to pins. Reflection cards and search results retain the group icons from Step 4. Click a phrase or focus it and press Enter to open its supporting reflections beside the writing. The sidebar stays visible. Press Escape or click outside to close the popup. Drag a linked phrase to reposition it in the writing. Dropping inside a word moves the phrase to the nearest end of that word. A green caret previews the position. Double-click or press F2 to edit in place. Linked phrases hide spelling and grammar underlines, including during edits. Regular writing keeps the browser’s proofing settings. Enter commits the wording, Escape restores it, and clearing the wording removes the phrase. Unlink keeps the writing. Review allows inspection only.
+- **Link existing writing.** Select unlinked words in one paragraph. Choose Link text or press Ctrl+K (⌘K on Mac). Search and select one or more reflections, then choose Link selection. Escape cancels and restores the selection. To revise the sources, click the phrase and choose Edit link. Clearing the last source offers Unlink.
+- **Mention.** Choose @ Mention or type @ at the start of the writing or after whitespace. Search, then click a result or press Enter for the first match. Inserting replaces a typed @ with the linked wording. Cancel keeps the literal @.
 - **Finish.** `completeReflection` checks the notes and takeaway, records `completedAt` and the page opens the summary. Regular edits through `updateWeek` skip completed weeks.
 
 ## Where to look when something surprises you

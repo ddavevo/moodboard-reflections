@@ -122,14 +122,26 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await p.locator('[name=pick]').first().click()
  await btn(p,'Next').click()
  }
- await expect(p.getByText(/Pin 1 of 3/)).toBeVisible()
+ await expect(p.getByText(/Pin 1 of 2/)).toBeVisible()
  await expect(p.getByRole('heading',{name:'Motion · Rhythm'})).toBeVisible()
- for (let i=0;i<3;i++) {
-   await expect(p.getByText('Pin '+(i+1)+' of 3',{exact:false})).toBeVisible()
-   for (const field of await p.locator('main textarea').all()) await field.fill('Test observation')
+ for (let i=0;i<2;i++) {
+   await expect(p.getByText('Pin '+(i+1)+' of 2',{exact:false})).toBeVisible()
+   for (const field of await p.locator('main textarea').all()) {
+     if (i === 0) await field.fill('Test observation')
+     else await expect(field).toHaveValue('Test observation')
+   }
    await btn(p,'Next').click()
  }
- await p.locator('main textarea').fill('I noticed recurring shapes')
+ const reflections = p.getByRole('complementary',{name:'Your reflections'}).locator('details')
+ await expect(reflections).toHaveCount(1)
+ await expect(reflections).toContainText('Motion · Rhythm')
+ await reflections.locator('summary').click()
+ await reflections.getByLabel('Concept name (optional)').fill('Pulse')
+ await p.locator('#answer').fill('I noticed recurring shapes')
+ await p.locator('#answer').evaluate(e=>getSelection()!.setBaseAndExtent(e.firstChild!,10,e.firstChild!,26))
+ await btn(p,'Link text').click()
+ await p.getByRole('button',{name:/Pulse/}).click()
+ await btn(p,'Link selection').click()
  if (retry) {
    await p.evaluate(()=>{
      Object.defineProperty(sessionStorage,'setItem',{configurable:true,value:()=>{throw new Error('Full')}})
@@ -147,7 +159,11 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
    const key=Object.keys(sessionStorage).find(k=>k.startsWith('simulation:'))!
    return JSON.parse(sessionStorage.getItem(key)!)
  })
- expect(summary.reflectionState.pinReflections).toHaveLength(3)
+ expect(summary.reflectionState.pinReflections).toHaveLength(1)
  expect(summary.reflectionState.prioritizedGroups).toHaveLength(2)
+ expect(summary.weeklyTakeaway.concepts).toEqual([{reflection:{kind:'pin',pinId:1},name:'Pulse'}])
+ expect(summary.weeklyTakeaway.linkedPhrases).toEqual([
+   {id:expect.any(String),wordingMode:'custom',start:10,end:26,reflections:[{kind:'pin',pinId:1}]}
+ ])
  expect(summary.pins).toHaveLength(3)
 })

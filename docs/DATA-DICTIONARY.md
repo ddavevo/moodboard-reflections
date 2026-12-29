@@ -31,10 +31,13 @@ Version 2 automatically converts version 1 IndexedDB records and imports version
 | Week field | Type | Meaning |
 | --- | --- | --- |
 | `start` | string | Monday in YYYY-MM-DD form. [week.ts](../app/_lib/week.ts) uses Los Angeles calendar days. |
-| `groupReflections` | optional record keyed by group UID | Each draft stores `observation` and `differences` as strings. Both need non-whitespace text for completion. |
+| `groupReflections` | optional record keyed by group UID | Each draft stores `observation` and `differences` as strings. Both need non-whitespace text for completion. Step 5 displays groups first without changing saved priorities. |
 | `savedScreen` | string or null | Resume bookmark, initially null. Examples include `sort`, `categories`, `pins:abc`, `annotate:17`, `annotate:17:abc` (shared pin in a later group), `group-reflection:abc` and `takeaway`. |
 | `completedAt` | ISO timestamp or null | Set by `completeReflection` when the week is complete. |
-| `weeklyTakeaway` | string | Weekly text, initially empty. |
+| `weeklyTakeaway` | TakeawayDraft or earlier string | New weeks start with empty `text` and an empty `concepts` array. `getTakeawayDraft` reads earlier strings as writing without names. |
+| `linkedPhrases` | optional array | Each phrase has a unique `id`, inclusive `start`, exclusive `end` and one or more distinct `reflections`. Offsets count UTF-16 code units in `text`. Ranges must be ordered, nonempty, within the writing and free of overlaps or split surrogate pairs. Each insertion gets a new ID. For + insertions, offsets reflect the final placement at a word boundary. The drag preview, typing caret and drop caret are temporary and add no characters to the writing. Moving a phrase recalculates offsets and keeps its ID, references and wording mode. The optional `wordingMode` is `automatic` for insertions and `custom` for edited or selected words. Older phrases without a mode keep their text. Automatic wording follows the first reflection until that source is removed, which makes the phrase custom. Unlinking removes only the range and references. Updating the supporting reflections keeps the same phrase ID and spelling. Removing the final reflection unlinks the phrase. A group reference selects the white background and group icons. Pin-only references select the tinted background. Group icons and tints come from the binder at display time and are never stored in the phrase. |
+| `concepts` | array | Each entry has a nonblank `name` and a `reflection` reference. One name per reflection per week. Opening the name field creates no entry. |
+| `reflection` | ReflectionReference | A pin uses `kind: "pin"` and `pinId`. A group uses `kind: "group"` and `groupUid`. Shared pin visits use the same ID. |
 | `pins` | stored pin[] | Includes inactive pins so a returning block can keep its draft. |
 | `pinGroups?` | Group[] | Groups in board order. A pin may appear in several. |
 | `layout?` | Layout | View settings and pin positions. |
@@ -68,6 +71,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | `pins`, `categories` | Active stored pins and the week's category list. |
 | `groups`, `prioritizedGroups` | Groups with their pin objects attached, then only ranked groups in priority order. |
 | `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
+| `reflections` | Step 5 cards derived from binder destinations in order, excluding repeated pin visits. Each card has a key, group flag, group context, pins and question/answer pairs. The search query and card expansion are temporary. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
 | `savedScreen`, `currentScreen` | Stored bookmark and the screen the current choices allow. |
 | `currentGroupIndex`, `currentGroup` | Zero-based position in `prioritizedGroups` and the corresponding group. Outside pin selection these are −1 and undefined. |
@@ -86,7 +90,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 ## Names along a save
 
 ```text
-weekly text    currentWeek.weeklyTakeaway → initialTakeaway → text → saveWeeklyTakeaway → weekRecord.weeklyTakeaway
+weekly draft   currentWeek.weeklyTakeaway → initialDraft → draft → saveWeeklyTakeaway → weekRecord.weeklyTakeaway
 pin answers    pin.draft → item.draft → draft → savePinReflection → stored pin.draft
 group members  board group.members → group.pinIds → weekRecord.pinGroups → reflectionState.groups[].pins
 ```

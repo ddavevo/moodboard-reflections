@@ -7,7 +7,7 @@
  * - backup.parse accepts a versioned object containing an array of weeks.
  *
  * Outputs:
- * - Exports Pin, Group, Layout and Week types. The backup schema rejects invalid records and
+ * - Exports record types and reads weekly text, concepts and linked phrases as a TakeawayDraft. The backup schema rejects invalid records and
  *   duplicate week dates before a restore can overwrite local data.
  *
  * Used by:
@@ -60,11 +60,61 @@ const layout = z.object({
 })
 
 export type Layout = z.infer<typeof layout>
+const reflectionReference = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('pin'), pinId: id }),
+  z.object({ kind: z.literal('group'), groupUid: z.string().min(1) })
+])
+
+export type ReflectionReference = z.infer<typeof reflectionReference>
+
+export function reflectionKey(reflection: ReflectionReference) {
+  return reflection.kind === 'pin' ? 'pin:' + reflection.pinId : 'group:' + reflection.groupUid
+}
+
+const concept = z.object({ reflection: reflectionReference, name: z.string().trim().min(1) })
+const linkedPhrase = z.object({
+  id: z.string().min(1),
+  start: z.int().nonnegative(),
+  end: z.int().positive(),
+  wordingMode: z.enum(['automatic', 'custom']).optional(),
+  reflections: z.array(reflectionReference).min(1).refine(items =>
+    new Set(items.map(reflectionKey)).size === items.length)
+})
+
+export type LinkedPhrase = z.infer<typeof linkedPhrase>
+
+const takeaway = z.object({
+  linkedPhrases: z.array(linkedPhrase).optional(),
+  text: z.string(),
+  concepts: z.array(concept).refine(names =>
+    new Set(names.map(item => reflectionKey(item.reflection))).size === names.length)
+}).refine(({ text, linkedPhrases = [] }) => {
+  const ids = new Set<string>()
+  // Offsets use JS string indices. Never split a surrogate pair.
+  const splitsCharacter = (offset: number) =>
+    /[\uD800-\uDBFF]/.test(text.charAt(offset - 1)) && /[\uDC00-\uDFFF]/.test(text.charAt(offset))
+  let previousEnd = 0
+  for (const { id, start, end } of linkedPhrases) {
+    if (ids.has(id) || start < previousEnd || start >= end || end > text.length ||
+        splitsCharacter(start) || splitsCharacter(end)) return false
+    ids.add(id)
+    previousEnd = end
+  }
+  return true
+})
+
+export type TakeawayDraft = z.infer<typeof takeaway>
+
+// Existing text-only weeks can be opened without rewriting the database.
+export function getTakeawayDraft(value: string | TakeawayDraft): TakeawayDraft {
+  return typeof value === 'string' ? { text: value, concepts: [] } : value
+}
+
 const week = z.object({
   start: z.iso.date().refine(day => monday(day) === day),
   savedScreen: z.string().nullable(),
   completedAt: z.iso.datetime().nullable(),
-  weeklyTakeaway: z.string(),
+  weeklyTakeaway: z.union([takeaway, z.string()]),
   pinGroups: z.array(group).optional(),
   groupReflections: z.record(z.string().min(1), groupReflection).optional(),
   layout: layout.optional(),

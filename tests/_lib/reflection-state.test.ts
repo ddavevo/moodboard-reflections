@@ -25,7 +25,7 @@ test('a shared pin has one pin reflection after restore and loses priority when 
   assert.equal(reflectionState.pinReflections[0].category,'Color · Motion')
   assert.equal(reflectionState.currentScreen,'annotate:1')
   assert.equal(await savePinReflection(start,reflectionState.currentScreen,{...blank,observation:'Rhythm'}),true)
-  assert.ok(await completeReflection(start,'Incomplete'))
+  assert.ok(await completeReflection(start, { text: 'Incomplete', concepts: [] }))
   await restore({version:2,weeks:[await read()]})
   assert.deepEqual(getReflectionState(await read()).pinReflections[0].draft,{...blank,observation:'Rhythm'})
   await importWeek(start,[week.pins[1]])

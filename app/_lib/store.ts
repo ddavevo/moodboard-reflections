@@ -50,7 +50,7 @@ export function emptyWeek(start: string): Week {
     start,
     savedScreen: null,
     completedAt: null,
-    weeklyTakeaway: '',
+    weeklyTakeaway: { text: '', concepts: [] },
     pins: [],
     categories: [{
       id: 1,

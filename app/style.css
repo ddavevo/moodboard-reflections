@@ -60,19 +60,66 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .recap dt {font-size:13px;color:#686961;margin-bottom:4px}
 .recap dd {white-space:pre-wrap;margin-bottom:18px}
 
+/* Step 5 keeps the prompt in place while the reflections scroll. */
+.takeaway-fields {display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:clamp(28px,4vw,72px)}
+.takeaway-writing,.reflection-panel {display:flex;flex-direction:column;min-width:0;gap:16px}
 .takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
-.week-thumbnails {display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:8px;margin-bottom:22px}
-.week-thumbnails::-webkit-scrollbar {display:none}
-.week-thumbnails figure {display:flex;flex-direction:column;flex:0 0 min(82%,300px);min-width:0;container-type:inline-size;scroll-snap-align:start}
-.pin-stack {display:grid;align-content:center;max-height:140px;flex:1;padding:18px 0 25px;background:#ebe9e4;border-radius:14px}
-.pin-row {display:flex;justify-content:center;isolation:isolate}
-.pin-thumb {width:min(31cqw,92px);aspect-ratio:1;box-shadow:0 2px 6px #26231a26;border:2px solid white;border-radius:9px;background:white;overflow:hidden}
-.pin-thumb + .pin-thumb {margin-left:max(-13cqw,-38px)}
-.pin-thumb:hover {z-index:7!important}
-.pin-thumb img,.pin-thumb .placeholder {height:100%;object-fit:cover;aspect-ratio:1}
-.pin-thumb .placeholder {display:block;font:12px/1.2 Georgia,serif;background:#fffdf6;padding:8px;overflow:hidden}
-.week-thumbnails figcaption {display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;overflow-wrap:anywhere}
-.week-thumbnails figcaption span {white-space:nowrap;color:#686961;font-size:12px}
+.takeaway-editor {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:16rem;max-height:max(16rem,calc(100dvh - 450px));overflow:auto;cursor:text}
+.takeaway-editor mark, .reflection-drag-preview {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
+.takeaway-tools button {min-width:0;padding:7px 12px}
+.reflection-panel .reflection-choice {text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
+.reflection-choice[aria-pressed=true] {border-color:#647953;background:#eff1e9}
+.reflection-panel h2 {font:26px/1.2 Georgia,serif;letter-spacing:-.035em}
+.reflection-panel input {cursor:text}
+.reflection-list {overflow-y:auto;max-height:max(280px,calc(100dvh - 360px));padding:2px;overflow-wrap:anywhere}
+.reflection-list details {background:white;border:1px solid #deded7;border-radius:10px}
+.reflection-card {position:relative}
+.reflection-card + .reflection-card {margin-top:10px}
+.reflection-card:has(.insert-reflection) summary {padding-right:52px}
+.reflection-drag-preview {position:fixed;top:0;left:-100vw;pointer-events:none;max-width:min(260px,80vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reflection-card summary[draggable=true] {cursor:grab}
+.reflection-card summary img {pointer-events:none}
+.reflection-panel button {min-width:0;padding:8px 12px}
+.reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;font-size:21px;line-height:1;background:white}
+.takeaway-editor mark {cursor:pointer}
+/* The surrounding editable paragraph can still supply proofing underlines. */
+.takeaway-editor mark::spelling-error,
+.takeaway-editor mark span::spelling-error {text-decoration:none}
+.takeaway-editor mark::grammar-error,
+.takeaway-editor mark span::grammar-error {text-decoration:none}
+.takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {background:white;box-shadow:inset 0 0 0 1px #29252466}
+.takeaway-editor mark .mark, .reflection-drag-preview .mark {font-size:.72em;margin-right:4px}
+.reflection-symbol .mark {font-size:11px;margin-right:4px}
+.reflection-symbol:last-of-type .mark {margin-right:6px}
+.takeaway-editor mark:focus,.takeaway-editor mark:focus-within {outline:2px solid #647953;outline-offset:1px}
+.takeaway-editor mark span {outline:none;cursor:text}
+.reflection-list details[open] {border-color:#939b87}
+.reflection-list summary {display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:15px;align-items:center;cursor:pointer;list-style:none;border-radius:10px}
+.reflection-list summary::-webkit-details-marker {display:none}
+.reflection-list summary:hover,.reflection-list details[open] summary {background:#eff1e9}
+.reflection-excerpt {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:5px}
+.name-concept {display:block;margin-top:8px;padding:5px 10px;background:white;border-color:#b9c5af;color:#425438;font-size:12px;font-weight:600;cursor:pointer}
+.reflection-list details[open] .name-concept,.reflection-list details[open] .reflection-excerpt {display:none}
+.reflection-list dl {padding:15px}
+.reflection-list dt {font-size:12px;color:#686961;margin-bottom:5px}
+.reflection-list dd {white-space:pre-wrap}
+.reflection-list dd + dt {margin-top:16px}
+.reflection-previews {display:flex;justify-content:center}
+.reflection-previews > span {flex:none;width:48px;border:2px solid white;border-radius:7px;box-shadow:0 1px 4px #25262025}
+.reflection-previews > span + span {margin-left:-40px;transform:rotate(6deg)}
+.reflection-previews img,.reflection-previews .placeholder {aspect-ratio:1;object-fit:cover}
+.reflection-previews .placeholder {font-size:10px;opacity:1;color:#686961;overflow:hidden}
+@media (max-width:760px) {
+  .takeaway-fields {display:flex;flex-direction:column;gap:22px}
+  .reflection-list {max-height:30dvh}
+  .takeaway-writing {order:-1;gap:12px}
+  .reflection-panel h2 {font-size:22px}
+  .reflection-panel > div:first-child {gap:8px}
+  .reflection-panel > div:first-child span {white-space:nowrap}
+  .takeaway-editor {min-height:12rem}
+  .reflection-card .insert-reflection {width:38px;height:38px;right:7px}
+  .takeaway-tools button {min-height:42px}
+}
 .week-views {display:inline-flex;gap:3px;padding:4px;margin-bottom:24px;background:#eeede8;border-radius:9px}
 .week-views a {padding:8px 17px;color:#575950;border-radius:6px}
 .week-views a[aria-current] {background:white;color:#252620;box-shadow:0 1px 3px #0002}
@@ -81,8 +128,8 @@ main:not(.reflection) .recap > h2:first-child {margin-top:0}
 
 .pin-import button {border:0;padding:2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 
-/* Step 4 keeps the reference, individual answers and group editor side by side. */
-:is(#visual-sorting, .binder) {
+/* Shared group symbols in sorting, the binder and the weekly takeaway. */
+:is(#visual-sorting, .binder, .takeaway-fields, .reflection-drag-preview) {
 .mark{display:inline-block;flex:none;width:1em;height:1em;background:var(--tone);vertical-align:middle;pointer-events:none}
 .f0{border-radius:15%}
 .f1{clip-path:polygon(50% 0,100% 97%,0 97%)}
@@ -93,6 +140,7 @@ main:not(.reflection) .recap > h2:first-child {margin-top:0}
 .f6{clip-path:polygon(50% 0,64% 33%,100% 36%,72% 61%,81% 98%,50% 77%,19% 98%,28% 61%,0 36%,36% 33%)}
 .f7{border-radius:100% 100% 0 0;transform:scaleY(.78)}
 }
+/* Step 4 keeps the reference, individual answers and group editor side by side. */
 .binder-layout {display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
 .binder {position:sticky;top:16px;max-height:90dvh;overflow:auto;border-right:1px solid #deded7;padding-right:14px}
 .binder section {margin-bottom:22px}
@@ -129,3 +177,21 @@ main:not(.reflection) .recap > h2:first-child {margin-top:0}
   .comparison fieldset {position:static}
   .comparison textarea {height:110px}
 }
+
+.takeaway-editor mark[draggable=true] {cursor:grab;user-select:none}
+.phrase-popup {position:fixed;z-index:50;width:min(390px,calc(100vw - 24px));overflow:auto;background:white;border:1px solid #deded7;border-radius:14px;padding:16px;box-shadow:0 8px 32px #29252424}
+.phrase-popup .reflection-panel {gap:10px}
+.phrase-popup .reflection-panel h2 {font-size:20px}
+.phrase-popup .reflection-list {max-height:none;overflow:visible}
+
+/* Paint the typing caret outside the non-editable phrase without adding text. */
+.takeaway-editor:focus[data-end-caret] {position:relative;caret-color:transparent}
+.takeaway-editor:focus[data-end-caret] mark:last-of-type::after {content:"";position:absolute;margin-left:5px;margin-top:.18em;height:1.25em;border-left:1px solid currentColor;pointer-events:none;animation:blink-caret 1s step-end infinite}
+@keyframes blink-caret {50% {visibility:hidden}}
+@media (prefers-reduced-motion:reduce) {
+  .takeaway-editor:focus[data-end-caret] mark:last-of-type::after {animation:none}
+}
+.takeaway-drop-caret {position:fixed;z-index:60;pointer-events:none;width:3px;transform:translateX(-50%);background:#18734b;border-radius:2px;box-shadow:0 0 0 1px white}
+.takeaway-drop-caret::before,.takeaway-drop-caret::after {content:"";position:absolute;left:-2px;width:7px;height:7px;border-radius:50%;background:inherit;box-shadow:0 0 0 1px white}
+.takeaway-drop-caret::before {top:-3px}
+.takeaway-drop-caret::after {bottom:-3px}

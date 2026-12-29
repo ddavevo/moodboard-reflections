@@ -5,7 +5,7 @@
  *
  * Inputs:
  * - weekStart identifies the week. currentScreen or expectedScreen identifies the step for a form event.
- * - togglePriority and navigateReflection read FormData. savePinReflection and saveGroupReflection take answers. saveWeeklyTakeaway and completeReflection take text.
+ * - togglePriority and navigateReflection read FormData. savePinReflection and saveGroupReflection take answers. saveWeeklyTakeaway and completeReflection take a draft containing writing and optional concept names.
  *
  * Outputs:
  * - startReflection opens the reflection. togglePriority changes group ranks or pin priorities. navigateReflection wraps moveReflection, which reports whether the bookmark changed.
@@ -17,6 +17,7 @@
  * Used by:
  * - Home, Reflection, ReflectOnPin and WeeklyTakeaway
  */
+import type { TakeawayDraft } from '../../_lib/history.ts'
 import { updateWeek, getReflectionState, getWeekGroups } from '../../_lib/store.ts'
 import { type GroupReflectionDraft, type Annotation } from '../../_lib/annotation.ts'
 
@@ -118,21 +119,21 @@ export function moveReflection(weekStart: string, expectedScreen: string, form: 
   })
 }
 
-export function saveWeeklyTakeaway(weekStart: string, text: string) {
+export function saveWeeklyTakeaway(weekStart: string, draft: TakeawayDraft) {
   return updateWeek(weekStart, weekRecord => {
     if (getReflectionState(weekRecord).currentScreen !== 'takeaway') return false
 
-    weekRecord.weeklyTakeaway = text
+    weekRecord.weeklyTakeaway = draft
     return true
   })
 }
 
-export async function completeReflection(weekStart: string, text: string) {
+export async function completeReflection(weekStart: string, draft: TakeawayDraft) {
   const done = await updateWeek(weekStart, weekRecord => {
     const { currentScreen, destinations } = getReflectionState(weekRecord)
-    if (currentScreen !== 'takeaway' || !destinations.length || !destinations.every(item => item.complete) || !text.trim()) return false
+    if (currentScreen !== 'takeaway' || !destinations.length || !destinations.every(item => item.complete) || !draft.text.trim()) return false
 
-    weekRecord.weeklyTakeaway = text
+    weekRecord.weeklyTakeaway = draft
     weekRecord.completedAt = new Date().toISOString()
     return true
   })
