@@ -6,7 +6,7 @@
  * Receives:
  * - weekStart: The Monday identifying the current week.
  * - initialTakeaway: The previously saved takeaway.
- * - children: The week's prioritized pin thumbnails supplied by the page.
+ * - children: The read-only panel of pin and group reflections.
  * - TakeawayFields receives text, busy, onEdit and children. TakeawayExit takes no props.
  *
  * Manages:
@@ -133,15 +133,15 @@ export function TakeawayFields(
   { text: string, busy: boolean, onEdit: (value: string) => void, children: React.ReactNode }) {
 
     return (
-    <section className="takeaway-fields my-auto py-7">
-      <p className="mb-5">Step 5 of 5 · Weekly takeaway</p>
-
+    <section className="takeaway-fields flex-1 py-7">
       {children}
-
-      <h1><label htmlFor="answer">{steps[4].hint}</label></h1>
-      <textarea id="answer" autoComplete="off" rows={4} required value={text} disabled={busy}
-        className="mt-5 w-full rounded-lg border border-stone-300 bg-white p-5 text-lg"
-        onChange={event => onEdit(event.target.value)} />
+      <div className="takeaway-writing">
+        <p>Step 5 of 5 · Weekly takeaway</p>
+        <h1><label htmlFor="answer">{steps[4].hint}</label></h1>
+        <textarea id="answer" autoComplete="off" rows={8} required value={text} disabled={busy}
+          className="w-full flex-1 rounded-lg border border-stone-300 bg-white p-5 text-lg"
+          onChange={event => onEdit(event.target.value)} />
+      </div>
     </section>
   );
 }

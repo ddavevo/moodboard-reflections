@@ -15,6 +15,7 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | A ranked choice for reflection | Prioritized, as in `prioritizedGroups` or `prioritizedPins` |
 | Written answers about one pin | Pin reflection, as in `pinReflection`. Use `draft` for the editable answers, `observation` for what stands out and `contributingFactors` for what produces that effect. |
 | Written answers comparing pins | Group reflection. Use `groupReflections` for drafts by group UID, `observation` for the relationship and `differences` for the approaches. |
+| Pin and group answers shown together in Step 5 | Your reflections, displayed by `ReflectionPanel`. A reflection includes all answers. `observation` is the first answer only. |
 | The final text for the whole week | `weeklyTakeaway` |
 | The recap of a completed week | `ReflectionSummary` |
 | Revisiting a completed week or trying the steps on temporary data | `ReflectionReviewAndPractice`. Review is read-only. Practice allows temporary edits. |

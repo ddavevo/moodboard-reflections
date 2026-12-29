@@ -39,7 +39,7 @@ import { ReflectFields } from './4-reflect-on-pin'
 import { PrioritizePins } from './3-prioritize-pins'
 
 import { TakeawayFields } from './5-weekly-takeaway'
-import { WeekThumbnails } from './week-thumbnails'
+import { ReflectionPanel } from './reflection-panel'
 
 type State = ReturnType<typeof getReflectionState>
 type Props = Pick<State, 'pins' | 'categories'> & {
@@ -125,7 +125,7 @@ export function ReflectionReviewAndPractice(props: Props) {
   </main>
 
   return <main className={simulation && step === 0 ? 'reflection flex h-dvh flex-col' :
-    entry ? 'reflection mx-auto min-h-dvh max-w-[1600px] px-[3vw] py-8' : 'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
+    entry || currentScreen === 'takeaway' ? 'reflection mx-auto min-h-dvh max-w-[1600px] px-[3vw] py-8' : 'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
     <div className="flex items-center justify-between gap-4 px-4">
       <div><strong>{simulation ? 'Simulation · Nothing is saved' : 'Review reflection · Read only'}</strong><p>{weekLabel}</p></div>
       <div className="flex flex-wrap justify-end gap-x-5 gap-y-2 py-3">
@@ -156,7 +156,7 @@ export function ReflectionReviewAndPractice(props: Props) {
                   src={entry.pin.image_url} leaving={!simulation} draft={entry.draft}
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
           </div> : <TakeawayFields text={text} busy={!simulation} onEdit={setText}>
-            <WeekThumbnails reflectionState={reflectionState} />
+            <ReflectionPanel destinations={destinations} />
           </TakeawayFields>}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
         <button className="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</button>

@@ -77,11 +77,13 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 
 ### 5. [WeeklyTakeaway, TakeawayFields and TakeawayExit](../app/reflection/_components/5-weekly-takeaway.tsx)
 
-- **WeeklyTakeaway** receives `weekStart` (Monday string), `initialTakeaway` (saved text) and `children` (thumbnail content). `text` is the working string, `status` the save message and `busy` the interaction lock. Refs `timerRef` and `versionRef` delay saves and reject stale feedback. Navigation calls `saveWeeklyTakeaway`, `navigateReflection` or `completeReflection` depending on the button.
+- **WeeklyTakeaway** receives `weekStart` (Monday string), `initialTakeaway` (saved text) and `children` (the read-only ReflectionPanel). `text` is the working string, `status` the save message and `busy` the interaction lock. Refs `timerRef` and `versionRef` delay saves and reject stale feedback. Navigation calls `saveWeeklyTakeaway`, `navigateReflection` or `completeReflection` depending on the button.
 - **TakeawayFields** receives `text` (string), `busy` (boolean), `children` (ReactNode) and `onEdit` (callback receiving the entire new string). The caller decides how to save.
 - **TakeawayExit** has no props. `ready` enables the header button once mounted. Its HTML `form` attribute connects it to the takeaway form.
 
-[WeekThumbnails](../app/reflection/_components/week-thumbnails.tsx) takes `reflectionState` containing `prioritizedGroups` and displays ranked pins. [ReflectionSummary](../app/reflection/_components/6-reflection-summary.tsx) takes `reflectionState` containing `prioritizedGroups`, `pinReflections` and optional `groupReflections`, plus `weeklyTakeaway` (string). Both derive their display from props.
+[ReflectionPanel](../app/reflection/_components/reflection-panel.tsx) receives `destinations` from the binder in active, practice and review modes. It skips repeated pin visits, displays PinPreview thumbnails and keeps the search `query` locally. Each card expands to show the reflection answers.
+
+[ReflectionSummary](../app/reflection/_components/6-reflection-summary.tsx) takes `reflectionState` containing `prioritizedGroups`, `pinReflections` and optional `groupReflections`, plus `weeklyTakeaway` (string). It derives its display from props.
 
 ## Sorting controls
 

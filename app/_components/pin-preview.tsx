@@ -14,7 +14,7 @@
  * - Renders an image or its title.
  *
  * Used by:
- * - WeeklyBoard, PrioritizeGroups, PrioritizePins, ReflectFields, WeekThumbnails and ReflectionSummary
+ * - WeeklyBoard, PrioritizeGroups, PrioritizePins, ReflectFields, ReflectionPanel and ReflectionSummary
  */
 'use client'
 import { useState } from 'react'

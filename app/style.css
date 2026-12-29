@@ -60,19 +60,39 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .recap dt {font-size:13px;color:#686961;margin-bottom:4px}
 .recap dd {white-space:pre-wrap;margin-bottom:18px}
 
+/* Step 5 keeps the prompt in place while the reflections scroll. */
+.takeaway-fields {display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:clamp(28px,4vw,72px)}
+.takeaway-writing,.reflection-panel {display:flex;flex-direction:column;min-width:0;gap:16px}
+.takeaway-writing {padding:clamp(0px,2vw,32px) 0}
 .takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
-.week-thumbnails {display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:8px;margin-bottom:22px}
-.week-thumbnails::-webkit-scrollbar {display:none}
-.week-thumbnails figure {display:flex;flex-direction:column;flex:0 0 min(82%,300px);min-width:0;container-type:inline-size;scroll-snap-align:start}
-.pin-stack {display:grid;align-content:center;max-height:140px;flex:1;padding:18px 0 25px;background:#ebe9e4;border-radius:14px}
-.pin-row {display:flex;justify-content:center;isolation:isolate}
-.pin-thumb {width:min(31cqw,92px);aspect-ratio:1;box-shadow:0 2px 6px #26231a26;border:2px solid white;border-radius:9px;background:white;overflow:hidden}
-.pin-thumb + .pin-thumb {margin-left:max(-13cqw,-38px)}
-.pin-thumb:hover {z-index:7!important}
-.pin-thumb img,.pin-thumb .placeholder {height:100%;object-fit:cover;aspect-ratio:1}
-.pin-thumb .placeholder {display:block;font:12px/1.2 Georgia,serif;background:#fffdf6;padding:8px;overflow:hidden}
-.week-thumbnails figcaption {display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;overflow-wrap:anywhere}
-.week-thumbnails figcaption span {white-space:nowrap;color:#686961;font-size:12px}
+.takeaway-writing textarea {line-height:1.65;resize:vertical}
+.reflection-panel h2 {font:26px/1.2 Georgia,serif;letter-spacing:-.035em}
+.reflection-panel input {cursor:text}
+.reflection-list {overflow-y:auto;max-height:max(280px,calc(100dvh - 360px));padding:2px;overflow-wrap:anywhere}
+.reflection-list details {background:white;border:1px solid #deded7;border-radius:10px}
+.reflection-list details + details {margin-top:10px}
+.reflection-list details[open] {border-color:#939b87}
+.reflection-list summary {display:grid;grid-template-columns:60px 1fr 10px;gap:12px;padding:15px;align-items:center;cursor:pointer;list-style:none;border-radius:10px}
+.reflection-list summary::-webkit-details-marker {display:none}
+.reflection-list summary:hover,.reflection-list details[open] summary {background:#eff1e9}
+.reflection-list summary::after {content:"";width:7px;height:7px;border:solid #686961;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.reflection-list details[open] summary::after {transform:rotate(225deg)}
+.reflection-excerpt {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:5px}
+.reflection-list details[open] .reflection-excerpt {display:none}
+.reflection-list dl {padding:15px}
+.reflection-list dt {font-size:12px;color:#686961;margin-bottom:5px}
+.reflection-list dd {white-space:pre-wrap}
+.reflection-list dd + dt {margin-top:16px}
+.reflection-previews {display:flex;justify-content:center}
+.reflection-previews > span {flex:none;width:48px;border:2px solid white;border-radius:7px;box-shadow:0 1px 4px #25262025}
+.reflection-previews > span + span {margin-left:-40px;transform:rotate(6deg)}
+.reflection-previews img,.reflection-previews .placeholder {aspect-ratio:1;object-fit:cover}
+.reflection-previews .placeholder {font-size:10px;opacity:1;color:#686961;overflow:hidden}
+@media (max-width:760px) {
+  .takeaway-fields {display:flex;flex-direction:column;gap:22px}
+  .reflection-list {max-height:30dvh}
+  .takeaway-writing {padding:0}
+}
 .week-views {display:inline-flex;gap:3px;padding:4px;margin-bottom:24px;background:#eeede8;border-radius:9px}
 .week-views a {padding:8px 17px;color:#575950;border-radius:6px}
 .week-views a[aria-current] {background:white;color:#252620;box-shadow:0 1px 3px #0002}
