@@ -34,6 +34,7 @@ export type EditorActions = {
 function createBlock(id: string, text: string) {
   const block = document.createElement('mark')
   block.contentEditable = 'false'
+  block.spellcheck = false
   block.tabIndex = 0
   block.setAttribute('role', 'button')
   block.title = 'Show supporting reflections'
@@ -367,6 +368,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     if (busy || readOnly || block.querySelector('span')) return
     const wording = document.createElement('span')
     wording.contentEditable = 'plaintext-only'
+    wording.spellcheck = false
     wording.tabIndex = 0
     wording.setAttribute('aria-label', 'Phrase wording')
     wording.textContent = block.textContent
