@@ -31,7 +31,7 @@ Version 2 automatically converts version 1 IndexedDB records and imports version
 | Week field | Type | Meaning |
 | --- | --- | --- |
 | `start` | string | Monday in YYYY-MM-DD form. [week.ts](../app/_lib/week.ts) uses Los Angeles calendar days. |
-| `groupReflections` | optional record keyed by group UID | Each draft stores `observation` and `differences` as strings. Both need non-whitespace text for completion. |
+| `groupReflections` | optional record keyed by group UID | Each draft stores `observation` and `differences` as strings. Both need non-whitespace text for completion. Step 5 displays groups first without changing saved priorities. |
 | `savedScreen` | string or null | Resume bookmark, initially null. Examples include `sort`, `categories`, `pins:abc`, `annotate:17`, `annotate:17:abc` (shared pin in a later group), `group-reflection:abc` and `takeaway`. |
 | `completedAt` | ISO timestamp or null | Set by `completeReflection` when the week is complete. |
 | `weeklyTakeaway` | TakeawayDraft or earlier string | New weeks start with empty `text` and an empty `concepts` array. `getTakeawayDraft` reads earlier strings as writing without names. |

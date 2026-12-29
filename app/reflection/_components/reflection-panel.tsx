@@ -1,7 +1,7 @@
 /**
  * ReflectionPanel — Step 5 reading companion
  *
- * Shows Step 4 answers in binder order beside the weekly writing space.
+ * Shows group reflections before pin reflections, keeping binder order within each type.
  *
  * Receives:
  * - picker opens a searchable list with temporary selections until onApply or onCancel.
@@ -226,6 +226,9 @@ export function ReflectionPanel({
       activePhrase ? activePhrase.reflections.some(item => reflectionKey(item) === key) :
       key === editingKey || [name, context, ...answers.map(([, answer]) => answer), ...pins.map(pin => pin.title)]
         .some(value => value?.toLowerCase().includes(search)))
+
+    // Only reorder the sidebar. The picker and supporting reflections keep binder order.
+    if (!activePhrase) reflections.sort((a, b) => Number(b.group) - Number(a.group))
 
     return <aside className="reflection-panel" aria-label={activePhrase ? 'Linked reflections' : 'Your reflections'}>
       <div className="flex items-center justify-between">

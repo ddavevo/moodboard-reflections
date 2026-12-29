@@ -251,6 +251,8 @@ test('link selected writing to multiple reflections and mention at the caret', a
   const block = editor.locator('mark')
   const search = page.getByRole('searchbox')
   const choose = (name:string)=>page.getByRole('button',{name:new RegExp(name)}).click()
+  await page.setViewportSize({width:1131,height:699})
+  await expect(page.locator('.reflection-card .reflection-excerpt')).toHaveText(['Visual voice','Contrast','Rhythm'])
   const groupCard = page.locator('.reflection-card summary').filter({hasText:'Visual voice'})
   const previewIcon = await groupCard.evaluate(card => {
     const dataTransfer = new DataTransfer()
