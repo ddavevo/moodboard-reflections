@@ -19,6 +19,7 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | Writing associated with one or more reflections | A linked phrase in `linkedPhrases`. Its wording comes from the matching range in `draft.text`. |
 | One piece of writing in the editor | A `Segment` holds text and optionally the phrase ID and reflection references. |
 | A reflection ready for insertion | `ReflectionInsert` pairs a stable `reflection` reference with the proposed `wording`. |
+| Choosing reflections beside the writing | `ReflectionPickerMode` distinguishes `mention` (insert), `link` (associate selected text) and `update` (change an existing association). |
 | The weekly writing, linked phrases and concept names | `weeklyTakeaway` on the week, `draft` while editing and `draft.text` for the writing alone |
 | Optional shorthand for one reflection | A concept has a `name` and a `reflection` identified by `pinId` or `groupUid` |
 | The recap of a completed week | `ReflectionSummary` |

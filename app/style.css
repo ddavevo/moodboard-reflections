@@ -67,6 +67,9 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
 .takeaway-editor {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:16rem;max-height:max(16rem,calc(100dvh - 450px));overflow:auto;cursor:text}
 .takeaway-editor mark {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
+.takeaway-tools button {min-width:0;padding:7px 12px}
+.reflection-panel .reflection-choice {text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
+.reflection-choice[aria-pressed=true] {border-color:#647953;background:#eff1e9}
 .reflection-panel h2 {font:26px/1.2 Georgia,serif;letter-spacing:-.035em}
 .reflection-panel input {cursor:text}
 .reflection-list {overflow-y:auto;max-height:max(280px,calc(100dvh - 360px));padding:2px;overflow-wrap:anywhere}

@@ -12,7 +12,7 @@
  * Manages:
  * - draft holds the writing and concepts. status reports autosave progress and busy guards
  *   navigation.
- * - TakeawayFields uses editorRef for insert and unlink, and activePhraseId for source inspection.
+ * - TakeawayFields uses editorRef for insert and unlink, activePhraseId for inspection and picker for pending links.
  * - timerRef waits for a pause in typing. versionRef identifies the latest edit.
  * - TakeawayExit uses ready to wait for the form handlers.
  *
@@ -32,7 +32,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
 import type { TakeawayDraft } from '../../_lib/history'
-import { ReflectionPanel, type Destinations } from './reflection-panel'
+import { ReflectionPanel, type Destinations, type ReflectionPickerMode } from './reflection-panel'
 import { TakeawayEditor, type EditorActions } from './takeaway-editor'
 import { steps } from '../_lib/steps'
 
@@ -141,20 +141,40 @@ export function TakeawayFields({
 }) {
   const editorRef = useRef<EditorActions>(null)
   const [activePhraseId, setActivePhraseId] = useState<string | null>(null)
+  const [picker, setPicker] = useState<ReflectionPickerMode | null>(null)
   const activePhrase = draft.linkedPhrases?.find(phrase => phrase.id === activePhraseId)
   return (
     <section className="takeaway-fields flex-1 py-7">
       <ReflectionPanel destinations={destinations} concepts={draft.concepts} busy={busy}
         readOnly={readOnly} activePhrase={activePhrase}
+        picker={picker}
+        onCancel={() => {
+          setPicker(null)
+          editorRef.current?.restoreSelection()
+        }}
+        onEditLink={() => activePhrase && setPicker({
+          kind: 'update', phrase: activePhrase, text: draft.text.slice(activePhrase.start, activePhrase.end)
+        })}
+        onApply={reflections => {
+          if (!picker || picker.kind === 'mention') return
+          editorRef.current?.link(reflections, picker.kind === 'update' ? picker.phrase.id : undefined)
+          setPicker(null)
+        }}
         onClose={() => setActivePhraseId(null)}
         onUnlink={() => activePhrase && editorRef.current?.unlink(activePhrase.id)}
-        onInsert={item => editorRef.current?.insert(item)}
+        onInsert={item => {
+          editorRef.current?.insert(item)
+          setPicker(null)
+        }}
         onDrag={item => editorRef.current?.setDragged(item)}
         onChangeConcepts={concepts => onEdit({ ...draft, concepts })} />
       <div className="takeaway-writing">
         <p>Step 5 of 5 · Weekly takeaway</p>
         <h1 id="takeaway-prompt">{steps[4].hint}</h1>
-        <TakeawayEditor ref={editorRef} onInspect={setActivePhraseId} draft={draft} busy={busy} readOnly={readOnly} onEdit={onEdit} />
+        <TakeawayEditor ref={editorRef} onInspect={id => {
+          setPicker(null)
+          setActivePhraseId(id)
+        }} onPick={setPicker} picking={!!picker} draft={draft} busy={busy} readOnly={readOnly} onEdit={onEdit} />
       </div>
     </section>
   );

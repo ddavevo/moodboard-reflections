@@ -6,20 +6,24 @@
  * The browser keeps the selection, composition and native undo history across autosaves.
  * caretRef remembers the last writing position. draggedRef holds the local drag.
  * phrasesRef keeps references available after deletion for browser undo.
- * Sends out: ref exposes insert, unlink and drag actions. onInspect selects a phrase.
+ * selectionRef preserves selected writing during search. mentionRef tracks a typed @.
+ * hint explains invalid selections. picking disables competing toolbar actions.
+ * Sends out: onPick opens the panel. ref exposes insert, link, unlink, cancel and drag actions. onInspect selects a phrase.
  * onEdit receives a full draft after an input event.
  * Saves through: TakeawayFields forwards changes to WeeklyTakeaway or temporary practice state.
  * Used by: TakeawayFields in active reflection, review and practice.
  */
 'use client'
 
-import type { ReflectionInsert } from './reflection-panel'
-import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
-import type { LinkedPhrase, TakeawayDraft } from '../../_lib/history'
+import type { ReflectionInsert, ReflectionPickerMode } from './reflection-panel'
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import type { LinkedPhrase, ReflectionReference, TakeawayDraft } from '../../_lib/history'
 import { getSegments, getWriting, type Segment } from '../_lib/takeaway'
 
 export type EditorActions = {
   insert: (item: ReflectionInsert) => void
+  restoreSelection: () => void
+  link: (reflections: ReflectionReference[], id?: string) => void
   unlink: (id: string) => void
   setDragged: (item: ReflectionInsert | null) => void
 }
@@ -37,6 +41,17 @@ function createBlock(id: string, text: string) {
 
 function blockAt(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLElement>('mark[data-phrase]') : null
+}
+
+function selectionProblem(editor: HTMLElement, range: Range | null) {
+  if (!range || !range.toString().trim() || !editor.contains(range.commonAncestorContainer)) {
+    return 'Select the words you want to link in your takeaway first.'
+  }
+  if (/[\r\n]/.test(range.toString()) || range.cloneContents().querySelector('mark, br') ||
+      blockAt(range.startContainer.parentElement) || blockAt(range.endContainer.parentElement)) {
+    return 'Choose unlinked words within one paragraph.'
+  }
+  return ''
 }
 
 function dropRange(editor: HTMLElement, x: number, y: number) {
@@ -83,7 +98,9 @@ function readWriting(editor: HTMLElement, phrases: Map<string, LinkedPhrase>) {
   return getWriting(segments)
 }
 
-export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }: {
+export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, onPick, picking }: {
+  onPick: (mode: ReflectionPickerMode) => void
+  picking: boolean
   ref: Ref<EditorActions>
   onInspect: (id: string | null) => void
   draft: TakeawayDraft
@@ -99,6 +116,9 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
 
   const phrasesRef = useRef(new Map(draft.linkedPhrases?.map(phrase => [phrase.id, phrase])))
   const caretRef = useRef<Range | null>(null)
+  const selectionRef = useRef<Range | null>(null)
+  const mentionRef = useRef<Range | null>(null)
+  const [hint, setHint] = useState('')
   const draggedRef = useRef<ReflectionInsert | null>(null)
 
   function saveWriting() {
@@ -113,8 +133,30 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
     const range = selection.getRangeAt(0).cloneRange()
     if (!editorRef.current?.contains(range.commonAncestorContainer)) return
     if (blockAt(range.endContainer.parentElement) || blockAt(range.endContainer)) return
+    selectionRef.current = range.cloneRange()
     range.collapse(false)
     caretRef.current = range
+  }
+
+  function openPicker(mention: boolean) {
+    rememberCaret()
+    setHint('')
+    mentionRef.current = null
+    if (mention) return onPick({ kind: 'mention' })
+    const range = selectionRef.current
+    const problem = selectionProblem(editorRef.current!, range)
+    if (!range || problem) return setHint(problem)
+    onPick({ kind: 'link', text: range.toString() })
+  }
+
+  function restoreSelection() {
+    mentionRef.current = null
+    const range = selectionRef.current
+    editorRef.current?.focus()
+    if (!range || !editorRef.current?.contains(range.commonAncestorContainer)) return
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
   }
 
   function continueAfter(node: Node) {
@@ -126,13 +168,17 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
     selection?.removeAllRanges()
     selection?.addRange(range)
     caretRef.current = range.cloneRange()
+    selectionRef.current = range.cloneRange()
     onInspect(null)
   }
 
   function insert(item: ReflectionInsert, position?: Range) {
     const editor = editorRef.current
     if (!editor || busy || readOnly) return
+    const trigger = mentionRef.current
+    mentionRef.current = null
     const range = position ?? caretRef.current ?? document.createRange()
+    if (trigger?.toString() === '@' && editor.contains(trigger.startContainer)) trigger.deleteContents()
     if (!editor.contains(range.startContainer)) {
       range.selectNodeContents(editor)
       range.collapse(false)
@@ -155,18 +201,40 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
     saveWriting()
   }
 
-  useImperativeHandle(ref, () => ({
-    insert,
-    setDragged(item) { draggedRef.current = item },
-    unlink(id) {
-      if (busy || readOnly || !editorRef.current) return
-      const block = Array.from(editorRef.current.querySelectorAll('mark')).find(node => node.dataset.phrase === id)
-      if (!block) return
-      const text = document.createTextNode(block.textContent)
-      block.replaceWith(text)
-      continueAfter(text)
-      saveWriting()
+  function unlink(id: string) {
+    if (busy || readOnly || !editorRef.current) return
+    const block = Array.from(editorRef.current.querySelectorAll('mark')).find(node => node.dataset.phrase === id)
+    if (!block) return
+    const text = document.createTextNode(block.textContent)
+    block.replaceWith(text)
+    continueAfter(text)
+    saveWriting()
+  }
+
+  function link(reflections: ReflectionReference[], id?: string) {
+    if (busy || readOnly || !editorRef.current) return
+    if (id) {
+      if (!reflections.length) return unlink(id)
+      const phrase = phrasesRef.current.get(id)
+      if (!phrase) return
+      phrasesRef.current.set(id, { ...phrase, reflections })
+    } else {
+      const range = selectionRef.current
+      if (!range || !reflections.length || selectionProblem(editorRef.current, range)) return
+      const text = range.toString()
+      const phraseId = crypto.randomUUID()
+      const block = createBlock(phraseId, text)
+      phrasesRef.current.set(phraseId, { id: phraseId, reflections, start: 0, end: text.length })
+      range.deleteContents()
+      range.insertNode(block)
+      continueAfter(block)
     }
+    saveWriting()
+  }
+
+  useImperativeHandle(ref, () => ({
+    insert, unlink, link, restoreSelection,
+    setDragged(item) { draggedRef.current = item }
   }))
 
   function editBlock(block: HTMLElement) {
@@ -184,6 +252,13 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
 
   const words = draft.text.match(/\S+/gu)?.length ?? 0
   return <>
+    {!readOnly && <div className="takeaway-tools flex items-center gap-2">
+      <button type="button" className="secondary" disabled={busy || picking}
+        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(true)}>@ Mention</button>
+      <button type="button" className="secondary" disabled={busy || picking}
+        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(false)}>Link text</button>
+    </div>}
+    {hint && <p role="alert">{hint}</p>}
     <div ref={editorRef} id="answer" role="textbox" aria-labelledby="takeaway-prompt"
       aria-multiline="true" aria-required="true" aria-readonly={readOnly} aria-disabled={busy}
       contentEditable={busy || readOnly ? false : 'plaintext-only'} tabIndex={busy ? -1 : 0}
@@ -202,12 +277,22 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
         draggedRef.current = null
         insert(item, dropRange(event.currentTarget, event.clientX, event.clientY))
       }}
-      onClick={event => onInspect(blockAt(event.target)?.dataset.phrase ?? null)}
+      onClick={event => {
+        setHint('')
+        mentionRef.current = null
+        onInspect(blockAt(event.target)?.dataset.phrase ?? null)
+      }}
       onDoubleClick={event => {
         const block = blockAt(event.target)
         if (block) editBlock(block)
       }}
       onKeyDown={event => {
+        if (!readOnly && !busy && !picking && event.target === event.currentTarget &&
+            (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault()
+          openPicker(false)
+          return
+        }
         const block = blockAt(event.target)
         if (!block || event.nativeEvent.isComposing) return
         if (event.target === block) {
@@ -233,9 +318,28 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect }
         block.textContent = block.textContent
         if (!block.textContent) block.remove()
       }}
-      onInput={() => {
+      onInput={event => {
+        setHint('')
+        if (picking) {
+          mentionRef.current = null
+          onInspect(null)
+        }
         rememberCaret()
         saveWriting()
+        const input = event.nativeEvent as InputEvent
+        const caret = caretRef.current
+        if (input.data === '@' && !input.isComposing && !blockAt(event.target) && caret &&
+            caret.startContainer.nodeType === Node.TEXT_NODE && caret.startOffset > 0) {
+          const prefix = document.createRange()
+          prefix.selectNodeContents(event.currentTarget)
+          prefix.setEnd(caret.startContainer, caret.startOffset)
+          if (/(^|\s)@$/.test(prefix.toString())) {
+            const trigger = caret.cloneRange()
+            trigger.setStart(caret.startContainer, caret.startOffset - 1)
+            mentionRef.current = trigger
+            onPick({ kind: 'mention' })
+          }
+        }
       }} />
     <div className="flex justify-between gap-3">
       <p>{readOnly ? 'Select a phrase to see its reflections.' : 'Drag a reflection or use + to insert it. Double-click a phrase to edit.'}</p>

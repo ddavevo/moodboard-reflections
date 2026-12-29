@@ -4,12 +4,13 @@
  * Shows Step 4 answers in binder order beside the weekly writing space.
  *
  * Receives:
+ * - picker opens a searchable list with temporary selections until onApply or onCancel.
  * - activePhrase limits the list to supporting reflections.
  * - concepts: Optional names for the week. busy locks edits and readOnly hides controls.
  * - destinations: Pin visits and group reflections from the current binder.
  *
  * Manages:
- * - query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. No refs.
+ * - ReflectionPicker tracks its own query and selected reflections. Panel query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. No refs.
  *
  * Sends out:
  * - onInsert and onDrag pass a reflection and wording. onClose and onUnlink act on the inspected phrase.
@@ -36,11 +37,92 @@ function getWording(name: string, answer: string) {
   return words.slice(0, 5).join(' ') + (words.length > 5 ? '…' : '')
 }
 
+export type ReflectionPickerMode =
+  | { kind: 'mention' }
+  | { kind: 'link', text: string }
+  | { kind: 'update', text: string, phrase: LinkedPhrase }
+
+type Choice = ReflectionInsert & { context: string, answers: string[][], pins: { title: string | null }[] }
+
+type PickerProps = {
+  picker: ReflectionPickerMode
+  busy: boolean
+  onCancel: () => void
+  onApply: (reflections: ReflectionReference[]) => void
+  onInsert: (item: ReflectionInsert) => void
+}
+
+function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }: PickerProps & { choices: Choice[] }) {
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<ReflectionReference[]>(picker.kind === 'update' ? picker.phrase.reflections : [])
+  const search = query.trim().toLowerCase()
+  const matches = choices.filter(item =>
+    [item.wording, item.context, ...item.answers.map(([, answer]) => answer), ...item.pins.map(pin => pin.title)]
+      .some(value => value?.toLowerCase().includes(search)))
+  const unavailable = selected.filter(reflection =>
+    !choices.some(choice => reflectionKey(choice.reflection) === reflectionKey(reflection)))
+  const mention = picker.kind === 'mention'
+  const canApply = !busy && (picker.kind === 'update' || selected.length > 0)
+  return <aside className="reflection-panel" aria-label="Choose reflections" onKeyDown={event => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onCancel()
+    }
+  }}>
+    <h2>{mention ? 'Mention a reflection' : 'Link reflections'}</h2>
+    {!mention && <p className="line-clamp-2 wrap-anywhere">“{picker.text}”</p>}
+    <input autoFocus type="search" aria-label="Search reflections" placeholder="Search reflections"
+      className="bg-white" value={query} onChange={event => setQuery(event.target.value)}
+      onKeyDown={event => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        if (mention && matches.length && !busy) onInsert(matches[0])
+      }} />
+    <div className="reflection-list flex flex-col gap-2">
+      {unavailable.map(reflection => <button type="button" key={reflectionKey(reflection)}
+        className="secondary reflection-choice" disabled={busy} aria-pressed="true"
+        onClick={() => setSelected(selected.filter(item => item !== reflection))}>
+        Unavailable {reflection.kind} reflection · Remove
+      </button>)}
+      {!matches.length && <p>No matching reflections.</p>}
+      {matches.map(item => {
+        const key = reflectionKey(item.reflection)
+        const checked = selected.some(reflection => reflectionKey(reflection) === key)
+        return <button key={key} type="button" className="secondary reflection-choice"
+          disabled={busy} aria-pressed={mention ? undefined : checked}
+          onClick={() => {
+            if (mention) onInsert(item)
+            else setSelected(checked ? selected.filter(reflection => reflectionKey(reflection) !== key)
+              : [...selected, item.reflection])
+          }}>
+          <span className="block text-xs text-stone-600">{item.reflection.kind === 'pin' ? 'Pin' : 'Group'} · {item.context}</span>
+          <strong>{checked && '✓ '}{item.wording}</strong>
+          {item.answers[0][1] !== item.wording && <span className="block text-sm">{item.answers[0][1]}</span>}
+        </button>
+      })}
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
+      {!mention && <>
+        <button type="button" disabled={!canApply} onClick={() => onApply(selected)}>
+          {picker.kind === 'link' ? 'Link selection' : selected.length ? 'Update link' : 'Unlink'}
+        </button>
+        <span aria-live="polite">{selected.length} selected</span>
+      </>}
+    </div>
+  </aside>
+}
+
 type Concepts = TakeawayDraft['concepts']
 
 export function ReflectionPanel({
-  destinations, concepts, busy, readOnly, onChangeConcepts, activePhrase, onClose, onUnlink, onInsert, onDrag
+  destinations, concepts, busy, readOnly, onChangeConcepts, activePhrase, onClose, onUnlink, onInsert, onDrag,
+  picker, onCancel, onEditLink, onApply
 }: {
+  picker: ReflectionPickerMode | null
+  onCancel: () => void
+  onEditLink: () => void
+  onApply: PickerProps['onApply']
   activePhrase?: LinkedPhrase
   onClose: () => void
   onUnlink: () => void
@@ -63,7 +145,7 @@ export function ReflectionPanel({
   const [query, setQuery] = useState('')
   const search = query.trim().toLowerCase()
   // Shared pins have several binder visits but only one reflection.
-  const reflections = destinations.filter(item => !item.repeated).map(item => {
+  const cards = destinations.filter(item => !item.repeated).map(item => {
     const group = item.kind === 'group'
     const reflection: ReflectionReference = group
       ? { kind: 'group', groupUid: item.uid }
@@ -84,7 +166,14 @@ export function ReflectionPanel({
       ['Integrate into my work?', item.draft.integrate ? item.draft.integrate_specifics : 'No']
     ]
     return { key, reflection, name: names.get(key) ?? '', group, context, pins, answers }
-  }).filter(({key, name, context, pins, answers}) =>
+  })
+
+  if (picker) return <ReflectionPicker picker={picker} busy={busy} onCancel={onCancel}
+    onApply={onApply} onInsert={onInsert} choices={cards.map(card => ({
+      ...card, wording: getWording(card.name, card.answers[0][1])
+    }))} />
+
+  const reflections = cards.filter(({key, name, context, pins, answers}) =>
     activePhrase ? activePhrase.reflections.some(item => reflectionKey(item) === key) :
     key === editingKey || [name, context, ...answers.map(([, answer]) => answer), ...pins.map(pin => pin.title)]
       .some(value => value?.toLowerCase().includes(search)))
@@ -94,8 +183,9 @@ export function ReflectionPanel({
       <h2>{activePhrase ? 'Supporting reflections' : 'Your reflections'}</h2>
       <span className="text-stone-600" aria-live="polite">{reflections.length} {reflections.length === 1 ? 'reflection' : 'reflections'}</span>
     </div>
-    {activePhrase ? <div className="flex gap-2">
+    {activePhrase ? <div className="flex flex-wrap gap-2">
       <button type="button" className="secondary" onClick={onClose}>All reflections</button>
+      {!readOnly && <button type="button" className="secondary" disabled={busy} onClick={onEditLink}>Edit link</button>}
       {!readOnly && <button type="button" disabled={busy} onClick={onUnlink}>Unlink</button>}
     </div> : <input type="search" aria-label="Search reflections" placeholder="Search reflections"
       className="w-full bg-white" value={query} onChange={event => setQuery(event.target.value)}
