@@ -173,6 +173,9 @@ test('link selected writing to multiple reflections and mention at the caret', a
   await choose('Visual voice')
   await click('Link selection')
   await expect(block).toHaveText('expressive')
+  // Both references are in the same group, so only one symbol belongs here.
+  await expect(block.locator('.mark')).toHaveCount(1)
+  await expect(block.locator('.mark')).toHaveAttribute('aria-label','Blue square')
   expect(await editor.textContent()).toBe(text)
   await click('Exit')
   await click('Resume reflection')

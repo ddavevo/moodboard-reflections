@@ -172,7 +172,7 @@ export default function Reflection(
 
       {currentScreen === 'takeaway'
         ? <WeeklyTakeaway key={weekStart} weekStart={weekStart} initialDraft={getTakeawayDraft(weeklyTakeaway)}
-            destinations={reflectionState.destinations} />
+            binder={reflectionState.binder} />
         : destination
           ? <ReflectOnPin key={currentScreen} weekStart={weekStart} item={destination} binder={reflectionState.binder} number={noteIndex + 1}
             total={pinVisits.length} />

@@ -7,7 +7,7 @@
  * - picker opens a searchable list with temporary selections until onApply or onCancel.
  * - activePhrase limits the list to supporting reflections.
  * - concepts: Optional names for the week. busy locks edits and readOnly hides controls.
- * - destinations: Pin visits and group reflections from the current binder.
+ * - binder: Step 4 entries and group icons for cards and picker results.
  *
  * Manages:
  * - ReflectionPicker tracks its own query and selected reflections. Panel query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. No refs.
@@ -25,9 +25,8 @@
 import { Fragment, useState } from 'react'
 import { PinPreview } from '../../_components/pin-preview'
 import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
-import type { getReflectionState } from '../../_lib/store'
-
-export type Destinations = ReturnType<typeof getReflectionState>['destinations']
+import { getReflectionGroups, type Binder } from '../_lib/takeaway'
+import { Mark } from './sorting/pin'
 
 export type ReflectionInsert = { reflection: ReflectionReference, wording: string }
 
@@ -42,7 +41,14 @@ export type ReflectionPickerMode =
   | { kind: 'link', text: string }
   | { kind: 'update', text: string, phrase: LinkedPhrase }
 
-type Choice = ReflectionInsert & { context: string, answers: string[][], pins: { title: string | null }[] }
+type Groups = ReturnType<typeof getReflectionGroups>
+
+function GroupMarks({ groups }: { groups: Groups }) {
+  return <>{groups.map(({uid, name, icon}) =>
+    <span key={uid} title={name} className="reflection-symbol"><Mark icon={icon} /></span>)}</>
+}
+
+type Choice = ReflectionInsert & { groups: Groups, context: string, answers: string[][], pins: { title: string | null }[] }
 
 type PickerProps = {
   picker: ReflectionPickerMode
@@ -95,7 +101,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
             else setSelected(checked ? selected.filter(reflection => reflectionKey(reflection) !== key)
               : [...selected, item.reflection])
           }}>
-          <span className="block text-xs text-stone-600">{item.reflection.kind === 'pin' ? 'Pin' : 'Group'} · {item.context}</span>
+          <span className="block text-xs text-stone-600"><GroupMarks groups={item.groups} />{item.reflection.kind === 'pin' ? 'Pin' : 'Group'} · {item.context}</span>
           <strong>{checked && '✓ '}{item.wording}</strong>
           {item.answers[0][1] !== item.wording && <span className="block text-sm">{item.answers[0][1]}</span>}
         </button>
@@ -116,7 +122,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
 type Concepts = TakeawayDraft['concepts']
 
 export function ReflectionPanel({
-  destinations, concepts, busy, readOnly, onRenameConcept, activePhrase, onClose, onUnlink, onInsert, onDrag,
+  binder, concepts, busy, readOnly, onRenameConcept, activePhrase, onClose, onUnlink, onInsert, onDrag,
   picker, onCancel, onEditLink, onApply
 }: {
   picker: ReflectionPickerMode | null
@@ -128,7 +134,7 @@ export function ReflectionPanel({
   onUnlink: () => void
   onInsert: (item: ReflectionInsert) => void
   onDrag: (item: ReflectionInsert | null) => void
-  destinations: Destinations
+  binder: Binder
   concepts: Concepts
   busy: boolean
   readOnly: boolean
@@ -140,6 +146,7 @@ export function ReflectionPanel({
   const [query, setQuery] = useState('')
   const search = query.trim().toLowerCase()
   // Shared pins have several binder visits but only one reflection.
+  const destinations = binder.flatMap(section => section.collective ? [...section.items, section.collective] : section.items)
   const cards = destinations.filter(item => !item.repeated).map(item => {
     const group = item.kind === 'group'
     const reflection: ReflectionReference = group
@@ -160,7 +167,7 @@ export function ReflectionPanel({
       ['How to expand or improve it', item.draft.how_to_expand],
       ['Integrate into my work?', item.draft.integrate ? item.draft.integrate_specifics : 'No']
     ]
-    return { key, reflection, name: names.get(key) ?? '', group, context, pins, answers }
+    return { key, reflection, groups: getReflectionGroups(binder, [reflection]), name: names.get(key) ?? '', group, context, pins, answers }
   })
 
   if (picker) return <ReflectionPicker picker={picker} busy={busy} onCancel={onCancel}
@@ -187,7 +194,7 @@ export function ReflectionPanel({
       onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />}
     <div className="reflection-list">
       {!reflections.length && <p>{activePhrase ? 'The linked reflection is unavailable.' : search ? 'No matching reflections. Try another search.' : 'No reflections this week.'}</p>}
-      {reflections.map(({key, reflection, name, group, context, pins, answers}) => {
+      {reflections.map(({key, reflection, groups, name, group, context, pins, answers}) => {
         const item = { reflection, wording: getWording(name, answers[0][1]) }
         const canInsert = !readOnly && !busy && !activePhrase && !!item.wording
         return <div key={key} className="reflection-card">
@@ -206,7 +213,7 @@ export function ReflectionPanel({
                 </span>)}
               </span>
               <span>
-                <span className="block text-xs text-stone-600">{group ? 'Group' : 'Pin'} · {context}</span>
+                <span className="block text-xs text-stone-600"><GroupMarks groups={groups} />{group ? 'Group' : 'Pin'} · {context}</span>
                 {name && <strong className="mt-1 block">{name}</strong>}
                 <span className="reflection-excerpt">{answers[0][1]}</span>
                 {!activePhrase && !readOnly && !name && <span className="concept-hint">+ Name concept</span>}

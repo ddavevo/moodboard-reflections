@@ -1,7 +1,7 @@
 /**
  * TakeawayEditor — Step 5 writing surface
  *
- * Receives: draft with writing, concepts and optional phrases. busy and readOnly lock editing.
+ * Receives: binder supplies group colors and icons for linked phrases. draft with writing, concepts and optional phrases. busy and readOnly lock editing.
  * Manages: editorRef points to the browser-owned writing surface. initialRef seeds it once.
  * The browser keeps the selection, composition and native undo history across autosaves.
  * caretRef remembers the last writing position. draggedRef holds the local drag.
@@ -19,7 +19,8 @@
 import type { ReflectionInsert, ReflectionPickerMode } from './reflection-panel'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
-import { getSegments, getWriting, type Segment } from '../_lib/takeaway'
+import { colors, iconName } from '../_lib/sorting/icons'
+import { getReflectionGroups, getSegments, getWriting, type Binder, type Segment } from '../_lib/takeaway'
 
 export type EditorActions = {
   insert: (item: ReflectionInsert) => void
@@ -38,6 +39,29 @@ function createBlock(id: string, text: string) {
   block.dataset.phrase = id
   block.textContent = text
   return block
+}
+
+// The browser owns the editable DOM. Keep the same empty, colored shapes as
+// Step 4's Mark so copying and measuring the phrase only includes its wording.
+function showGroups(block: HTMLElement, groups: ReturnType<typeof getReflectionGroups>) {
+  const title = groups.length ? groups.map(group => group.name).join(' · ') : 'Show supporting reflections'
+  const icons = groups.map(group => group.icon).join(',')
+  if (block.dataset.icons === icons && block.title === title) return
+  block.dataset.icons = icons
+  block.title = title
+  block.querySelectorAll('.mark').forEach(mark => mark.remove())
+  const tones = groups.map(({icon}) => colors[icon >> 3])
+  block.style.background = tones.length > 1
+    ? 'linear-gradient(105deg, ' + tones.map(color => color + '21').join(', ') + ')'
+    : tones.length ? tones[0] + '21' : ''
+  block.prepend(...groups.map(({icon}, index) => {
+    const mark = document.createElement('i')
+    mark.className = 'mark f' + icon % 8
+    mark.style.setProperty('--tone', tones[index])
+    mark.setAttribute('role', 'img')
+    mark.setAttribute('aria-label', iconName(icon))
+    return mark
+  }))
 }
 
 function blockAt(target: EventTarget | null) {
@@ -99,8 +123,9 @@ function readWriting(editor: HTMLElement, phrases: Map<string, LinkedPhrase>) {
   return getWriting(segments)
 }
 
-export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, onPick, picking }: {
+export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onInspect, onPick, picking }: {
   onPick: (mode: ReflectionPickerMode) => void
+  binder: Binder
   picking: boolean
   ref: Ref<EditorActions>
   onInspect: (id: string | null) => void
@@ -121,11 +146,13 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
     if (!editor) return
     for (const block of editor.querySelectorAll<HTMLElement>('mark[data-phrase]')) {
       const phrase = draft.linkedPhrases?.find(item => item.id === block.dataset.phrase)
-      if (phrase?.wordingMode !== 'automatic' || block.firstElementChild) continue
+      if (!phrase) continue
+      showGroups(block, getReflectionGroups(binder, phrase.reflections))
+      if (phrase.wordingMode !== 'automatic' || block.querySelector('span')) continue
       const wording = draft.text.slice(phrase.start, phrase.end)
-      if (block.textContent !== wording) block.textContent = wording
+      if (block.lastChild && block.textContent !== wording) block.lastChild.textContent = wording
     }
-  }, [draft])
+  }, [binder, draft])
 
   const caretRef = useRef<Range | null>(null)
   const selectionRef = useRef<Range | null>(null)
@@ -255,7 +282,7 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
   }))
 
   function editBlock(block: HTMLElement) {
-    if (busy || readOnly || block.firstElementChild) return
+    if (busy || readOnly || block.querySelector('span')) return
     const wording = document.createElement('span')
     wording.contentEditable = 'plaintext-only'
     wording.tabIndex = 0
@@ -263,7 +290,7 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
     wording.textContent = block.textContent
     wording.dataset.original = block.textContent
     wording.dataset.mode = phrasesRef.current.get(block.dataset.phrase!)?.wordingMode ?? 'custom'
-    block.replaceChildren(wording)
+    block.lastChild?.replaceWith(wording)
     wording.focus()
     window.getSelection()?.selectAllChildren(wording)
   }
@@ -337,7 +364,7 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
       onBlur={event => {
         const block = blockAt(event.target)
         if (!block || block === event.target) return
-        block.textContent = block.textContent
+        event.target.replaceWith(document.createTextNode(event.target.textContent))
         if (!block.textContent) block.remove()
       }}
       onInput={event => {

@@ -6,8 +6,8 @@
  * Receives:
  * - weekStart: The Monday identifying the current week.
  * - initialDraft: The previously saved takeaway.
- * - destinations: Step 4 binder entries for the reflection panel.
- * - TakeawayFields receives draft, destinations, busy, readOnly and onEdit. TakeawayExit takes no props.
+ * - binder: Step 4 sections with group icons for the panel and editor.
+ * - TakeawayFields receives draft, binder, busy, readOnly and onEdit. TakeawayExit takes no props.
  *
  * Manages:
  * - draft holds the writing, linked phrases and concepts. status reports autosave progress and busy guards
@@ -32,9 +32,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
 import type { TakeawayDraft } from '../../_lib/history'
-import { ReflectionPanel, type Destinations, type ReflectionPickerMode } from './reflection-panel'
+import { ReflectionPanel, type ReflectionPickerMode } from './reflection-panel'
 import { TakeawayEditor, type EditorActions } from './takeaway-editor'
-import { renameConcept } from '../_lib/takeaway'
+import { renameConcept, type Binder } from '../_lib/takeaway'
 import { steps } from '../_lib/steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
@@ -45,8 +45,8 @@ export function TakeawayExit() {
 }
 
 export function WeeklyTakeaway(
-  { weekStart, initialDraft, destinations }:
-  { weekStart: string, initialDraft: TakeawayDraft, destinations: Destinations }) {
+  { weekStart, initialDraft, binder }:
+  { weekStart: string, initialDraft: TakeawayDraft, binder: Binder }) {
 
   const [draft, setDraft] = useState(initialDraft)
   const [status, setStatus] = useState(initialDraft.text || initialDraft.concepts.length ? 'Saved' : 'Autosave on')
@@ -118,7 +118,7 @@ export function WeeklyTakeaway(
 
   return (
     <form id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
-      <TakeawayFields draft={draft} destinations={destinations} busy={busy} onEdit={onEdit} />
+      <TakeawayFields draft={draft} binder={binder} busy={busy} onEdit={onEdit} />
 
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
         <button className="secondary" value="back" disabled={busy} formNoValidate>Back </button>
@@ -132,10 +132,10 @@ export function WeeklyTakeaway(
 }
 
 export function TakeawayFields({
-  draft, destinations, busy = false, readOnly = false, onEdit
+  draft, binder, busy = false, readOnly = false, onEdit
 }: {
   draft: TakeawayDraft
-  destinations: Destinations
+  binder: Binder
   busy?: boolean
   readOnly?: boolean
   onEdit: (draft: TakeawayDraft) => void
@@ -146,7 +146,7 @@ export function TakeawayFields({
   const activePhrase = draft.linkedPhrases?.find(phrase => phrase.id === activePhraseId)
   return (
     <section className="takeaway-fields flex-1 py-7">
-      <ReflectionPanel destinations={destinations} concepts={draft.concepts} busy={busy}
+      <ReflectionPanel binder={binder} concepts={draft.concepts} busy={busy}
         readOnly={readOnly} activePhrase={activePhrase}
         picker={picker}
         onCancel={() => {
@@ -172,7 +172,7 @@ export function TakeawayFields({
       <div className="takeaway-writing">
         <p>Step 5 of 5 · Weekly takeaway</p>
         <h1 id="takeaway-prompt">{steps[4].hint}</h1>
-        <TakeawayEditor ref={editorRef} onInspect={id => {
+        <TakeawayEditor binder={binder} ref={editorRef} onInspect={id => {
           setPicker(null)
           setActivePhraseId(id)
         }} onPick={setPicker} picking={!!picker} draft={draft} busy={busy} readOnly={readOnly} onEdit={onEdit} />

@@ -154,7 +154,7 @@ export function ReflectionReviewAndPractice(props: Props) {
               : <ReflectFields key={currentScreen} item={entry} number={noteIndex + 1} total={pinVisits.length}
                   src={entry.pin.image_url} leaving={!simulation} draft={entry.draft}
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
-          </div> : <TakeawayFields draft={draft} destinations={destinations} readOnly={!simulation} onEdit={setDraft} />}
+          </div> : <TakeawayFields draft={draft} binder={binder} readOnly={!simulation} onEdit={setDraft} />}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
         <button className="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>

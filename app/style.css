@@ -81,6 +81,9 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-panel button {min-width:0;padding:8px 12px}
 .reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;font-size:21px;line-height:1;background:white}
 .takeaway-editor mark {cursor:pointer}
+.takeaway-editor mark .mark {font-size:.72em;margin-right:4px}
+.reflection-symbol .mark {font-size:11px;margin-right:4px}
+.reflection-symbol:last-of-type .mark {margin-right:6px}
 .takeaway-editor mark:focus,.takeaway-editor mark:focus-within {outline:2px solid #647953;outline-offset:1px}
 .takeaway-editor mark span {outline:none;cursor:text}
 .reflection-list details[open] {border-color:#939b87}
@@ -120,8 +123,8 @@ main:not(.reflection) .recap > h2:first-child {margin-top:0}
 
 .pin-import button {border:0;padding:2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 
-/* Step 4 keeps the reference, individual answers and group editor side by side. */
-:is(#visual-sorting, .binder) {
+/* Shared group symbols in sorting, the binder and the weekly takeaway. */
+:is(#visual-sorting, .binder, .takeaway-fields) {
 .mark{display:inline-block;flex:none;width:1em;height:1em;background:var(--tone);vertical-align:middle;pointer-events:none}
 .f0{border-radius:15%}
 .f1{clip-path:polygon(50% 0,100% 97%,0 97%)}
@@ -132,6 +135,7 @@ main:not(.reflection) .recap > h2:first-child {margin-top:0}
 .f6{clip-path:polygon(50% 0,64% 33%,100% 36%,72% 61%,81% 98%,50% 77%,19% 98%,28% 61%,0 36%,36% 33%)}
 .f7{border-radius:100% 100% 0 0;transform:scaleY(.78)}
 }
+/* Step 4 keeps the reference, individual answers and group editor side by side. */
 .binder-layout {display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
 .binder {position:sticky;top:16px;max-height:90dvh;overflow:auto;border-right:1px solid #deded7;padding-right:14px}
 .binder section {margin-bottom:22px}

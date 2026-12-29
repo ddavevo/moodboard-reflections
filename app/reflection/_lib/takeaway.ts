@@ -1,12 +1,25 @@
 /**
  * Weekly writing segments
  *
- * Inputs: Concept name edits, ordered, validated phrase ranges and text, or the editor's inline pieces.
+ * Inputs: Binder groups, reflection references, concept name edits, ordered, validated phrase ranges and text, or the editor's inline pieces.
  * Outputs: Plain writing interleaved with linked phrases, or a fresh text and range snapshot.
  * State and storage: Pure conversion only. TakeawayEditor sends snapshots to TakeawayFields.
- * Used by: TakeawayFields, TakeawayEditor and their tests.
+ * Used by: TakeawayFields, ReflectionPanel, TakeawayEditor and their tests.
  */
 import { reflectionKey, type ReflectionReference, type LinkedPhrase, type TakeawayDraft } from '../../_lib/history.ts'
+import type { getReflectionState } from '../../_lib/store.ts'
+
+export type Binder = ReturnType<typeof getReflectionState>['binder']
+
+// Each section appears once, even when several linked answers come from that group.
+export function getReflectionGroups(binder: Binder, reflections: ReflectionReference[]) {
+  return binder.flatMap(({ uid, name, icon, items }) => {
+    if (icon === null || !reflections.some(reflection => reflection.kind === 'group'
+      ? reflection.groupUid === uid
+      : items.some(item => item.pin.id === reflection.pinId))) return []
+    return [{ uid, name, icon }]
+  })
+}
 
 export type Segment = { text: string, phrase?: Omit<LinkedPhrase, 'start' | 'end'> }
 
