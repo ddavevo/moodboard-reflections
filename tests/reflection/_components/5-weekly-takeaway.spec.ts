@@ -197,6 +197,19 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
   await expect(blocks).toHaveCount(0)
   await expect(editor).toHaveText('Try ! today.')
 
+  for (const [offset, expected] of [
+    [6, 'Try Movement typography.'],
+    [12, 'Try typography Movement.'],
+  ] as const) {
+    await editor.fill('Try typography.')
+    await editor.press('Home')
+    await editor.evaluate((e, index) => getSelection()!.collapse(e.firstChild, index), offset)
+    await editor.press('ArrowRight')
+    await editor.press('ArrowLeft')
+    await click('Insert Movement')
+    expect(await editor.textContent()).toBe(expected)
+  }
+
   await editor.fill('Explore typography.')
   await editor.evaluate(e => getSelection()!.collapse(e.firstChild, 0))
   await editor.press('ArrowRight')

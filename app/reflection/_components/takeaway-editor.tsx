@@ -4,7 +4,7 @@
  * Receives: binder supplies pin tints and group icons. draft with writing, concepts and optional phrases. busy and readOnly lock editing.
  * Manages: editorRef points to the browser-owned writing surface. initialRef seeds it once.
  * The browser keeps the selection, composition and native undo history across autosaves.
- * caretRef remembers the last writing position. draggedRef holds a reflection insertion or an existing phrase element.
+ * caretRef remembers the last writing position. The + button uses the nearest word boundary. draggedRef holds a reflection insertion or an existing phrase element.
  * data-end-caret shows the typing position after a final linked phrase.
  * dropCaretRef previews the insertion point outside the editable text.
  * phrasesRef keeps references and wording modes available after deletion for browser undo.
@@ -333,11 +333,16 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     if (!editor || busy || readOnly) return
     const trigger = mentionRef.current
     mentionRef.current = null
-    const range = position ?? caretRef.current ?? document.createRange()
+    const range = position ?? caretRef.current?.cloneRange() ?? document.createRange()
     if (trigger?.toString() === '@' && editor.contains(trigger.startContainer)) trigger.deleteContents()
     if (!editor.contains(range.startContainer)) {
       range.selectNodeContents(editor)
       range.collapse(false)
+    }
+    if (!position && !picking) {
+      snapToWordBoundary(range)
+      // Moving the start backwards can leave part of the word selected.
+      range.collapse(true)
     }
     const id = crypto.randomUUID()
     // Insert at a collapsed range so a selection never replaces existing writing.
