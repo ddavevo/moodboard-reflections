@@ -1,7 +1,7 @@
 // Run with node scripts/archive-reflections.mjs <export.json>. Never overwrite an earlier snapshot.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { backup } from '../app/_lib/history.ts'
+import { backup, getTakeawayDraft } from '../app/_lib/history.ts'
 import { getWeekGroups } from '../app/_lib/store.ts'
 
 const source = readFileSync(process.argv[2])
@@ -32,7 +32,7 @@ for (const week of weeks) {
   const status = week.completedAt ? 'Completed ' + week.completedAt.slice(0, 10) + ' UTC' : 'In progress'
   index.push(`| [${week.start}](${week.start}.md) | ${status} | ${count} |`)
   const lines = ['[All weeks](README.md)', '', '# Week of ' + week.start, '', status, '',
-    '## Weekly takeaway', '', cell(week.weeklyTakeaway), '']
+    '## Weekly takeaway', '', cell(getTakeawayDraft(week.weeklyTakeaway).text), '']
   if (!count) lines.push('No pin reflections saved yet.', '')
   for (const [uid, draft] of Object.entries(week.groupReflections ?? {})) {
     const name = groups.find(group => group.uid === uid)?.name || uid

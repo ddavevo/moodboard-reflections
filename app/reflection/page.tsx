@@ -27,7 +27,7 @@
 import { use, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { SimulationReview } from './simulate/_components/summary'
-import { ReflectionPanel } from './_components/reflection-panel'
+import { getTakeawayDraft } from '../_lib/history'
 import { WeeklyTakeaway, TakeawayExit } from './_components/5-weekly-takeaway'
 import { ReflectOnPin } from './_components/4-reflect-on-pin'
 import { PrioritizePins } from './_components/3-prioritize-pins'
@@ -70,7 +70,7 @@ export default function Reflection(
 
   if (completed && review === 'true' && reflectionState.pins.length) {
     return <ReflectionReviewAndPractice key={weekStart} boardUrl={boardUrl} weekLabel={weekLabel}
-      initialGroupReflections={currentWeek.groupReflections} initialTakeaway={weeklyTakeaway} pinGroups={getWeekGroups(currentWeek)} pins={reflectionState.pins.map(pin => ({ ...pin }))}
+      initialGroupReflections={currentWeek.groupReflections} initialDraft={getTakeawayDraft(weeklyTakeaway)} pinGroups={getWeekGroups(currentWeek)} pins={reflectionState.pins.map(pin => ({ ...pin }))}
       categories={reflectionState.categories.map(category => ({ ...category }))}
       drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection => [pinReflection.pin.id, { ...pinReflection.draft }]))} />
   }
@@ -171,9 +171,8 @@ export default function Reflection(
       </div>
 
       {currentScreen === 'takeaway'
-        ? <WeeklyTakeaway key={weekStart} weekStart={weekStart} initialTakeaway={weeklyTakeaway}>
-          <ReflectionPanel destinations={reflectionState.destinations} />
-        </WeeklyTakeaway>
+        ? <WeeklyTakeaway key={weekStart} weekStart={weekStart} initialDraft={getTakeawayDraft(weeklyTakeaway)}
+            destinations={reflectionState.destinations} />
         : destination
           ? <ReflectOnPin key={currentScreen} weekStart={weekStart} item={destination} binder={reflectionState.binder} number={noteIndex + 1}
             total={pinVisits.length} />

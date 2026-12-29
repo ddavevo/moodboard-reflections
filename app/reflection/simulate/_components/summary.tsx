@@ -11,7 +11,7 @@
  * - useSimulation holds the parsed result in simulation, initially null.
  *
  * Sends out:
- * - Passes the result to WeeklyBoard or rebuilds ReflectionReviewAndPractice inputs for review.
+ * - Passes writing to WeeklyBoard or rebuilds ReflectionReviewAndPractice inputs for review.
  * - Returns to the board URL if the session entry is missing.
  *
  * Used by:
@@ -20,11 +20,12 @@
 'use client'
 
 import { useEffect, useState, type ComponentProps } from 'react'
+import { getTakeawayDraft, type TakeawayDraft } from '../../../_lib/history'
 import { WeeklyBoard, type WeeklyBoardProps } from '../../../_components/weekly-board'
 import { ReflectionReviewAndPractice } from '../../_components/reflection-review-and-practice'
 
 type Simulation = Pick<ComponentProps<typeof ReflectionReviewAndPractice>, 'pins'|'categories'|'weekLabel'|'pinGroups'> & {
-  weeklyTakeaway:string
+  weeklyTakeaway: TakeawayDraft
   reflectionState:NonNullable<ComponentProps<typeof WeeklyBoard>['reflectionState']>
 }
 
@@ -41,7 +42,7 @@ function useSimulation(boardUrl:string) {
 export function SimulationBoard(props:WeeklyBoardProps) {
   const simulation = useSimulation('/?week='+props.weekStart)
   if (!simulation) return null
-  return <WeeklyBoard {...props} {...simulation} simulation/>
+  return <WeeklyBoard {...props} {...simulation} weeklyTakeaway={getTakeawayDraft(simulation.weeklyTakeaway).text} simulation/>
 }
 
 export function SimulationReview({boardUrl}:{boardUrl:string}) {
@@ -49,6 +50,6 @@ export function SimulationReview({boardUrl}:{boardUrl:string}) {
   if (!simulation) return null
   const {pins,categories,weekLabel,weeklyTakeaway,reflectionState} = simulation
   return <ReflectionReviewAndPractice pinGroups={simulation.pinGroups} boardUrl={boardUrl+'&simulation=true'} weekLabel={weekLabel}
-    pins={pins} categories={categories} initialTakeaway={weeklyTakeaway} initialGroupReflections={reflectionState.groupReflections}
+    pins={pins} categories={categories} initialDraft={getTakeawayDraft(weeklyTakeaway)} initialGroupReflections={reflectionState.groupReflections}
     drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection=>[pinReflection.pin.id,pinReflection.draft]))}/>
 }

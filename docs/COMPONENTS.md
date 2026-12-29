@@ -77,11 +77,11 @@ Reflection supplies the live versions. ReflectionReviewAndPractice reuses contro
 
 ### 5. [WeeklyTakeaway, TakeawayFields and TakeawayExit](../app/reflection/_components/5-weekly-takeaway.tsx)
 
-- **WeeklyTakeaway** receives `weekStart` (Monday string), `initialTakeaway` (saved text) and `children` (the read-only ReflectionPanel). `text` is the working string, `status` the save message and `busy` the interaction lock. Refs `timerRef` and `versionRef` delay saves and reject stale feedback. Navigation calls `saveWeeklyTakeaway`, `navigateReflection` or `completeReflection` depending on the button.
-- **TakeawayFields** receives `text` (string), `busy` (boolean), `children` (ReactNode) and `onEdit` (callback receiving the entire new string). The caller decides how to save.
+- **WeeklyTakeaway** receives `weekStart` (Monday string), `initialDraft` (saved writing and concepts) and `destinations` (binder entries). `draft` is the working copy, `status` the save message and `busy` the interaction lock. Refs `timerRef` and `versionRef` delay saves and reject stale feedback. Navigation calls `saveWeeklyTakeaway`, `navigateReflection` or `completeReflection` depending on the button.
+- **TakeawayFields** receives `draft`, `destinations`, optional `busy` and `readOnly` flags and `onEdit` (callback receiving the entire draft). The caller decides how to save.
 - **TakeawayExit** has no props. `ready` enables the header button once mounted. Its HTML `form` attribute connects it to the takeaway form.
 
-[ReflectionPanel](../app/reflection/_components/reflection-panel.tsx) receives `destinations` from the binder in active, practice and review modes. It skips repeated pin visits, displays PinPreview thumbnails and keeps the search `query` locally. Each card expands to show the reflection answers.
+[ReflectionPanel](../app/reflection/_components/reflection-panel.tsx) receives `destinations` from the binder in active, practice and review modes. It skips repeated pin visits, displays PinPreview thumbnails and keeps the search `query` locally. Each card expands to show the answers and an optional name from `concepts`. The `editingKey` keeps the card visible during a rename. The panel sends updated names through `onChangeConcepts`. The `busy` flag disables edits and `readOnly` hides naming controls.
 
 [ReflectionSummary](../app/reflection/_components/6-reflection-summary.tsx) takes `reflectionState` containing `prioritizedGroups`, `pinReflections` and optional `groupReflections`, plus `weeklyTakeaway` (string). It derives its display from props.
 
@@ -110,9 +110,9 @@ These two flows share a component because they show the same steps without writi
 - **Review** opens a completed week in read-only mode. You can revisit the prioritized groups, pins, answers and takeaway.
 - **Practice** starts with a fresh copy of pins in development. You can edit them and finish a temporary reflection. Its summary lives in this tab.
 
-[ReflectionReviewAndPractice](../app/reflection/_components/reflection-review-and-practice.tsx) receives `boardUrl` (return URL), `weekLabel` (label), `pins` and `categories` (arrays), `pinGroups?` (Group array), `initialTakeaway` (takeaway string), `initialGroupReflections` (optional answers keyed by group UID), `drafts` (answers keyed by pin ID) and `simulation?` (boolean). Reflection, Simulate or SimulationReview supplies them.
+[ReflectionReviewAndPractice](../app/reflection/_components/reflection-review-and-practice.tsx) receives `boardUrl` (return URL), `weekLabel` (label), `pins` and `categories` (arrays), `pinGroups?` (Group array), `initialDraft` (TakeawayDraft), `initialGroupReflections` (optional answers keyed by group UID), `drafts` (answers keyed by pin ID) and `simulation?` (boolean). Reflection, Simulate or SimulationReview supplies them.
 
-Its local `pinGroups`, `groupReflections`, `drafts` and `text` hold working copies. `currentScreen` is the screen key and `go` changes it. `sections` groups steps, `path` flattens them and `blocked` checks progress. `result` tracks opening a simulation summary or a storage failure.
+Its local `pinGroups`, `groupReflections`, `drafts` and `draft` hold working copies. `currentScreen` is the screen key and `go` changes it. `sections` groups steps, `path` flattens them and `blocked` checks progress. `result` tracks opening a simulation summary or a storage failure.
 
 | Component | Props and behavior |
 | --- | --- |

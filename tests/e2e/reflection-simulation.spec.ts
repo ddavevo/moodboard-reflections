@@ -135,6 +135,8 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  const reflections = p.getByRole('complementary',{name:'Your reflections'}).locator('details')
  await expect(reflections).toHaveCount(1)
  await expect(reflections).toContainText('Motion · Rhythm')
+ await reflections.locator('summary').click()
+ await reflections.getByLabel('Concept name (optional)').fill('Pulse')
  await p.locator('main textarea').fill('I noticed recurring shapes')
  if (retry) {
    await p.evaluate(()=>{
@@ -155,5 +157,6 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  })
  expect(summary.reflectionState.pinReflections).toHaveLength(1)
  expect(summary.reflectionState.prioritizedGroups).toHaveLength(2)
+ expect(summary.weeklyTakeaway.concepts).toEqual([{reflection:{kind:'pin',pinId:1},name:'Pulse'}])
  expect(summary.pins).toHaveLength(3)
 })

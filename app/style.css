@@ -78,7 +78,8 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-list summary::after {content:"";width:7px;height:7px;border:solid #686961;border-width:0 1px 1px 0;transform:rotate(45deg)}
 .reflection-list details[open] summary::after {transform:rotate(225deg)}
 .reflection-excerpt {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:5px}
-.reflection-list details[open] .reflection-excerpt {display:none}
+.concept-hint {display:block;margin-top:8px;font-size:12px;color:#536346}
+.reflection-list details[open] .concept-hint,.reflection-list details[open] .reflection-excerpt {display:none}
 .reflection-list dl {padding:15px}
 .reflection-list dt {font-size:12px;color:#686961;margin-bottom:5px}
 .reflection-list dd {white-space:pre-wrap}

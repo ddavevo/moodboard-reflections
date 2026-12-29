@@ -34,7 +34,9 @@ Version 2 automatically converts version 1 IndexedDB records and imports version
 | `groupReflections` | optional record keyed by group UID | Each draft stores `observation` and `differences` as strings. Both need non-whitespace text for completion. |
 | `savedScreen` | string or null | Resume bookmark, initially null. Examples include `sort`, `categories`, `pins:abc`, `annotate:17`, `annotate:17:abc` (shared pin in a later group), `group-reflection:abc` and `takeaway`. |
 | `completedAt` | ISO timestamp or null | Set by `completeReflection` when the week is complete. |
-| `weeklyTakeaway` | string | Weekly text, initially empty. |
+| `weeklyTakeaway` | TakeawayDraft or earlier string | New weeks start with empty `text` and an empty `concepts` array. `getTakeawayDraft` reads earlier strings as writing without names. |
+| `concepts` | array | Each entry has a nonblank `name` and a `reflection` reference. One name per reflection per week. |
+| `reflection` | ReflectionReference | A pin uses `kind: "pin"` and `pinId`. A group uses `kind: "group"` and `groupUid`. Shared pin visits use the same ID. |
 | `pins` | stored pin[] | Includes inactive pins so a returning block can keep its draft. |
 | `pinGroups?` | Group[] | Groups in board order. A pin may appear in several. |
 | `layout?` | Layout | View settings and pin positions. |
@@ -87,7 +89,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 ## Names along a save
 
 ```text
-weekly text    currentWeek.weeklyTakeaway → initialTakeaway → text → saveWeeklyTakeaway → weekRecord.weeklyTakeaway
+weekly draft   currentWeek.weeklyTakeaway → initialDraft → draft → saveWeeklyTakeaway → weekRecord.weeklyTakeaway
 pin answers    pin.draft → item.draft → draft → savePinReflection → stored pin.draft
 group members  board group.members → group.pinIds → weekRecord.pinGroups → reflectionState.groups[].pins
 ```

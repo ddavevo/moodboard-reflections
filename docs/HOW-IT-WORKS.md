@@ -5,24 +5,24 @@ Start with one question. **When I type a takeaway, where does the text go?** Fol
 ## Follow one edit
 
 1. [Reflection](../app/reflection/page.tsx) reads the URL. For `/reflection?week=2026-12-23`, `monday(week)` gives `2026-12-21`. That string, called `weekStart`, identifies the record to load.
-2. `useLiveQuery` watches the browser database. Once the record arrives, `currentWeek` holds the week. The page takes `weeklyTakeaway` from it and passes `initialTakeaway={weeklyTakeaway}` to [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx).
-3. `useState(initialTakeaway)` gives the editor its starting `text`. Type a letter and `text` can differ from the saved takeaway. React uses `key={weekStart}` to start a fresh editor when the week changes.
-4. `TakeawayFields` calls `onEdit(event.target.value)`. The parent updates `text` immediately. Each edit restarts a 300 ms timer.
+2. `useLiveQuery` watches the browser database. Once the record arrives, `currentWeek` holds the week. The page takes `weeklyTakeaway` from it and passes `initialDraft={getTakeawayDraft(weeklyTakeaway)}` to [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx).
+3. `useState(initialDraft)` gives the editor its starting `draft`. Change the writing or a concept name and `draft` can differ from the saved takeaway. React uses `key={weekStart}` to start a fresh editor when the week changes.
+4. `TakeawayFields` calls `onEdit` with the full writing and concepts. The parent updates `draft` immediately. Each edit restarts a 300 ms timer.
 5. After the pause, `saveWeeklyTakeaway(weekStart, value)` checks the screen and writes `weekRecord.weeklyTakeaway` through [updateWeek](../app/_lib/store.ts). A successful write updates the live query. An older save response cannot replace the latest status because the editor checks `versionRef`.
 
 ```text
 Reflection
-  ↓ initialTakeaway
-WeeklyTakeaway → text and onEdit → TakeawayFields
+  ↓ initialDraft
+WeeklyTakeaway → draft and onEdit → TakeawayFields
   ↑                                      │
-  └──────────── onEdit(new text) ────────┘
+  └──────────── onEdit(nextDraft) ────────┘
   ↓ after 300 ms
 saveWeeklyTakeaway → updateWeek → db.weeks
                                     ↓
 Reflection ←────────────────── useLiveQuery
 ```
 
-**How to read a prop** In `initialTakeaway={weeklyTakeaway}`, the left side is the child's name and the braces contain the parent's expression. In `onEdit={onEdit}`, the value is a function. The child can call it later. Content between opening and closing tags becomes `children`, here the week's thumbnails.
+**How to read a prop** In `initialDraft={getTakeawayDraft(weeklyTakeaway)}`, the left side is the child's name and the braces contain the parent's expression. In `onEdit={onEdit}`, the value is a function. The child can call it later.
 
 ## Follow a pin from import to summary
 
@@ -41,7 +41,7 @@ ReflectionSummary ← completeReflection ← WeeklyTakeaway ← ReflectOnPin
 - **Choose.** Clicking a group calls `onToggleGroupPriority(i + 1)` in [PrioritizeGroups](../app/reflection/_components/2-prioritize-groups.tsx). Reflection puts the number into a form field named `pick`. [togglePriority](../app/reflection/_lib/actions.ts) updates group ranks. On the next step, PrioritizePins sends a pin ID through `onTogglePinPriority` and the same action updates that group's `prioritizedPinIds`.
 - **ReflectOnPin.** The binder displays each group’s sorting icon beside its name. If two groups pick the same pin, `getGroupPrioritiesAndReflections` creates one note with both names. ReflectOnPin saves both answers on that pin after 300 ms of inactivity or before navigation. Partial drafts can be saved and resumed. Next requires both answers. Earlier drafts keep their original prompts and completion rules. `moveReflection` follows priority order, reopens shared answers for editing each time a pin appears and visits a collective draft after each group with at least two prioritized pins. Live and practice reflections skip ungrouped pins. Completed weeks still show existing ungrouped notes.
 - **Binder.** A direct jump saves even a partial answer. Shared rows open the same draft in their own group context. Group answers live on the week by UID, so sorting and renaming preserve them. Only eligible groups contribute to completion. The last Next returns to any unfinished answer before opening the takeaway. Review opens saved answers read-only. Practice keeps its own copies.
-- **Your reflections.** Step 5 shows Step 4 answers beside the writing field. Shared pins appear once with their group names. Search matches group names, pin titles and any answer. Expand a card to read the full reflection. Only the writing field changes the saved takeaway.
+- **Your reflections.** Step 5 shows Step 4 answers beside the writing field. Shared pins appear once with their group names. Search matches concept names, group names, pin titles and answers. Expand a card to name a concept. Clear the field to remove its name. The writing and concepts save together without changing Step 4. Completion still requires writing. Practice keeps names in the tab’s simulation result.
 - **Finish.** `completeReflection` checks the notes and takeaway, records `completedAt` and the page opens the summary. Regular edits through `updateWeek` skip completed weeks.
 
 ## Where to look when something surprises you

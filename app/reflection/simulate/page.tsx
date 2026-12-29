@@ -67,5 +67,5 @@ export default function Simulate({ searchParams }: { searchParams: Promise<{ wee
     weekLabel={selected.length > 1 ? selected.length + ' weeks combined' : imported.length ? label(start) : 'Sample pins'}
     pins={source.map(pin => ({ ...pin, id: pin.arena_block_id, active: true, category_id: null, priorityRank: null }))}
     categories={[{ id: 1, name: 'Miscellaneous', is_misc: 1, priorityRank: null }]}
-    initialTakeaway="" drafts={{}} />
+    initialDraft={{text: "", concepts: []}} drafts={{}} />
 }

@@ -16,7 +16,8 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | Written answers about one pin | Pin reflection, as in `pinReflection`. Use `draft` for the editable answers, `observation` for what stands out and `contributingFactors` for what produces that effect. |
 | Written answers comparing pins | Group reflection. Use `groupReflections` for drafts by group UID, `observation` for the relationship and `differences` for the approaches. |
 | Pin and group answers shown together in Step 5 | Your reflections, displayed by `ReflectionPanel`. A reflection includes all answers. `observation` is the first answer only. |
-| The final text for the whole week | `weeklyTakeaway` |
+| The weekly writing and concept names | `weeklyTakeaway` on the week, `draft` while editing and `draft.text` for the writing alone |
+| Optional shorthand for one reflection | A concept has a `name` and a `reflection` identified by `pinId` or `groupUid` |
 | The recap of a completed week | `ReflectionSummary` |
 | Revisiting a completed week or trying the steps on temporary data | `ReflectionReviewAndPractice`. Review is read-only. Practice allows temporary edits. |
 
@@ -43,7 +44,7 @@ Use `pinId` for a stable identifier within a week and `pinIndex` for a position 
 | Functions | Start with a verb and name the subject. | `getReflectionState()`, `savePinReflection()` |
 | Booleans | Prefer a question using is, has, can or should. | `hasReachedLimit`, `canContinue` |
 | Callback props | Use on followed by the action. | `onRenameGroup` |
-| Initial values | Use initial for a prop that seeds local state. | `initialTakeaway` |
+| Initial values | Use initial for a prop that seeds local state. | `initialDraft` |
 | State setters | Use set followed by the state name. | `text` and `setText` |
 | React refs | End the variable name with Ref. | `timerRef` |
 | ID arrays and sets | End ID arrays with Ids and sets with Set. | `pinIds`, `prioritizedPinIdSet` |
@@ -52,7 +53,7 @@ Short names work when their meaning is local and familiar. Keep `e` for events a
 
 ## When a name changes
 
-Follow a value from its source to its callers. A new name can signal a change in role. In [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx), the saved `weeklyTakeaway` arrives as `initialTakeaway`. The editor's `text` can then change before autosave finishes.
+Follow a value from its source to its callers. A new name can signal a change in role. In [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx), the saved `weeklyTakeaway` arrives as `initialDraft`. The editor's `draft` can then change before autosave finishes.
 
 - Apply these conventions to new and renamed code. Keep framework filenames such as `page.tsx` and existing external API fields intact.
 - Check storage and backup compatibility before changing a saved field. For example, the database key remains `start` even though the page calls the date `weekStart`.
