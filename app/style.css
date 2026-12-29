@@ -71,7 +71,16 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-panel input {cursor:text}
 .reflection-list {overflow-y:auto;max-height:max(280px,calc(100dvh - 360px));padding:2px;overflow-wrap:anywhere}
 .reflection-list details {background:white;border:1px solid #deded7;border-radius:10px}
-.reflection-list details + details {margin-top:10px}
+.reflection-card {position:relative}
+.reflection-card + .reflection-card {margin-top:10px}
+.reflection-card:has(.insert-reflection) summary {padding-right:52px}
+.reflection-card summary[draggable=true] {cursor:grab}
+.reflection-card summary img {pointer-events:none}
+.reflection-panel button {min-width:0;padding:8px 12px}
+.reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;font-size:21px;line-height:1;background:white}
+.takeaway-editor mark {cursor:pointer}
+.takeaway-editor mark:focus,.takeaway-editor mark:focus-within {outline:2px solid #647953;outline-offset:1px}
+.takeaway-editor mark span {outline:none;cursor:text}
 .reflection-list details[open] {border-color:#939b87}
 .reflection-list summary {display:grid;grid-template-columns:60px 1fr 10px;gap:12px;padding:15px;align-items:center;cursor:pointer;list-style:none;border-radius:10px}
 .reflection-list summary::-webkit-details-marker {display:none}

@@ -4,6 +4,7 @@
  * Shows Step 4 answers in binder order beside the weekly writing space.
  *
  * Receives:
+ * - activePhrase limits the list to supporting reflections.
  * - concepts: Optional names for the week. busy locks edits and readOnly hides controls.
  * - destinations: Pin visits and group reflections from the current binder.
  *
@@ -11,6 +12,7 @@
  * - query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. No refs.
  *
  * Sends out:
+ * - onInsert and onDrag pass a reflection and wording. onClose and onUnlink act on the inspected phrase.
  * - onChangeConcepts returns the updated names without changing Step 4 answers.
  *
  * Saves through:
@@ -21,14 +23,29 @@
  */
 import { Fragment, useState } from 'react'
 import { PinPreview } from '../../_components/pin-preview'
-import { reflectionKey, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
+import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
 import type { getReflectionState } from '../../_lib/store'
 
 export type Destinations = ReturnType<typeof getReflectionState>['destinations']
 
+export type ReflectionInsert = { reflection: ReflectionReference, wording: string }
+
+function getWording(name: string, answer: string) {
+  if (name.trim()) return name.trim()
+  const words = answer.trim().split(/\s+/)
+  return words.slice(0, 5).join(' ') + (words.length > 5 ? '…' : '')
+}
+
 type Concepts = TakeawayDraft['concepts']
 
-export function ReflectionPanel({ destinations, concepts, busy, readOnly, onChangeConcepts }: {
+export function ReflectionPanel({
+  destinations, concepts, busy, readOnly, onChangeConcepts, activePhrase, onClose, onUnlink, onInsert, onDrag
+}: {
+  activePhrase?: LinkedPhrase
+  onClose: () => void
+  onUnlink: () => void
+  onInsert: (item: ReflectionInsert) => void
+  onDrag: (item: ReflectionInsert | null) => void
   destinations: Destinations
   concepts: Concepts
   busy: boolean
@@ -68,55 +85,74 @@ export function ReflectionPanel({ destinations, concepts, busy, readOnly, onChan
     ]
     return { key, reflection, name: names.get(key) ?? '', group, context, pins, answers }
   }).filter(({key, name, context, pins, answers}) =>
+    activePhrase ? activePhrase.reflections.some(item => reflectionKey(item) === key) :
     key === editingKey || [name, context, ...answers.map(([, answer]) => answer), ...pins.map(pin => pin.title)]
       .some(value => value?.toLowerCase().includes(search)))
 
   return <aside className="reflection-panel" aria-label="Your reflections">
     <div className="flex items-center justify-between">
-      <h2>Your reflections</h2>
+      <h2>{activePhrase ? 'Supporting reflections' : 'Your reflections'}</h2>
       <span className="text-stone-600" aria-live="polite">{reflections.length} {reflections.length === 1 ? 'reflection' : 'reflections'}</span>
     </div>
-    <input type="search" aria-label="Search reflections" placeholder="Search reflections"
+    {activePhrase ? <div className="flex gap-2">
+      <button type="button" className="secondary" onClick={onClose}>All reflections</button>
+      {!readOnly && <button type="button" disabled={busy} onClick={onUnlink}>Unlink</button>}
+    </div> : <input type="search" aria-label="Search reflections" placeholder="Search reflections"
       className="w-full bg-white" value={query} onChange={event => setQuery(event.target.value)}
-      onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
+      onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />}
     <div className="reflection-list">
-      {!reflections.length && <p>{search ? 'No matching reflections. Try another search.' : 'No reflections this week.'}</p>}
-      {reflections.map(({key, reflection, name, group, context, pins, answers}) =>
-        <details key={key}>
-          <summary>
-            <span className="reflection-previews">
-              {pins.map(pin => <span key={pin.id}>
-                <PinPreview src={pin.image_url} title={pin.title || pin.type} />
-              </span>)}
-            </span>
-            <span>
-              <span className="block text-xs text-stone-600">{group ? 'Group' : 'Pin'} · {context}</span>
-              {name && <strong className="mt-1 block">{name}</strong>}
-              <span className="reflection-excerpt">{answers[0][1]}</span>
-              {!readOnly && !name && <span className="concept-hint">+ Name concept</span>}
-            </span>
-          </summary>
-          {!readOnly && <label className="block px-4 pt-4 text-xs text-stone-600">
-            Concept name (optional)
-            <input className="mt-1 block w-full bg-white text-stone-900" autoComplete="off"
-              value={name} disabled={busy} placeholder="Name this concept"
-              onFocus={() => setEditingKey(key)}
-              onBlur={() => setEditingKey(null)}
-              onChange={event => changeConceptName(reflection, event.target.value)}
-              onKeyDown={event => {
-                if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                  event.preventDefault()
-                  event.currentTarget.blur()
-                }
-              }} />
-          </label>}
-          <dl>
-            {answers.map(([question, answer]) => <Fragment key={question}>
-              <dt>{question}</dt>
-              <dd>{answer}</dd>
-            </Fragment>)}
-          </dl>
-        </details>)}
+      {!reflections.length && <p>{activePhrase ? 'The linked reflection is unavailable.' : search ? 'No matching reflections. Try another search.' : 'No reflections this week.'}</p>}
+      {reflections.map(({key, reflection, name, group, context, pins, answers}) => {
+        const item = { reflection, wording: getWording(name, answers[0][1]) }
+        const canInsert = !readOnly && !busy && !activePhrase && !!item.wording
+        return <div key={key} className="reflection-card">
+          <details key={activePhrase?.id ?? 'list'} open={activePhrase ? true : undefined}>
+            <summary draggable={canInsert}
+              onDragStart={event => {
+                if (!canInsert) return event.preventDefault()
+                event.dataTransfer.effectAllowed = 'copy'
+                event.dataTransfer.setData('application/x-reflection', key)
+                onDrag(item)
+              }}
+              onDragEnd={() => onDrag(null)}>
+              <span className="reflection-previews">
+                {pins.map(pin => <span key={pin.id}>
+                  <PinPreview src={pin.image_url} title={pin.title || pin.type} />
+                </span>)}
+              </span>
+              <span>
+                <span className="block text-xs text-stone-600">{group ? 'Group' : 'Pin'} · {context}</span>
+                {name && <strong className="mt-1 block">{name}</strong>}
+                <span className="reflection-excerpt">{answers[0][1]}</span>
+                {!activePhrase && !readOnly && !name && <span className="concept-hint">+ Name concept</span>}
+              </span>
+            </summary>
+            {!activePhrase && !readOnly && <label className="block px-4 pt-4 text-xs text-stone-600">
+              Concept name (optional)
+              <input className="mt-1 block w-full bg-white text-stone-900" autoComplete="off"
+                value={name} disabled={busy} placeholder="Name this concept"
+                onFocus={() => setEditingKey(key)}
+                onBlur={() => setEditingKey(null)}
+                onChange={event => changeConceptName(reflection, event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                    event.preventDefault()
+                    event.currentTarget.blur()
+                  }
+                }} />
+            </label>}
+            <dl>
+              {answers.map(([question, answer]) => <Fragment key={question}>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </Fragment>)}
+            </dl>
+          </details>
+          {!readOnly && !activePhrase && <button type="button" className="secondary insert-reflection"
+            disabled={!canInsert} title="Insert into writing" aria-label={'Insert ' + item.wording}
+            onClick={() => onInsert(item)}>+</button>}
+        </div>
+      })}
     </div>
   </aside>
 }
