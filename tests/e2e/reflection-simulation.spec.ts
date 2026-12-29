@@ -138,6 +138,10 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await reflections.locator('summary').click()
  await reflections.getByLabel('Concept name (optional)').fill('Pulse')
  await p.locator('#answer').fill('I noticed recurring shapes')
+ await p.locator('#answer').evaluate(e=>getSelection()!.setBaseAndExtent(e.firstChild!,10,e.firstChild!,26))
+ await btn(p,'Link text').click()
+ await p.getByRole('button',{name:/Pulse/}).click()
+ await btn(p,'Link selection').click()
  if (retry) {
    await p.evaluate(()=>{
      Object.defineProperty(sessionStorage,'setItem',{configurable:true,value:()=>{throw new Error('Full')}})
@@ -158,5 +162,8 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  expect(summary.reflectionState.pinReflections).toHaveLength(1)
  expect(summary.reflectionState.prioritizedGroups).toHaveLength(2)
  expect(summary.weeklyTakeaway.concepts).toEqual([{reflection:{kind:'pin',pinId:1},name:'Pulse'}])
+ expect(summary.weeklyTakeaway.linkedPhrases).toEqual([
+   {id:expect.any(String),wordingMode:'custom',start:10,end:26,reflections:[{kind:'pin',pinId:1}]}
+ ])
  expect(summary.pins).toHaveLength(3)
 })

@@ -5,7 +5,8 @@
  * Manages: editorRef points to the browser-owned writing surface. initialRef seeds it once.
  * The browser keeps the selection, composition and native undo history across autosaves.
  * caretRef remembers the last writing position. draggedRef holds the local drag.
- * phrasesRef keeps references available after deletion for browser undo.
+ * phrasesRef keeps references and wording modes available after deletion for browser undo.
+ * Concept edits update automatic blocks in place without rebuilding the writing surface.
  * selectionRef preserves selected writing during search. mentionRef tracks a typed @.
  * hint explains invalid selections. picking disables competing toolbar actions.
  * Sends out: onPick opens the panel. ref exposes insert, link, unlink, cancel and drag actions. onInspect selects a phrase.
@@ -17,7 +18,7 @@
 
 import type { ReflectionInsert, ReflectionPickerMode } from './reflection-panel'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import type { LinkedPhrase, ReflectionReference, TakeawayDraft } from '../../_lib/history'
+import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
 import { getSegments, getWriting, type Segment } from '../_lib/takeaway'
 
 export type EditorActions = {
@@ -115,6 +116,17 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
   }, [])
 
   const phrasesRef = useRef(new Map(draft.linkedPhrases?.map(phrase => [phrase.id, phrase])))
+  useLayoutEffect(() => {
+    const editor = editorRef.current
+    if (!editor) return
+    for (const block of editor.querySelectorAll<HTMLElement>('mark[data-phrase]')) {
+      const phrase = draft.linkedPhrases?.find(item => item.id === block.dataset.phrase)
+      if (phrase?.wordingMode !== 'automatic' || block.firstElementChild) continue
+      const wording = draft.text.slice(phrase.start, phrase.end)
+      if (block.textContent !== wording) block.textContent = wording
+    }
+  }, [draft])
+
   const caretRef = useRef<Range | null>(null)
   const selectionRef = useRef<Range | null>(null)
   const mentionRef = useRef<Range | null>(null)
@@ -186,7 +198,7 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
     const id = crypto.randomUUID()
     // Insert at a collapsed range so a selection never replaces existing writing.
     const block = createBlock(id, item.wording)
-    phrasesRef.current.set(id, { id, reflections: [item.reflection], start: 0, end: item.wording.length })
+    phrasesRef.current.set(id, { id, wordingMode: 'automatic', reflections: [item.reflection], start: 0, end: item.wording.length })
     const prefix = document.createRange()
     prefix.selectNodeContents(editor)
     prefix.setEnd(range.startContainer, range.startOffset)
@@ -217,14 +229,19 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
       if (!reflections.length) return unlink(id)
       const phrase = phrasesRef.current.get(id)
       if (!phrase) return
-      phrasesRef.current.set(id, { ...phrase, reflections })
+      const original = reflectionKey(phrase.reflections[0])
+      const primary = reflections.find(item => reflectionKey(item) === original)
+      if (phrase.wordingMode === 'automatic' && primary) {
+        reflections = [primary, ...reflections.filter(item => item !== primary)]
+      }
+      phrasesRef.current.set(id, { ...phrase, reflections, wordingMode: primary ? phrase.wordingMode : 'custom' })
     } else {
       const range = selectionRef.current
       if (!range || !reflections.length || selectionProblem(editorRef.current, range)) return
       const text = range.toString()
       const phraseId = crypto.randomUUID()
       const block = createBlock(phraseId, text)
-      phrasesRef.current.set(phraseId, { id: phraseId, reflections, start: 0, end: text.length })
+      phrasesRef.current.set(phraseId, { id: phraseId, wordingMode: 'custom', reflections, start: 0, end: text.length })
       range.deleteContents()
       range.insertNode(block)
       continueAfter(block)
@@ -245,6 +262,7 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
     wording.setAttribute('aria-label', 'Phrase wording')
     wording.textContent = block.textContent
     wording.dataset.original = block.textContent
+    wording.dataset.mode = phrasesRef.current.get(block.dataset.phrase!)?.wordingMode ?? 'custom'
     block.replaceChildren(wording)
     wording.focus()
     window.getSelection()?.selectAllChildren(wording)
@@ -308,6 +326,10 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
         const wording = event.target as HTMLElement
         if (event.key === 'Escape') {
           wording.textContent = wording.dataset.original ?? ''
+          const phrase = phrasesRef.current.get(block.dataset.phrase!)
+          if (phrase) phrasesRef.current.set(phrase.id, {
+            ...phrase, wordingMode: wording.dataset.mode === 'automatic' ? 'automatic' : 'custom'
+          })
           saveWriting()
         }
         continueAfter(block)
@@ -320,6 +342,11 @@ export function TakeawayEditor({ ref, draft, busy, readOnly, onEdit, onInspect, 
       }}
       onInput={event => {
         setHint('')
+        const editing = blockAt(event.target)
+        if (editing) {
+          const phrase = phrasesRef.current.get(editing.dataset.phrase!)
+          if (phrase) phrasesRef.current.set(phrase.id, { ...phrase, wordingMode: 'custom' })
+        }
         if (picking) {
           mentionRef.current = null
           onInspect(null)

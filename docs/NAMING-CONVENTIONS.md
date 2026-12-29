@@ -17,6 +17,7 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | Written answers comparing pins | Group reflection. Use `groupReflections` for drafts by group UID, `observation` for the relationship and `differences` for the approaches. |
 | Pin and group answers shown together in Step 5 | Your reflections, displayed by `ReflectionPanel`. A reflection includes all answers. `observation` is the first answer only. |
 | Writing associated with one or more reflections | A linked phrase in `linkedPhrases`. Its wording comes from the matching range in `draft.text`. |
+| Whether a phrase follows a concept name | `wordingMode` is `automatic` for inserted wording and `custom` for user wording. |
 | One piece of writing in the editor | A `Segment` holds text and optionally the phrase ID and reflection references. |
 | A reflection ready for insertion | `ReflectionInsert` pairs a stable `reflection` reference with the proposed `wording`. |
 | Choosing reflections beside the writing | `ReflectionPickerMode` distinguishes `mention` (insert), `link` (associate selected text) and `update` (change an existing association). |

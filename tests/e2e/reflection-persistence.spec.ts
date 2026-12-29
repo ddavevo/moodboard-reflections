@@ -85,14 +85,18 @@ test('a saved reflection survives a browser restart and backup restore', async (
     await click('Exit')
     await click('Resume reflection')
     await expect(card).toContainText('Color contrast')
-    await page.locator('#answer').fill('Takeaway')
+    await click('Insert Color contrast')
+    await page.locator('#answer mark').dblclick()
+    await page.getByLabel('Phrase wording').fill('Takeaway')
     await click('Complete week')
     await page.getByText('Review reflection').waitFor()
     await click('Data & backup')
     const pending = page.waitForEvent('download')
     await click('Export JSON')
     const data = JSON.parse(readFileSync(await (await pending).path(),'utf8'))
-    expect(data.weeks[0].weeklyTakeaway).toEqual({text:'Takeaway',concepts:[
+    expect(data.weeks[0].weeklyTakeaway).toEqual({text:'Takeaway',linkedPhrases:[
+      {id:expect.any(String),wordingMode:'custom',start:0,end:8,reflections:[{kind:'pin',pinId:1}]}
+    ],concepts:[
       {reflection:{kind:'pin',pinId:1},name:'Color contrast'}
     ]})
     await click('Clear local data')
@@ -106,6 +110,13 @@ test('a saved reflection survives a browser restart and backup restore', async (
     await expect(card).toContainText('Color contrast')
     await card.click()
     await expect(name).toHaveCount(0)
+    const phrase = page.locator('#answer mark')
+    await expect(phrase).toHaveText('Takeaway')
+    await phrase.dblclick()
+    await expect(page.getByText('Supporting reflections')).toBeVisible()
+    await expect(page.getByText('Contrast',{exact:true})).toBeVisible()
+    await expect(page.getByLabel('Phrase wording')).toHaveCount(0)
+    await expect(page.getByRole('button',{name:'Unlink'})).toHaveCount(0)
     expect(errors).toEqual([])
   } finally {
     await context?.close()

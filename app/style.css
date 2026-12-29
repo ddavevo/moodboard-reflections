@@ -63,7 +63,6 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 /* Step 5 keeps the prompt in place while the reflections scroll. */
 .takeaway-fields {display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:clamp(28px,4vw,72px)}
 .takeaway-writing,.reflection-panel {display:flex;flex-direction:column;min-width:0;gap:16px}
-.takeaway-writing {padding:clamp(0px,2vw,32px) 0}
 .takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
 .takeaway-editor {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:16rem;max-height:max(16rem,calc(100dvh - 450px));overflow:auto;cursor:text}
 .takeaway-editor mark {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
@@ -105,7 +104,13 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 @media (max-width:760px) {
   .takeaway-fields {display:flex;flex-direction:column;gap:22px}
   .reflection-list {max-height:30dvh}
-  .takeaway-writing {padding:0}
+  .takeaway-writing {order:-1;gap:12px}
+  .reflection-panel h2 {font-size:22px}
+  .reflection-panel > div:first-child {gap:8px}
+  .reflection-panel > div:first-child span {white-space:nowrap}
+  .takeaway-editor {min-height:12rem}
+  .reflection-card .insert-reflection {width:38px;height:38px;right:7px}
+  .takeaway-tools button {min-height:42px}
 }
 .week-views {display:inline-flex;gap:3px;padding:4px;margin-bottom:24px;background:#eeede8;border-radius:9px}
 .week-views a {padding:8px 17px;color:#575950;border-radius:6px}

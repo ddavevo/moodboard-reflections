@@ -10,7 +10,7 @@
  * - TakeawayFields receives draft, destinations, busy, readOnly and onEdit. TakeawayExit takes no props.
  *
  * Manages:
- * - draft holds the writing and concepts. status reports autosave progress and busy guards
+ * - draft holds the writing, linked phrases and concepts. status reports autosave progress and busy guards
  *   navigation.
  * - TakeawayFields uses editorRef for insert and unlink, activePhraseId for inspection and picker for pending links.
  * - timerRef waits for a pause in typing. versionRef identifies the latest edit.
@@ -34,6 +34,7 @@ import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_
 import type { TakeawayDraft } from '../../_lib/history'
 import { ReflectionPanel, type Destinations, type ReflectionPickerMode } from './reflection-panel'
 import { TakeawayEditor, type EditorActions } from './takeaway-editor'
+import { renameConcept } from '../_lib/takeaway'
 import { steps } from '../_lib/steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
@@ -167,7 +168,7 @@ export function TakeawayFields({
           setPicker(null)
         }}
         onDrag={item => editorRef.current?.setDragged(item)}
-        onChangeConcepts={concepts => onEdit({ ...draft, concepts })} />
+        onRenameConcept={(reflection, name, fallback) => onEdit(renameConcept(draft, reflection, name, fallback))} />
       <div className="takeaway-writing">
         <p>Step 5 of 5 · Weekly takeaway</p>
         <h1 id="takeaway-prompt">{steps[4].hint}</h1>

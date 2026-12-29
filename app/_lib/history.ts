@@ -76,6 +76,7 @@ const linkedPhrase = z.object({
   id: z.string().min(1),
   start: z.int().nonnegative(),
   end: z.int().positive(),
+  wordingMode: z.enum(['automatic', 'custom']).optional(),
   reflections: z.array(reflectionReference).min(1).refine(items =>
     new Set(items.map(reflectionKey)).size === items.length)
 })

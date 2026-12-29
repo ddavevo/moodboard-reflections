@@ -14,7 +14,7 @@
  *
  * Sends out:
  * - onInsert and onDrag pass a reflection and wording. onClose and onUnlink act on the inspected phrase.
- * - onChangeConcepts returns the updated names without changing Step 4 answers.
+ * - onRenameConcept sends the name and abbreviated answer for automatic wording.
  *
  * Saves through:
  * - TakeawayFields forwards changes to the weekly draft or temporary practice state.
@@ -116,7 +116,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
 type Concepts = TakeawayDraft['concepts']
 
 export function ReflectionPanel({
-  destinations, concepts, busy, readOnly, onChangeConcepts, activePhrase, onClose, onUnlink, onInsert, onDrag,
+  destinations, concepts, busy, readOnly, onRenameConcept, activePhrase, onClose, onUnlink, onInsert, onDrag,
   picker, onCancel, onEditLink, onApply
 }: {
   picker: ReflectionPickerMode | null
@@ -132,15 +132,10 @@ export function ReflectionPanel({
   concepts: Concepts
   busy: boolean
   readOnly: boolean
-  onChangeConcepts: (concepts: Concepts) => void
+  onRenameConcept: (reflection: ReflectionReference, name: string, fallback: string) => void
 }) {
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const names = new Map(concepts.map(({ reflection, name }) => [reflectionKey(reflection), name]))
-
-  function changeConceptName(reflection: ReflectionReference, name: string) {
-    const remaining = concepts.filter(item => reflectionKey(item.reflection) !== reflectionKey(reflection))
-    onChangeConcepts(name.trim() ? [...remaining, { reflection, name }] : remaining)
-  }
 
   const [query, setQuery] = useState('')
   const search = query.trim().toLowerCase()
@@ -223,7 +218,7 @@ export function ReflectionPanel({
                 value={name} disabled={busy} placeholder="Name this concept"
                 onFocus={() => setEditingKey(key)}
                 onBlur={() => setEditingKey(null)}
-                onChange={event => changeConceptName(reflection, event.target.value)}
+                onChange={event => onRenameConcept(reflection, event.target.value, getWording('', answers[0][1]))}
                 onKeyDown={event => {
                   if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                     event.preventDefault()
