@@ -11,7 +11,7 @@
  *
  * Manages:
  * - A temporary mark previews the proposed wording above the pointer during drag start.
- * - ReflectionPicker tracks its own query and selected reflections. Panel query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. popupRef tracks the floating controls.
+ * - ReflectionPicker tracks its own query and selected reflections. Panel query filters cards. editingKey keeps a search match visible during renaming. Native details elements manage expansion. Name concept opens the card and focuses its input. popupRef tracks the floating controls.
  *
  * Sends out:
  * - onInsert and onDrag pass a reflection and wording. onClose and onUnlink act on the inspected phrase.
@@ -272,7 +272,14 @@ export function ReflectionPanel({
                   <span className="block text-xs text-stone-600"><GroupMarks groups={groups} />{group ? 'Group' : 'Pin'} · {context}</span>
                   {name && <strong className="mt-1 block">{name}</strong>}
                   <span className="reflection-excerpt">{answers[0][1]}</span>
-                  {!activePhrase && !readOnly && !name && <span className="concept-hint">+ Name concept</span>}
+                  {!activePhrase && !readOnly && !name && <button
+                    type="button" className="secondary name-concept" disabled={busy}
+                    onClick={event => {
+                      event.preventDefault()
+                      const details = event.currentTarget.closest('details')!
+                      details.open = true
+                      details.querySelector('input')?.focus()
+                    }}>+ Name concept</button>}
                 </span>
               </summary>
               {!activePhrase && !readOnly && <label className="block px-4 pt-4 text-xs text-stone-600">

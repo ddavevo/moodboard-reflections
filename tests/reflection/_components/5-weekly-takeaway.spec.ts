@@ -104,8 +104,21 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
   }
   else await click('Insert A small shift in the…')
   await expect(blocks).toHaveText('A small shift in the…')
-  await cards.click()
+  await expect(editor).toBeFocused()
+  await expect(editor).toHaveAttribute('data-end-caret','')
+  expect(await blocks.evaluate(mark => getComputedStyle(mark,'::after').borderLeftWidth)).toBe('1px')
+  await editor.press('!')
+  await expect(editor).toHaveText('A small shift in the…!')
+  await expect(editor).not.toHaveAttribute('data-end-caret','')
+  await editor.press('Backspace')
+  await expect(editor).toHaveAttribute('data-end-caret','')
+  const nameConcept = page.getByRole('button',{name:'+ Name concept',exact:true})
   const name = page.getByLabel('Concept name (optional)')
+  await nameConcept.click()
+  await expect(name).toBeFocused()
+  await cards.click()
+  await nameConcept.press('Enter')
+  await expect(name).toBeFocused()
   await name.fill('Movement')
   await expect(blocks).toHaveText('Movement')
   await click('Insert Movement')
@@ -225,6 +238,19 @@ test('link selected writing to multiple reflections and mention at the caret', a
   const block = editor.locator('mark')
   const search = page.getByRole('searchbox')
   const choose = (name:string)=>page.getByRole('button',{name:new RegExp(name)}).click()
+  const groupCard = page.locator('.reflection-card summary').filter({hasText:'Visual voice'})
+  const previewIcon = await groupCard.evaluate(card => {
+    const dataTransfer = new DataTransfer()
+    card.dispatchEvent(new DragEvent('dragstart', {bubbles:true, dataTransfer}))
+    const icon = document.querySelector('.reflection-drag-preview .mark')!
+    const {width, height} = icon.getBoundingClientRect()
+    const color = getComputedStyle(icon).backgroundColor
+    card.dispatchEvent(new DragEvent('dragend', {bubbles:true, dataTransfer}))
+    return {width, height, color}
+  })
+  expect(previewIcon.width).toBeGreaterThan(0)
+  expect(previewIcon.height).toBeGreaterThan(0)
+  expect(previewIcon.color).not.toBe('rgba(0, 0, 0, 0)')
   const text = 'I want expressive type.'
   await editor.fill(text)
   await editor.evaluate(e => getSelection()!.setBaseAndExtent(e.firstChild!,7,e.firstChild!,17))

@@ -5,6 +5,7 @@
  * Manages: editorRef points to the browser-owned writing surface. initialRef seeds it once.
  * The browser keeps the selection, composition and native undo history across autosaves.
  * caretRef remembers the last writing position. draggedRef holds a reflection insertion or an existing phrase element.
+ * data-end-caret shows the typing position after a final linked phrase.
  * dropCaretRef previews the insertion point outside the editable text.
  * phrasesRef keeps references and wording modes available after deletion for browser undo.
  * Concept edits update automatic blocks in place without rebuilding the writing surface.
@@ -121,6 +122,19 @@ function snapToWordBoundary(range: Range) {
   }
 }
 
+// Inserting a mark can split off empty text nodes with no measurable caret.
+function finalPhraseAt(editor: HTMLElement, node: Node | null, offset: number) {
+  let previous: ChildNode | null
+  if (node === editor) previous = editor.childNodes[offset - 1] ?? null
+  else if (node instanceof Text && !node.length && node.parentNode === editor) previous = node.previousSibling
+  else return
+  while (previous instanceof Text && !previous.length) previous = previous.previousSibling
+  if (!(previous instanceof HTMLElement) || !previous.matches('mark[data-phrase]')) return
+  let next = previous.nextSibling
+  while (next instanceof Text && !next.length) next = next.nextSibling
+  if (!next || (next instanceof HTMLBRElement && !next.nextSibling)) return previous
+}
+
 function dropRange(editor: HTMLElement, x: number, y: number, movingPhrase: boolean) {
   const point = document.caretPositionFromPoint?.(x, y)
   const range = point ? document.createRange() : document.caretRangeFromPoint?.(x, y)
@@ -206,6 +220,19 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
 
   const dropCaretRef = useRef<HTMLDivElement>(null)
 
+  useLayoutEffect(() => {
+    const editor = editorRef.current!
+    function updateEndCaret() {
+      const selection = window.getSelection()
+      const atEnd = !busy && !readOnly && selection?.isCollapsed &&
+        finalPhraseAt(editor, selection.focusNode, selection.focusOffset)
+      editor.toggleAttribute('data-end-caret', !!atEnd)
+    }
+    updateEndCaret()
+    document.addEventListener('selectionchange', updateEndCaret)
+    return () => document.removeEventListener('selectionchange', updateEndCaret)
+  }, [draft, busy, readOnly])
+
   function hideDropCaret() {
     if (dropCaretRef.current) dropCaretRef.current.hidden = true
   }
@@ -220,8 +247,9 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     let left = rect.left
     if (!rect.height) {
       const { startContainer: parent, startOffset: index } = range
-      const next = parent.childNodes[index]
-      const previous = parent.childNodes[index - 1]
+      const finalPhrase = finalPhraseAt(editor, parent, index)
+      const next = finalPhrase ? null : parent.childNodes[index]
+      const previous = finalPhrase ?? parent.childNodes[index - 1]
       const neighbor = next ?? previous
       if (neighbor) {
         range.selectNodeContents(neighbor)
