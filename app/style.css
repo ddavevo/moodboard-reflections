@@ -172,3 +172,14 @@ main:not(.reflection) .recap > h2:first-child {margin-top:0}
   .comparison fieldset {position:static}
   .comparison textarea {height:110px}
 }
+
+.takeaway-editor mark[draggable=true] {cursor:grab;user-select:none}
+.phrase-popup {position:fixed;z-index:50;width:min(390px,calc(100vw - 24px));overflow:auto;background:white;border:1px solid #deded7;border-radius:14px;padding:16px;box-shadow:0 8px 32px #29252424}
+.phrase-popup .reflection-panel {gap:10px}
+.phrase-popup .reflection-panel h2 {font-size:20px}
+.phrase-popup .reflection-list {max-height:none;overflow:visible}
+
+.takeaway-drop-caret {position:fixed;z-index:60;pointer-events:none;width:3px;transform:translateX(-50%);background:#18734b;border-radius:2px;box-shadow:0 0 0 1px white}
+.takeaway-drop-caret::before,.takeaway-drop-caret::after {content:"";position:absolute;left:-2px;width:7px;height:7px;border-radius:50%;background:inherit;box-shadow:0 0 0 1px white}
+.takeaway-drop-caret::before {top:-3px}
+.takeaway-drop-caret::after {bottom:-3px}

@@ -12,7 +12,7 @@
  * Manages:
  * - draft holds the writing, linked phrases and concepts. status reports autosave progress and busy guards
  *   navigation.
- * - TakeawayFields uses editorRef for insert and unlink, activePhraseId for inspection and picker for pending links.
+ * - TakeawayFields uses editorRef for insert and unlink, activeBlock for inspection and picker for pending links.
  * - timerRef waits for a pause in typing. versionRef identifies the latest edit.
  * - TakeawayExit uses ready to wait for the form handlers.
  *
@@ -141,13 +141,13 @@ export function TakeawayFields({
   onEdit: (draft: TakeawayDraft) => void
 }) {
   const editorRef = useRef<EditorActions>(null)
-  const [activePhraseId, setActivePhraseId] = useState<string | null>(null)
+  const [activeBlock, setActiveBlock] = useState<HTMLElement | null>(null)
   const [picker, setPicker] = useState<ReflectionPickerMode | null>(null)
-  const activePhrase = draft.linkedPhrases?.find(phrase => phrase.id === activePhraseId)
+  const activePhrase = draft.linkedPhrases?.find(phrase => phrase.id === activeBlock?.dataset.phrase)
   return (
     <section className="takeaway-fields flex-1 py-7">
       <ReflectionPanel binder={binder} concepts={draft.concepts} busy={busy}
-        readOnly={readOnly} activePhrase={activePhrase}
+        readOnly={readOnly} activePhrase={activePhrase} activeBlock={activeBlock}
         picker={picker}
         onCancel={() => {
           setPicker(null)
@@ -161,7 +161,7 @@ export function TakeawayFields({
           editorRef.current?.link(reflections, picker.kind === 'update' ? picker.phrase.id : undefined)
           setPicker(null)
         }}
-        onClose={() => setActivePhraseId(null)}
+        onClose={() => setActiveBlock(null)}
         onUnlink={() => activePhrase && editorRef.current?.unlink(activePhrase.id)}
         onInsert={item => {
           editorRef.current?.insert(item)
@@ -172,10 +172,10 @@ export function TakeawayFields({
       <div className="takeaway-writing">
         <p>Step 5 of 5 · Weekly takeaway</p>
         <h1 id="takeaway-prompt">{steps[4].hint}</h1>
-        <TakeawayEditor binder={binder} ref={editorRef} onInspect={id => {
+        <TakeawayEditor binder={binder} ref={editorRef} onInspect={block => {
           setPicker(null)
-          setActivePhraseId(id)
-        }} onPick={setPicker} picking={!!picker} draft={draft} busy={busy} readOnly={readOnly} onEdit={onEdit} />
+          setActiveBlock(block)
+        }} onPick={mode => { setActiveBlock(null); setPicker(mode) }} picking={!!picker} draft={draft} busy={busy} readOnly={readOnly} onEdit={onEdit} />
       </div>
     </section>
   );

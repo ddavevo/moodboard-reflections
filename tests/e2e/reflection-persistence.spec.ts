@@ -114,7 +114,7 @@ test('a saved reflection survives a browser restart and backup restore', async (
     await expect(phrase).toHaveText('Takeaway')
     await phrase.dblclick()
     await expect(page.getByText('Supporting reflections')).toBeVisible()
-    await expect(page.getByText('Contrast',{exact:true})).toBeVisible()
+    await expect(page.getByRole('dialog').getByText('Contrast',{exact:true})).toBeVisible()
     await expect(page.getByLabel('Phrase wording')).toHaveCount(0)
     await expect(page.getByRole('button',{name:'Unlink'})).toHaveCount(0)
     expect(errors).toEqual([])

@@ -4,7 +4,8 @@
  * Receives: binder supplies group colors and icons for linked phrases. draft with writing, concepts and optional phrases. busy and readOnly lock editing.
  * Manages: editorRef points to the browser-owned writing surface. initialRef seeds it once.
  * The browser keeps the selection, composition and native undo history across autosaves.
- * caretRef remembers the last writing position. draggedRef holds the local drag.
+ * caretRef remembers the last writing position. draggedRef holds a reflection insertion or an existing phrase element.
+ * dropCaretRef previews the insertion point outside the editable text.
  * phrasesRef keeps references and wording modes available after deletion for browser undo.
  * Concept edits update automatic blocks in place without rebuilding the writing surface.
  * selectionRef preserves selected writing during search. mentionRef tracks a typed @.
@@ -128,7 +129,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
   binder: Binder
   picking: boolean
   ref: Ref<EditorActions>
-  onInspect: (id: string | null) => void
+  onInspect: (block: HTMLElement | null) => void
   draft: TakeawayDraft
   busy: boolean
   readOnly: boolean
@@ -145,6 +146,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     const editor = editorRef.current
     if (!editor) return
     for (const block of editor.querySelectorAll<HTMLElement>('mark[data-phrase]')) {
+      block.draggable = !busy && !readOnly && !block.querySelector('span')
       const phrase = draft.linkedPhrases?.find(item => item.id === block.dataset.phrase)
       if (!phrase) continue
       showGroups(block, getReflectionGroups(binder, phrase.reflections))
@@ -152,13 +154,55 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
       const wording = draft.text.slice(phrase.start, phrase.end)
       if (block.lastChild && block.textContent !== wording) block.lastChild.textContent = wording
     }
-  }, [binder, draft])
+  }, [binder, draft, busy, readOnly])
 
   const caretRef = useRef<Range | null>(null)
   const selectionRef = useRef<Range | null>(null)
   const mentionRef = useRef<Range | null>(null)
   const [hint, setHint] = useState('')
-  const draggedRef = useRef<ReflectionInsert | null>(null)
+  const draggedRef = useRef<ReflectionInsert | HTMLElement | null>(null)
+
+  const dropCaretRef = useRef<HTMLDivElement>(null)
+
+  function hideDropCaret() {
+    if (dropCaretRef.current) dropCaretRef.current.hidden = true
+  }
+
+  function showDropCaret(editor: HTMLElement, x: number, y: number) {
+    const caret = dropCaretRef.current
+    const range = dropRange(editor, x, y)
+    if (!caret || !range) return hideDropCaret()
+
+    // A collapsed range between non-editable marks can have no rectangle.
+    let rect = range.getBoundingClientRect()
+    let left = rect.left
+    if (!rect.height) {
+      const { startContainer: parent, startOffset: index } = range
+      const next = parent.childNodes[index]
+      const previous = parent.childNodes[index - 1]
+      const neighbor = next ?? previous
+      if (neighbor) {
+        range.selectNodeContents(neighbor)
+        const lines = Array.from(range.getClientRects())
+        rect = (next ? lines[0] : lines.at(-1)) ?? rect
+        left = next ? rect.left : rect.right
+      }
+    }
+    const bounds = editor.getBoundingClientRect()
+    let top = rect.top
+    let height = rect.height
+    if (!height) {
+      const style = getComputedStyle(editor)
+      left = bounds.left + editor.clientLeft + parseFloat(style.paddingLeft)
+      top = bounds.top + editor.clientTop + parseFloat(style.paddingTop)
+      height = parseFloat(style.lineHeight)
+    }
+    if (top + height < bounds.top || top > bounds.bottom) return hideDropCaret()
+    caret.style.left = left + 'px'
+    caret.style.top = top + 'px'
+    caret.style.height = height + 'px'
+    caret.hidden = false
+  }
 
   function saveWriting() {
     if (!busy && !readOnly && editorRef.current) {
@@ -226,6 +270,10 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     // Insert at a collapsed range so a selection never replaces existing writing.
     const block = createBlock(id, item.wording)
     phrasesRef.current.set(id, { id, wordingMode: 'automatic', reflections: [item.reflection], start: 0, end: item.wording.length })
+    placeBlock(editor, block, range)
+  }
+
+  function placeBlock(editor: HTMLElement, block: HTMLElement, range: Range) {
     const prefix = document.createRange()
     prefix.selectNodeContents(editor)
     prefix.setEnd(range.startContainer, range.startOffset)
@@ -278,7 +326,10 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
 
   useImperativeHandle(ref, () => ({
     insert, unlink, link, restoreSelection,
-    setDragged(item) { draggedRef.current = item }
+    setDragged(item) {
+      draggedRef.current = item
+      if (!item) hideDropCaret()
+    }
   }))
 
   function editBlock(block: HTMLElement) {
@@ -291,6 +342,8 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     wording.dataset.original = block.textContent
     wording.dataset.mode = phrasesRef.current.get(block.dataset.phrase!)?.wordingMode ?? 'custom'
     block.lastChild?.replaceWith(wording)
+    block.draggable = false
+    onInspect(null)
     wording.focus()
     window.getSelection()?.selectAllChildren(wording)
   }
@@ -304,28 +357,62 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
         onMouseDown={event => event.preventDefault()} onClick={() => openPicker(false)}>Link text</button>
     </div>}
     {hint && <p role="alert">{hint}</p>}
+    <div ref={dropCaretRef} className="takeaway-drop-caret" aria-hidden="true" hidden />
     <div ref={editorRef} id="answer" role="textbox" aria-labelledby="takeaway-prompt"
       aria-multiline="true" aria-required="true" aria-readonly={readOnly} aria-disabled={busy}
       contentEditable={busy || readOnly ? false : 'plaintext-only'} tabIndex={busy ? -1 : 0}
       className="takeaway-editor w-full flex-1 rounded-lg border border-stone-300 bg-white p-5 text-lg"
       onSelect={rememberCaret} onKeyUp={rememberCaret} onMouseUp={rememberCaret}
+      onDragStart={event => {
+        const block = blockAt(event.target)
+        if (!block?.draggable || busy || readOnly) return
+        draggedRef.current = block
+        event.dataTransfer.effectAllowed = 'move'
+        event.dataTransfer.setData('application/x-linked-phrase', block.dataset.phrase!)
+        onInspect(null)
+      }}
+      onDragEnd={() => {
+        draggedRef.current = null
+        hideDropCaret()
+      }}
+      onDragLeave={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hideDropCaret()
+      }}
       onDragOver={event => {
         if (draggedRef.current) {
           event.preventDefault()
-          event.dataTransfer.dropEffect = 'copy'
+          showDropCaret(event.currentTarget, event.clientX, event.clientY)
+          event.dataTransfer.dropEffect = draggedRef.current instanceof HTMLElement ? 'move' : 'copy'
         }
       }}
       onDrop={event => {
+        hideDropCaret()
         const item = draggedRef.current
         if (!item) return
         event.preventDefault()
         draggedRef.current = null
-        insert(item, dropRange(event.currentTarget, event.clientX, event.clientY))
+        const editor = event.currentTarget
+        const range = dropRange(editor, event.clientX, event.clientY)
+        if (!(item instanceof HTMLElement)) return insert(item, range)
+        if (!range || busy || readOnly || !editor.contains(item)) return
+        // A live range follows the destination as the source is removed.
+        const source = document.createRange()
+        source.selectNode(item)
+        if (source.isPointInRange(range.startContainer, range.startOffset)) return
+        const previous = item.previousSibling
+        const next = item.nextSibling
+        if (next instanceof Text && next.data.startsWith(' ') &&
+            (!previous || previous.textContent?.endsWith(' '))) next.deleteData(0, 1)
+        else if (!next && previous instanceof Text && previous.data.endsWith(' ')) {
+          previous.deleteData(previous.length - 1, 1)
+        }
+        item.remove()
+        placeBlock(editor, item, range)
       }}
       onClick={event => {
         setHint('')
         mentionRef.current = null
-        onInspect(blockAt(event.target)?.dataset.phrase ?? null)
+        onInspect(event.detail > 1 && !readOnly ? null : blockAt(event.target))
       }}
       onDoubleClick={event => {
         const block = blockAt(event.target)
@@ -343,7 +430,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
         if (event.target === block) {
           if (event.key === 'Enter' || event.key === ' ' || event.key === 'F2') {
             event.preventDefault()
-            onInspect(block.dataset.phrase!)
+            onInspect(block)
             if (event.key === 'F2') editBlock(block)
           }
           return
@@ -364,6 +451,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
       onBlur={event => {
         const block = blockAt(event.target)
         if (!block || block === event.target) return
+        block.draggable = !busy && !readOnly
         event.target.replaceWith(document.createTextNode(event.target.textContent))
         if (!block.textContent) block.remove()
       }}
@@ -396,7 +484,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
         }
       }} />
     <div className="flex justify-between gap-3">
-      <p>{readOnly ? 'Select a phrase to see its reflections.' : 'Drag a reflection or use + to insert it. Double-click a phrase to edit.'}</p>
+      <p>{readOnly ? 'Select a phrase to see its reflections.' : 'Drag a reflection or use + to insert it. Drag a phrase to move it. Double-click a phrase to edit.'}</p>
       <p className="shrink-0">{words} {words === 1 ? 'word' : 'words'}</p>
     </div>
   </>
