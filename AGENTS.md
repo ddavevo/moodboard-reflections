@@ -31,3 +31,11 @@ Before making changes, read and follow [Naming conventions](docs/NAMING-CONVENTI
 Use [the testing guide](docs/TESTING.md) to select checks by changed behavior and affected callers. Batch related edits. Skip automated tests for documentation, comments and cosmetic or copy-only edits unless they affect behavior or test expectations. Prefer individual cases or files. Run browser tests only for affected browser behavior. Reserve full suites for broad or uncertain impact, release checks or explicit requests.
 
 Avoid repeating passing checks unless relevant inputs changed. Keep passing output brief, preserve failure details and explain any expansion to a full suite. Report what was checked or why tests were skipped.
+
+## Efficiency
+
+- Keep exploration proportional to the change. Search for relevant symbols and documentation sections before reading entire files.
+- Reuse context from the conversation when it is still current.
+- Avoid unrelated refactoring, cleanup and dependency changes. Update only affected documentation entries.
+- Limit command output to relevant information while preserving errors and diagnostic details.
+- Keep final responses concise. Summarize changes, verification and outstanding concerns. Explain implementation details when requested or needed to understand a decision.
