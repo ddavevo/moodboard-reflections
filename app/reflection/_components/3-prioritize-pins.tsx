@@ -15,10 +15,10 @@
  * - Calls onTogglePinPriority with FormData containing the chosen item's ID under pick.
  *
  * Saves through:
- * - Reflection forwards the form to togglePriority() in actions.ts. ReflectionReviewAndPractice handles choices locally.
+ * - Reflection forwards the form to togglePriority() in actions.ts. ReflectionPractice handles choices locally.
  *
  * Used by:
- * - Reflection and ReflectionReviewAndPractice
+ * - Reflection and ReflectionPractice
  */
 import type { getReflectionState } from '../../_lib/store'
 import { PinPreview } from '../../_components/pin-preview'

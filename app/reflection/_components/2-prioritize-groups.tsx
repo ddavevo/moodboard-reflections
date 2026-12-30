@@ -14,10 +14,10 @@
  * - onToggleGroupPriority receives a one-based group number. onRenameGroup receives the stable uid and name.
  *
  * Saves through:
- * - Reflection uses togglePriority() and updateWeek(). ReflectionReviewAndPractice works on local groups.
+ * - Reflection uses togglePriority() and updateWeek(). ReflectionPractice works on local groups.
  *
  * Used by:
- * - Reflection and ReflectionReviewAndPractice
+ * - Reflection and ReflectionPractice
  */
 import { PinPreview } from '../../_components/pin-preview'
 import type { Group } from '../../_lib/history'

@@ -17,10 +17,10 @@
  * - Calls onSaveProgress or onContinue with groups and layout after reconciling group ranks and prioritized pins.
  *
  * Saves through:
- * - Reflection supplies saveBoard(). ReflectionReviewAndPractice keeps practice edits local.
+ * - Reflection supplies saveBoard(). ReflectionPractice keeps practice edits local.
  *
  * Used by:
- * - Reflection and ReflectionReviewAndPractice
+ * - Reflection and ReflectionPractice
  */
 import { pinFilters, SortingBoard } from '../_lib/sorting/sorting-board'
 import { attachGestures } from '../_lib/sorting/gestures'

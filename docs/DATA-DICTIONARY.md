@@ -73,6 +73,11 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
 | `reflections` | Step 5 cards derived from binder destinations in order, excluding repeated pin visits. Each card has a key, group flag, group context, pins and question/answer pairs. The search query and card expansion are temporary. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
+| WeeklyBoard `selectedView` | The URL choice `board` or `summary`, otherwise undefined. Without a choice, completed weeks open Summary. Incomplete weeks show Board. This value stays out of saved weeks. |
+| Summary `byGroup`, `selection` | Local boolean for grouped display and either a ReflectionReference, a linked phrase from a Segment or null for open answers. Hovered and focused phrases use the same Segment data. These values reset on week change and stay out of backups. |
+| Summary `enlargedPin` | Pin shown in the closeup or null. The pin, scroll positions and focus targets are temporary navigation state. |
+| Summary `selectedGroupUid` | Derived from a directly opened group. A pin’s memberships alone never select group answers. |
+| Summary `sections` | Derived binder sections in priority order. A directly linked pin keeps each group context. Only explicitly selected groups contribute collective answers to a selection. The separate `pinReflections` result contains one entry per pin ID. |
 | `savedScreen`, `currentScreen` | Stored bookmark and the screen the current choices allow. |
 | `currentGroupIndex`, `currentGroup` | Zero-based position in `prioritizedGroups` and the corresponding group. Outside pin selection these are −1 and undefined. |
 | `prioritizedItems`, `prioritizationLimit`, `canContinue` | Ranked choices, limit and permission to advance. With one option choose one, with two choose one or two, with three or more choose three. Selected groups also need names. See [selection.ts](../app/_lib/selection.ts). |

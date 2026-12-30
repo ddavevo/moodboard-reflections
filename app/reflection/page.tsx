@@ -12,7 +12,7 @@
  * - retry holds the operation to repeat after a failure.
  *
  * Sends out:
- * - Passes the current step its data and handlers, or opens ReflectionReviewAndPractice for review.
+ * - Passes the current step its data and handlers, or redirects completed weeks and review links to Summary.
  *
  * Saves through:
  * - saveBoard() and renames use updateWeek() in store.ts. togglePriority() and navigateReflection() handle choices and
@@ -26,7 +26,6 @@
 
 import { use, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { SimulationReview } from './simulate/_components/summary'
 import { getTakeawayDraft } from '../_lib/history'
 import { WeeklyTakeaway, TakeawayExit } from './_components/5-weekly-takeaway'
 import { ReflectOnPin } from './_components/4-reflect-on-pin'
@@ -35,10 +34,9 @@ import { redirect } from 'next/navigation'
 import { SortPins } from './_components/1-sort-pins'
 import { PrioritizeGroups } from './_components/2-prioritize-groups'
 import type { Group, Layout } from '../_lib/history'
-import { getReflectionState, getWeekGroups, updateWeek, db, emptyWeek } from '../_lib/store'
+import { getReflectionState, updateWeek, db, emptyWeek } from '../_lib/store'
 import { monday, shift } from '../_lib/week'
 import { steps } from './_lib/steps'
-import { ReflectionReviewAndPractice } from './_components/reflection-review-and-practice'
 import { togglePriority, navigateReflection } from './_lib/actions'
 
 export default function Reflection(
@@ -59,24 +57,18 @@ export default function Reflection(
 
   const boardUrl = '/?week=' + weekStart
   if (process.env.NODE_ENV === 'development' && simulation === 'true' && review === 'true') {
-    return <SimulationReview boardUrl={boardUrl} />
+    redirect(boardUrl + '&simulation=true&view=summary')
   }
+  if (currentWeek.completedAt) redirect(boardUrl + '&view=summary')
+  if (review === 'true') redirect(boardUrl)
   const reflectionState = getReflectionState(currentWeek)
-  const { completedAt: completed, weeklyTakeaway } = currentWeek
+  const { weeklyTakeaway } = currentWeek
 
   const weekLabel = new Intl.DateTimeFormat('en-US', {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
   }).formatRange(new Date(weekStart), new Date(shift(weekStart, 6)))
 
-  if (completed && review === 'true' && reflectionState.pins.length) {
-    return <ReflectionReviewAndPractice key={weekStart} boardUrl={boardUrl} weekLabel={weekLabel}
-      initialGroupReflections={currentWeek.groupReflections} initialDraft={getTakeawayDraft(weeklyTakeaway)} pinGroups={getWeekGroups(currentWeek)} pins={reflectionState.pins.map(pin => ({ ...pin }))}
-      categories={reflectionState.categories.map(category => ({ ...category }))}
-      drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection => [pinReflection.pin.id, { ...pinReflection.draft }]))} />
-  }
   const { savedScreen, pins, currentGroup, prioritizedItems, prioritizationLimit, canContinue } = reflectionState
-
-  if (completed) redirect(boardUrl + '&view=summary')
 
   const currentScreen = reflectionState.currentScreen
   if (!savedScreen || !currentScreen || !pins.length) redirect(boardUrl)

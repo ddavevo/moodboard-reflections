@@ -6,16 +6,16 @@
  * Receives:
  * - weekStart: Monday used for links. weekLabel: The label shown to the user.
  * - weeks: Saved weekLabel and labels for the week picker.
- * - result: Optional action feedback. view: Optional request for the summary.
+ * - result: Optional action feedback. view: Optional Board or Summary choice. Completed weeks default to Summary.
  * - pins: Active previews before matching content. reflectionState: ReflectionSummary data or null.
- * - weeklyTakeaway: The weekly text. simulation: Whether links stay in practice mode.
+ * - weeklyTakeaway: Writing, linked phrases and concepts. simulation: Whether links stay in practice mode.
  * - pinImport: Optional import controls. children: The start or resume form.
  *
  * Manages:
  * - Combines matching previews for display only. Derives prioritizedPins and otherPins by matching pin IDs to the pinReflections.
  *
  * Sends out:
- * - Passes ranked groups, pinReflections and the takeaway to ReflectionSummary when requested.
+ * - Passes the binder, pinReflections and the takeaway to ReflectionSummary when requested.
  *
  * Used by:
  * - Home and SimulationBoard
@@ -26,7 +26,7 @@ import { ReflectionSummary } from '../reflection/_components/6-reflection-summar
 import { SavedWeeks } from './saved-weeks'
 import { PinPreview } from './pin-preview'
 import type { ComponentProps, ReactNode } from 'react'
-import type { getActivePins } from '../_lib/store'
+import type { getActivePins, getReflectionState } from '../_lib/store'
 import { monday, shift } from '../_lib/week'
 
 export type WeeklyBoardProps = {
@@ -39,43 +39,40 @@ export type WeeklyBoardProps = {
 
 export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: activePins, reflectionState, weeklyTakeaway, simulation, pinImport, children }: WeeklyBoardProps & {
   pins: ReturnType<typeof getActivePins>,
-  reflectionState: ComponentProps<typeof ReflectionSummary>['reflectionState'] | null,
-  weeklyTakeaway: string,
+  reflectionState: Pick<ReturnType<typeof getReflectionState>, 'binder' | 'pinReflections'> | null,
+  weeklyTakeaway: ComponentProps<typeof ReflectionSummary>['weeklyTakeaway'],
   simulation?: boolean,
   pinImport?: ReactNode,
   children?: ReactNode
 }) {
 
   const completed = !!reflectionState
-  const summary = completed && view === 'summary'
+  const selectedView = view === 'board' || view === 'summary' ? view : undefined
+  const summary = completed && selectedView !== 'board'
   // A pin can be prioritized in multiple groups. Show it once on the weekly board.
   const prioritizedPinIdSet = new Set(reflectionState?.pinReflections.map(pinReflection => pinReflection.pin.id))
   const pins = getBoardPins(activePins, prioritizedPinIdSet)
   const prioritizedPins = pins.filter(pin => prioritizedPinIdSet.has(pin.id))
   const otherPins = pins.filter(pin => !prioritizedPinIdSet.has(pin.id))
-  const viewQuery = summary ? '&view=summary' : ''
+  const viewQuery = selectedView ? '&view=' + selectedView : ''
   const simulationQuery = simulation ? '&simulation=true' : ''
 
   return (
-    <main className="mx-auto max-w-[1600px] px-[5vw] pb-20">
+    <main data-completed={completed || undefined} className="mx-auto max-w-[1600px] px-[5vw] pb-20">
 
       <header className="flex flex-wrap items-center justify-between gap-4 py-7">
         <strong>
           Moodboard Reflections
-          <span className="ml-3 font-normal text-stone-500">
-            Board
-          </span>
+          {!completed && <span className="ml-3 font-normal text-stone-500">Board</span>}
         </strong>
 
         <div className="flex flex-wrap gap-3">
           {!simulation && <DataBackup />}
-          {completed
-            ? <a className="rounded-lg bg-stone-800 px-4 py-3 text-sm text-white" href={'/reflection?week=' + weekStart + '&review=true' + simulationQuery}>Review reflection</a>
-            : children}
+          {!completed && children}
         </div>
       </header>
 
-      <section className="flex flex-wrap items-end justify-between gap-5 pt-12 pb-8">
+      <section className="week-heading flex flex-wrap items-end justify-between gap-5 pt-12 pb-8">
         <div>
           <nav className="week-navigation flex items-center gap-4">
             <h1>{weekLabel}</h1>
@@ -87,13 +84,19 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
             </div>
           </nav>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {!summary && <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p>
               {pins.length} {pins.length === 1 ? 'pin' : 'pins'} from Are.na{completed && ' · Week complete'}
             </p>
             {pinImport}
-          </div>
+          </div>}
         </div>
+
+        {completed &&
+          <div className="week-views" role="group" aria-label="Week view">
+            <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=board'}>Board</a>
+            <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
+          </div>}
 
         <details className="relative ml-auto">
           <summary className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2">
@@ -101,9 +104,9 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
           </summary>
 
           <div className="absolute right-0 z-10 mt-2 grid w-72 max-w-[90vw] gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-lg">
-            {weeks.length > 0 && <SavedWeeks weeks={weeks} summary={summary} />}
+            {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
             <form action="/" className="grid gap-3">
-              {summary && <input type="hidden" name="view" value="summary" />}
+              {selectedView && <input type="hidden" name="view" value={selectedView} />}
               <input aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
               <button className="secondary">Show week</button>
             </form>
@@ -113,14 +116,8 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
 
       {completed && result === 'completed' &&
         <p role="status" className="mb-5 rounded-lg bg-[#e8efe4] px-4 py-3 text-sm text-[#31442b]">
-          <strong>{simulation ? 'Simulation complete.' : 'Reflection saved.'}</strong> This week is complete. You can revisit it in Summary.
+          <strong>{simulation ? 'Simulation complete.' : 'Reflection saved.'}</strong>
         </p>}
-
-      {completed &&
-        <div className="week-views" role="group" aria-label="Week view">
-          <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery}>All pins</a>
-          <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
-        </div>}
 
       {result === 'error' &&
         <p role="alert">
@@ -140,9 +137,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
         </p>}
 
       {summary && reflectionState
-        ? <div className="max-w-4xl">
-          <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={weeklyTakeaway} />
-        </div>
+        ? <ReflectionSummary key={weekStart} reflectionState={reflectionState} weeklyTakeaway={weeklyTakeaway} />
 
         : prioritizedPins.length
           ? <>

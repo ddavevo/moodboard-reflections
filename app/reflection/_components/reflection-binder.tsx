@@ -4,7 +4,7 @@
  * Inputs: Ordered sections with group icons, active bookmark and draft, navigation and edit callbacks.
  * State: The nav ref keeps the active row visible. Each thumbnail tracks load failure. GroupFields tracks the enlarged reference.
  * Outputs: Destination keys and group answers. The parent owns autosave or practice state.
- * Used by: ReflectOnPin and ReflectionReviewAndPractice.
+ * Used by: ReflectOnPin and ReflectionPractice.
  */
 import { useEffect, useRef, useState } from 'react'
 import { Mark } from './sorting/pin'

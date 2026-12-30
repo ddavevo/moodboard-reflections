@@ -20,7 +20,7 @@
  * - savePinReflection() or saveGroupReflection() writes answers and moveReflection() changes the bookmark in actions.ts.
  *
  * Used by:
- * - Reflection renders ReflectOnPin. ReflectionReviewAndPractice also uses ReflectFields.
+ * - Reflection renders ReflectOnPin. ReflectionPractice also uses ReflectFields.
  */
 'use client'
 

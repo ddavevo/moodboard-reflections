@@ -55,17 +55,90 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .annotation img {max-height:43dvh}
 .annotation textarea {display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #cfcec6;border-radius:6px;resize:vertical;background:white;font:inherit}
 .annotation input {accent-color:#282b24}
-.recap {overflow-wrap:anywhere;font-size:16px;line-height:1.55}
-.recap h2 {font:32px/1.2 Georgia,serif;letter-spacing:-.03em;margin:40px 0 16px}
-.recap dt {font-size:13px;color:#686961;margin-bottom:4px}
-.recap dd {white-space:pre-wrap;margin-bottom:18px}
+.reflection-summary {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.8fr);
+  align-items:start;
+  gap:clamp(32px,5vw,84px);
+  border-top:1px solid #deded7;
+  padding-top:28px;
+  overflow-wrap:anywhere;
+}
+.summary-takeaway {
+  position:sticky;
+  top:28px;
+  max-height:calc(100dvh - 56px);
+  overflow:auto;
+  padding:4px;
+  margin:-4px;
+  font:clamp(24px,2.2vw,36px)/1.4 Georgia,serif;
+  letter-spacing:-.025em;
+}
+.summary-takeaway h2 {
+  margin-bottom:20px;
+  color:#686961;
+  font:600 11px/1.5 Arial,sans-serif;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.summary-controls {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.summary-controls > span {font-size:12px;color:#686961;letter-spacing:.08em;text-transform:uppercase}
+.summary-controls > button {padding:8px 12px}
+.summary-views {display:flex;gap:6px;margin-left:auto}
+.summary-views button {border-radius:99px;padding:8px 16px}
+.summary-views button[aria-pressed=true] {background:#282b24;border-color:#282b24;color:white}
+.summary-pins {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
+.summary-pins button {display:block;width:100%;text-align:left;border:0;padding:0;font-size:13px}
+.summary-pins img,.summary-pins .placeholder {aspect-ratio:1;object-fit:cover;border-radius:10px}
+.summary-pins .placeholder {opacity:1;color:#585950;text-align:center;overflow:hidden}
+.summary-pins button:has(.placeholder) span {display:none}
+.summary-group + .summary-group {margin-top:32px;border-top:1px solid #deded7;padding-top:20px}
+.summary-group h3,.summary-group h3 button {display:flex;align-items:center;gap:9px;font-size:17px;font-weight:500}
+.summary-group h3 {margin-bottom:14px}
+.summary-group h3 button {min-height:36px;border:0;padding:4px 0;text-align:left}
+.summary-group small {color:#686961;font-size:13px}
+@media (max-width: 800px) {
+  .reflection-summary {grid-template-columns:minmax(0,1fr);gap:24px}
+  .summary-takeaway {position:static;max-height:none;overflow:visible}
+  .summary-views {margin-left:0}
+  .summary-controls > button {margin-left:auto}
+}
+@media (max-width: 540px) {
+  .summary-pins {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+}
+.summary-rows {font-size:16px;line-height:1.55}
+.summary-rows :is(h3,h4) {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.summary-rows .mark {font-size:13px}
+.summary-collective {padding:8px 0 24px}
+.summary-collective + .summary-collective,.summary-rows section + section {border-top:1px solid #deded7;padding-top:24px}
+.summary-concept {font:clamp(26px,2.6vw,36px)/1.12 Georgia,serif;letter-spacing:-.035em;margin-top:10px}
+.summary-row .summary-concept {font-size:24px}
+.summary-row {display:grid;grid-template-columns:minmax(0, 38%) minmax(0,1fr);align-items:start;gap:clamp(16px,2vw,32px);border-top:1px solid #deded7;padding:24px 0}
+.summary-row :is(img,.placeholder) {aspect-ratio:1;object-fit:contain;border-radius:10px}
+.summary-row .placeholder {opacity:1;color:#686961;font-size:20px}
+.summary-row figure:has(.placeholder) + div .summary-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.summary-row .enlarge-pin {display:block;width:100%;padding:0;border:0;border-radius:10px;cursor:zoom-in}
+.summary-row .enlarge-pin:focus-visible {outline:2px solid #647953;outline-offset:4px}
+.summary-closeup-controls {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.summary-closeup-controls h3 {font-size:17px;font-weight:600}
+.summary-closeup-controls button {flex:none}
+.summary-closeup :is(img,.placeholder) {width:100%;height:min(72dvh,900px);object-fit:contain;border-radius:10px}
+.summary-row a,.summary-closeup a {display:inline-block;margin-top:8px;color:#686961;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.summary-rows dt {font-size:13px;color:#686961;margin:16px 0 4px}
+.summary-rows dd {white-space:pre-wrap}
+@media (max-width:540px) {
+  .summary-row {grid-template-columns:minmax(0,1fr);gap:14px}
+  .summary-row :is(img,.placeholder) {aspect-ratio:1.5}
+  .summary-controls {gap:6px}
+  .summary-views button {padding:8px 11px}
+}
 
 /* Step 5 keeps the prompt in place while the reflections scroll. */
 .takeaway-fields {display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:clamp(28px,4vw,72px)}
 .takeaway-writing,.reflection-panel {display:flex;flex-direction:column;min-width:0;gap:16px}
 .takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
 .takeaway-editor {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:16rem;max-height:max(16rem,calc(100dvh - 450px));overflow:auto;cursor:text}
-.takeaway-editor mark, .reflection-drag-preview {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
+.summary-takeaway mark, .takeaway-editor mark, .reflection-drag-preview {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
 .takeaway-tools button {min-width:0;padding:7px 12px}
 .reflection-panel .reflection-choice {text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
 .reflection-choice[aria-pressed=true] {border-color:#647953;background:#eff1e9}
@@ -81,14 +154,23 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-card summary img {pointer-events:none}
 .reflection-panel button {min-width:0;padding:8px 12px}
 .reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;font-size:21px;line-height:1;background:white}
-.takeaway-editor mark {cursor:pointer}
+.summary-takeaway mark, .takeaway-editor mark {cursor:pointer}
+.summary-takeaway mark {line-height:1.55}
+.reflection-summary :is(button,a):focus-visible {outline:2px solid #465936;outline-offset:3px}
+.summary-takeaway mark:is(:hover,:focus-visible,[aria-pressed=true]) {outline:2px solid #647953;outline-offset:1px}
+.summary-takeaway mark[aria-pressed=true] {text-decoration:underline;text-underline-offset:.15em}
+.summary-pins [data-highlighted=false] {opacity:.28}
+.summary-pins [data-highlighted=true] :is(img,.placeholder) {outline:2px solid #647953;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+  .summary-pins li {transition:opacity .15s}
+}
 /* The surrounding editable paragraph can still supply proofing underlines. */
 .takeaway-editor mark::spelling-error,
 .takeaway-editor mark span::spelling-error {text-decoration:none}
 .takeaway-editor mark::grammar-error,
 .takeaway-editor mark span::grammar-error {text-decoration:none}
-.takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {background:white;box-shadow:inset 0 0 0 1px #29252466}
-.takeaway-editor mark .mark, .reflection-drag-preview .mark {font-size:.72em;margin-right:4px}
+.summary-takeaway mark[data-has-group], .takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {background:white;box-shadow:inset 0 0 0 1px #29252466}
+.summary-takeaway mark .mark, .takeaway-editor mark .mark, .reflection-drag-preview .mark {font-size:.72em;margin-right:4px}
 .reflection-symbol .mark {font-size:11px;margin-right:4px}
 .reflection-symbol:last-of-type .mark {margin-right:6px}
 .takeaway-editor mark:focus,.takeaway-editor mark:focus-within {outline:2px solid #647953;outline-offset:1px}
@@ -120,16 +202,33 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
   .reflection-card .insert-reflection {width:38px;height:38px;right:7px}
   .takeaway-tools button {min-height:42px}
 }
-.week-views {display:inline-flex;gap:3px;padding:4px;margin-bottom:24px;background:#eeede8;border-radius:9px}
+main[data-completed] > header {padding-block:16px}
+main[data-completed] .week-heading {padding-block:26px;align-items:center}
+main[data-completed] .week-heading > details {margin-left:0}
+.week-views {display:inline-flex;gap:3px;padding:4px;margin-left:auto;background:#eeede8;border-radius:9px}
 .week-views a {padding:8px 17px;color:#575950;border-radius:6px}
 .week-views a[aria-current] {background:white;color:#252620;box-shadow:0 1px 3px #0002}
-main:not(.reflection) .recap {padding-top:0}
-main:not(.reflection) .recap > h2:first-child {margin-top:0}
 
+@media (max-width:800px) {
+  main[data-completed] .week-heading {gap:14px 8px;padding-block:18px}
+  main[data-completed] .week-heading > div:first-child {width:100%}
+  main[data-completed] .week-navigation {justify-content:space-between;gap:8px}
+  .week-views {margin-left:0}
+  .week-views a {padding:8px 12px}
+  .reflection-summary {padding-top:20px;gap:20px}
+  .summary-takeaway h2 {margin-bottom:12px}
+}
+@media (max-width:400px) {
+  main[data-completed] > header {font-size:14px;gap:6px;padding-block:12px}
+  main[data-completed] > header > div > button,
+  main[data-completed] .week-heading summary {font-size:13px;padding:9px}
+  .week-views a {padding-inline:9px}
+  .summary-takeaway {font-size:22px}
+}
 .pin-import button {border:0;padding:2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 
-/* Shared group symbols in sorting, the binder and the weekly takeaway. */
-:is(#visual-sorting, .binder, .takeaway-fields, .reflection-drag-preview) {
+/* Shared group symbols in sorting, the binder, the takeaway and the completed summary. */
+:is(#visual-sorting, .binder, .takeaway-fields, .reflection-drag-preview, .reflection-summary) {
 .mark{display:inline-block;flex:none;width:1em;height:1em;background:var(--tone);vertical-align:middle;pointer-events:none}
 .f0{border-radius:15%}
 .f1{clip-path:polygon(50% 0,100% 97%,0 97%)}

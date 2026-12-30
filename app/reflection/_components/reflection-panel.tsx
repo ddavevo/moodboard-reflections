@@ -21,7 +21,7 @@
  * - TakeawayFields forwards changes to the weekly draft or temporary practice state.
  *
  * Used by:
- * - Reflection and ReflectionReviewAndPractice through TakeawayFields.
+ * - Reflection and ReflectionPractice through TakeawayFields.
  */
 import { showGroups } from './takeaway-editor'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
