@@ -11,13 +11,13 @@
  *
  * Manages:
  * - draft holds answers. status reports saves and leaving guards navigation.
- * - timerRef delays writes and revisionRef keeps stale responses from changing the status.
+ * - groupNamesRef holds pending renames by UID. timerRef delays writes and revisionRef keeps stale responses from changing the status.
  *
  * Sends out:
  * - ReflectFields calls onEdit with changed answers. ReflectOnPin saves before moving or exiting.
  *
  * Saves through:
- * - savePinReflection() or saveGroupReflection() writes answers and moveReflection() changes the bookmark in actions.ts.
+ * - updateWeek() saves group names. savePinReflection() or saveGroupReflection() writes answers and moveReflection() changes the bookmark in actions.ts.
  *
  * Used by:
  * - Reflection renders ReflectOnPin. ReflectionPractice also uses ReflectFields.
@@ -26,7 +26,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
-import type { getReflectionState } from '../../_lib/store'
+import { getWeekGroups, updateWeek, type getReflectionState } from '../../_lib/store'
 import { PinPreview } from '../../_components/pin-preview'
 import { GroupFields, ReflectionBinder, type Destination } from './reflecting/reflection-binder'
 import { moveReflection, saveGroupReflection, savePinReflection } from '../_lib/actions'
@@ -59,6 +59,7 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
   const [status,setStatus] = useState('Autosave on')
   const [leaving,setLeaving] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const groupNamesRef = useRef(new Map<string, string>())
   const revisionRef = useRef(0)
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
@@ -66,6 +67,16 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
   async function persist(value:Annotation | GroupReflectionDraft) {
     const saveRevision = ++revisionRef.current
     try {
+      const names = new Map(groupNamesRef.current)
+      if (names.size) {
+        await updateWeek(weekStart, week => {
+          week.pinGroups ??= getWeekGroups(week)
+          for (const group of week.pinGroups) group.name = names.get(group.uid) ?? group.name
+        })
+        for (const [uid, name] of names) {
+          if (groupNamesRef.current.get(uid) === name) groupNamesRef.current.delete(uid)
+        }
+      }
       const ok = 'differences' in value ? await saveGroupReflection(weekStart,key,value)
         : await savePinReflection(weekStart,key,value)
       if (saveRevision === revisionRef.current) setStatus(ok ? 'Saved' : 'Session changed. Reload to resume.')
@@ -114,7 +125,11 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
   }
 
   return <form id="annotation" onSubmit={navigate} className="annotation binder-layout mt-6">
-    <ReflectionBinder binder={binder} active={key} disabled={leaving} onJump={target=>move('jump',target)}/>
+    <ReflectionBinder binder={binder} active={key} disabled={leaving} onJump={target=>move('jump',target)}
+      onRenameGroup={(uid, name)=>{
+        groupNamesRef.current.set(uid, name)
+        onEdit(draft)
+      }}/>
     <div className="min-w-0">
     {item.kind === 'group' && 'differences' in draft
       ? <GroupFields item={item} draft={draft} disabled={leaving} onEdit={onEdit}/>

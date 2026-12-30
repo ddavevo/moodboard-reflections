@@ -54,13 +54,13 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | `uid` on a group | Stable string used for renaming and `pins:<uid>` bookmarks. |
 | `id` on a derived group | One-based position in `pinGroups`. `pinGroups[id - 1]` finds the saved group. |
 | `pinIds` and `prioritizedPinIds` | Ordered arrays of local pin IDs. The first contains members, the second contains prioritized members in choice order. |
-| `priorityRank` | 1, 2, 3 or null. Lower numbers come first. A pin's derived rank depends on its position in this group's `prioritizedPinIds`. |
+| `priorityRank` | 1, 2, 3 or null. Lower numbers come first. Selection buttons show a checkmark for any non-null rank. A pin's derived rank depends on its position in this group's `prioritizedPinIds`. |
 
 ## Pin and group details
 
 - **Imported Pin** has `arena_block_id`, `type`, nullable `title`, `source_url` and `image_url`, and `created_at` for the connection time. `getActivePins` returns these fields plus `id` for active pins.
 - **Stored pin** also has `active` (present in the latest import), `category_id` and `priorityRank` for older selections, and optional `draft`. A derived group gets copies with that group's category and rank.
-- **Group** adds `name` and `icon` (0–63) to `uid`, `pinIds`, `prioritizedPinIds` and `priorityRank`. [icons.ts](../app/reflection/_lib/sorting/icons.ts) maps the number to a color and shape.
+- **Group** adds `name` (empty allowed) and `icon` (0–63) to `uid`, `pinIds`, `prioritizedPinIds` and `priorityRank`. [icons.ts](../app/reflection/_lib/sorting/icons.ts) maps the number to a color and shape. Binder sections keep the original `groupName` for editing and use the board position for a fallback display name elsewhere. Step 2 and binder inputs omit that fallback.
 - **Annotation** stores two strings, `observation` and `contributingFactors`. Both need non-whitespace text to advance. The same schema validates drafts on backup export and restore.
 - **Legacy annotation** holds `creative_language` (the decision), `why_effective` (its effect), `how_to_expand` (what to try), `integrate` (null unanswered, 0 no, 1 yes) and `integrate_specifics` (how). [isReflectionComplete](../app/_lib/annotation.ts) requires all three written answers and a decision, plus specifics for yes.
 

@@ -25,3 +25,9 @@ Keep a structured file header in each app TypeScript file. Explain its purpose, 
 ## Naming
 
 Before making changes, read and follow [Naming conventions](docs/NAMING-CONVENTIONS.md). Update the guide when introducing or changing shared vocabulary. Preserve compatibility with existing saved weeks and backups.
+
+## Testing
+
+Use [the testing guide](docs/TESTING.md) to select checks by changed behavior and affected callers. Batch related edits. Skip automated tests for documentation, comments and cosmetic or copy-only edits unless they affect behavior or test expectations. Prefer individual cases or files. Run browser tests only for affected browser behavior. Reserve full suites for broad or uncertain impact, release checks or explicit requests.
+
+Avoid repeating passing checks unless relevant inputs changed. Keep passing output brief, preserve failure details and explain any expansion to a full suite. Report what was checked or why tests were skipped.

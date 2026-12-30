@@ -62,16 +62,16 @@ Reflection supplies the live versions. ReflectionPractice reuses controls with l
 
 ### 2. [PrioritizeGroups](../app/reflection/_components/2-prioritize-groups.tsx)
 
-`groups` (Group array) supplies membership and `pins` (active pins) supplies previews. `onToggleGroupPriority?` receives a one-based group number. `onRenameGroup` receives a uid and new name. `hasReachedLimit` means three groups are ranked. The parent owns the choices.
+`groups` (Group array) supplies membership and `pins` (active pins) supplies previews. `onToggleGroupPriority?` receives a one-based group number. `hasReachedLimit` means three groups are ranked. Unnamed groups show their symbol and pin count without a placeholder name. Selected groups show a checkmark. The parent owns the choices.
 
 ### 3. [PrioritizePins](../app/reflection/_components/3-prioritize-pins.tsx)
 
-`reflectionState` supplies `groups`, `currentGroup`, `currentGroupIndex`, `prioritizedItems`, `prioritizationLimit` and `prioritizedGroups`. `onTogglePinPriority?` reports a choice as FormData. `readOnly?` is a boolean defaulting to false. `hasReachedLimit` compares the selection count with the limit.
+`reflectionState` supplies `groups`, `currentGroup`, `currentGroupIndex`, `prioritizedItems`, `prioritizationLimit` and `prioritizedGroups`. `onTogglePinPriority?` reports a choice as FormData. `readOnly?` is a boolean defaulting to false. `hasReachedLimit` compares the selection count with the limit. Selected pins show a checkmark.
 
 ### 4. [ReflectOnPin and ReflectFields](../app/reflection/_components/4-reflect-on-pin.tsx)
 
 - **ReflectOnPin** receives `weekStart` (Monday string), `item` (pin or group destination), `binder` (ordered sections), `number` and `total` (pin visits including repeats). `draft` holds editable answers, `status` reports saves and `leaving` guards navigation. Refs `timerRef` and `revisionRef` delay writes and identify the latest edit. `persist` calls `savePinReflection` or `saveGroupReflection`. Navigation saves before exiting or calling `moveReflection`.
-- [ReflectionBinder](../app/reflection/_components/reflecting/reflection-binder.tsx) takes `binder`, `active`, `disabled` and `onJump`. Live and practice sections show only groups with prioritized pins and only those pins. Each group heading uses the sorting board’s Mark icon. Its navigation ref scrolls the active row into view. Each thumbnail remembers load failure and falls back to a link or document icon.
+- [ReflectionBinder](../app/reflection/_components/reflecting/reflection-binder.tsx) takes `binder`, `active`, `disabled`, `onJump` and `onRenameGroup`. Empty headings prompt “Name this group”. Editable headings send the group UID and optional name. Ungrouped stays read-only. Live and practice sections show only groups with prioritized pins and only those pins. Each group heading uses the sorting board’s Mark icon. Its navigation ref scrolls the active row into view. Each thumbnail remembers load failure and falls back to a link or document icon.
 - **GroupFields** receives the collective `item`, `draft`, `disabled` and `onEdit`. It keeps the expanded reference ID locally while the parent owns the two answers. The preview doubles as a resize button with an accessible label and no visible caption. The editor stays mounted during inspection. Pin and group screens share the same heading, reference column and answer layout.
 - **ReflectFields** receives `item`, `number`, `total` and `src` (preview URL or null), plus `draft` (Annotation), `leaving` (boolean) and `onEdit` (callback receiving just the changed fields). ReflectOnPin or ReflectionPractice merges those changes. New drafts use two multiline fields with native cursor movement. Existing four-question drafts keep their original controls. ReflectionSummary shows integration decisions only for those older drafts.
 

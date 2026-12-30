@@ -15,7 +15,7 @@
  * - Passes the current step its data and handlers, or redirects completed weeks and review links to Summary.
  *
  * Saves through:
- * - saveBoard() and renames use updateWeek() in store.ts. togglePriority() and navigateReflection() handle choices and
+ * - saveBoard() uses updateWeek() in store.ts. togglePriority() and navigateReflection() handle choices and
  *   navigation.
  * - ReflectOnPin handles Binder navigation and both types of drafts. WeeklyTakeaway saves the final text.
  *
@@ -175,12 +175,7 @@ export default function Reflection(
                   const form = new FormData()
                   form.set('pick', String(id))
                   track(() => togglePriority(weekStart, currentScreen, form))
-                }}
-
-                onRenameGroup={(uid, name) => track(() => updateWeek(weekStart, weekRecord => {
-                  const currentGroup = weekRecord.pinGroups?.find(pinGroup => pinGroup.uid === uid)
-                  if (currentGroup) currentGroup.name = name
-                }))} />
+                }} />
 
               : <PrioritizePins onTogglePinPriority={data => track(() => togglePriority(weekStart, currentScreen, data))} reflectionState={reflectionState} />}
 

@@ -166,7 +166,7 @@ export function getReflectionState(week: Week) {
   const reflections = getGroupPrioritiesAndReflections(pins, getWeekGroups(week), week.groupReflections, !!week.completedAt)
   const { groups, prioritizedGroups, destinations } = reflections
   let currentScreen = savedScreen
-  const hasValidGroupSelection = isValidSelection(prioritizedGroups.length, groups.length) && prioritizedGroups.every(pinGroup => pinGroup.name)
+  const hasValidGroupSelection = isValidSelection(prioritizedGroups.length, groups.length)
   const incomplete = prioritizedGroups.find(pinGroup => !isValidSelection(pinGroup.prioritizedPinIds.length, pinGroup.pins.length))
 
   if (!groups.length || savedScreen?.startsWith('sort')) currentScreen = 'sort'
@@ -197,7 +197,7 @@ export function getGroupPrioritiesAndReflections(
     priorityRank: pinGroup.priorityRank,
     id: i + 1,
     is_misc: 0,
-    name: pinGroup.name.trim(),
+    name: pinGroup.name.trim() || `Group ${i + 1}`,
     pins: pinGroup.pinIds.flatMap(id => {
       const pin = byId.get(id)
       return pin
@@ -241,9 +241,9 @@ export function getGroupPrioritiesAndReflections(
       kind: 'group' as const, key: 'group-reflection:' + group.uid, uid: group.uid,
       name: group.name, items, draft, repeated: false, complete: isGroupReflectionComplete(draft)
     } : null
-    return { name: group.name, uid: group.uid, icon: group.icon as number | null, items, collective }
+    return { name: group.name, groupName: pinGroups[group.id - 1].name, uid: group.uid, icon: group.icon as number | null, items, collective }
   }).filter(section => section.items.length > 0)
-  if (ungrouped.length) binder.push({ name: 'Ungrouped', icon: null, uid: '', items: ungrouped.map(item => pinEntry(item, '')), collective: null })
+  if (ungrouped.length) binder.push({ name: 'Ungrouped', groupName: '', icon: null, uid: '', items: ungrouped.map(item => pinEntry(item, '')), collective: null })
   const destinations = binder.flatMap(section => section.collective ? [...section.items, section.collective] : section.items)
   return { groups, prioritizedGroups, pinReflections, binder, destinations }
 }

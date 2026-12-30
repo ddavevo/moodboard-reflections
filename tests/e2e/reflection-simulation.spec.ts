@@ -110,11 +110,12 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  const cards=p.locator('button[aria-pressed]:visible')
  for(let i=0;i<2;i++){
  await cards.nth(i).click()
- await expect(btn(p,'Next')).toBeDisabled()
- await p.getByPlaceholder('What connects these pins?').nth(i).fill(['Motion','Rhythm'][i])
  }
+ await expect(cards.first()).not.toContainText(/Group \d+/)
+ await expect(p.getByLabel('Group name')).toHaveCount(0)
+ await expect(btn(p,'Next')).toBeEnabled()
  await btn(p,'Back').click()
- await expect(f.locator('.chip').first()).toContainText('Motion')
+ await expect(f.locator('.chip').first()).toBeVisible()
  await btn(f,'Continue').click()
  await btn(f,'Continue anyway').click()
  await btn(p,'Next').click()
@@ -123,6 +124,12 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await btn(p,'Next').click()
  }
  await expect(p.getByText(/Pin 1 of 2/)).toBeVisible()
+ const names = p.locator('.binder').getByLabel('Group name')
+ await expect(names.first()).toHaveValue('')
+ await expect(names.first()).toHaveAttribute('placeholder','Name this group')
+ await names.first().fill('Motion')
+ await names.last().fill('Rhythm')
+ await names.last().press('Enter')
  await expect(p.getByRole('heading',{name:'Motion · Rhythm'})).toBeVisible()
  for (let i=0;i<2;i++) {
    await expect(p.getByText('Pin '+(i+1)+' of 2',{exact:false})).toBeVisible()

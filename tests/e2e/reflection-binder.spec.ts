@@ -62,7 +62,7 @@ test('binder flushes direct jumps, shares answers and restores collective writin
   await click('Next')
   await page.reload()
   await expect(fields.first()).toHaveValue('Shared again')
-  await expect(binder.locator('[aria-current]').locator('..')).toContainText('Space')
+  await expect(binder.locator('[aria-current]').locator('..').getByLabel('Group name')).toHaveValue('Space')
   await click('Next')
   await expect(binder.locator('[aria-current]')).toContainText('Reference 3')
   await answer('Third')

@@ -52,12 +52,12 @@ export function PrioritizePins({ reflectionState, onTogglePinPriority, readOnly 
         return <button key={pin.id} className="secondary" name="pick" value={pin.id}
           aria-pressed={!!pin.priorityRank} disabled={readOnly || hasReachedLimit && !pin.priorityRank}>
           <PinPreview src={src} title={title}/>
-          <span className="mt-2 block truncate">{pin.priorityRank && `✓ ${pin.priorityRank}`}{pin.priorityRank && src && ' · '}{src && title}</span>
+          <span className="mt-2 block truncate">{pin.priorityRank && '✓ '}{src && title}</span>
         </button>
       }) : groups.map(c =>
         <button key={c.id} className="secondary" name="pick" value={c.id}
           aria-pressed={!!c.priorityRank} disabled={readOnly || hasReachedLimit && !c.priorityRank}>
-          <span className="block text-lg">{c.priorityRank && `✓ ${c.priorityRank} · `}{c.name}</span>
+          <span className="block text-lg">{c.priorityRank && '✓ '}{c.name}</span>
           {c.pins.length} {c.pins.length===1?'pin':'pins'}
         </button>)}
     </form>

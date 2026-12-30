@@ -74,7 +74,6 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
 
   const blocked = (
     step === 0 ? true :
-      step === 1 && prioritizedGroups.some(pinGroup => !pinGroup.name) ? true :
         step <= 2 ? !isValidSelection(prioritizedItems.length, prioritizationLimit) :
           entry ? !entry.complete : step === 4 && !draft.text.trim()
   )
@@ -132,11 +131,11 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
         aria-valuenow={step + 1} aria-valuemin={0} aria-valuemax={sections.length}>
         <div className="h-full bg-stone-800" style={{ width: (step + 1) / sections.length * 100 + '%' }} />
       </div>
-      {step === 1 ? <PrioritizeGroups groups={pinGroups} pins={pins} onToggleGroupPriority={toggleId}
-        onRenameGroup={(uid, name) => setPinGroups(pinGroups.map(pinGroup => pinGroup.uid === uid ? { ...pinGroup, name } : pinGroup))} /> :
+      {step === 1 ? <PrioritizeGroups groups={pinGroups} pins={pins} onToggleGroupPriority={toggleId} /> :
         step <= 2 ? <PrioritizePins reflectionState={reflectionState} onTogglePinPriority={toggle} /> :
           entry ? <div className="annotation binder-layout mt-6">
-            <ReflectionBinder binder={binder} active={currentScreen} disabled={false} onJump={go}/>
+            <ReflectionBinder binder={binder} active={currentScreen} disabled={false} onJump={go}
+              onRenameGroup={(uid, name) => setPinGroups(groups => groups.map(group => group.uid === uid ? { ...group, name } : group))}/>
             {entry.kind === 'group'
               ? <GroupFields key={entry.key} item={entry} draft={entry.draft} disabled={false}
                   onEdit={draft => setGroupReflections({...groupReflections, [entry.uid]:draft})}/>

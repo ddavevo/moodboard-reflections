@@ -3,7 +3,7 @@
  *
  * Inputs: Ordered sections with group icons, active bookmark and draft, navigation and edit callbacks.
  * State: The nav ref keeps the active row visible. Each thumbnail tracks load failure. GroupFields tracks the enlarged reference.
- * Outputs: Destination keys and group answers. The parent owns autosave or practice state.
+ * Outputs: Destination keys, group names and group answers. The parent owns autosave or practice state.
  * Used by: ReflectOnPin and ReflectionPractice.
  */
 import { useEffect, useRef, useState } from 'react'
@@ -29,8 +29,9 @@ function Thumbnail({pin}: {pin: PinEntry['pin']}) {
   </svg>
 }
 
-export function ReflectionBinder({binder, active, disabled, onJump}: {
+export function ReflectionBinder({binder, active, disabled, onJump, onRenameGroup}: {
   binder: State['binder'], active: string, disabled: boolean, onJump: (key:string)=>void
+  onRenameGroup: (uid:string, name:string)=>void
 }) {
   const nav = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -49,7 +50,16 @@ export function ReflectionBinder({binder, active, disabled, onJump}: {
     {binder.map(section=><section key={section.uid}>
       <h2 className="mb-2 flex items-center gap-2 font-semibold wrap-anywhere">
         {section.icon != null && <Mark icon={section.icon}/>}
-        <span>{section.name}</span>
+        {section.icon == null ? <span>{section.name}</span> :
+          <input className="min-w-0 flex-1 border-b border-stone-300 py-1 focus:border-stone-700"
+            aria-label="Group name" placeholder="Name this group" defaultValue={section.groupName}
+            disabled={disabled} onChange={e=>onRenameGroup(section.uid, e.target.value)}
+            onKeyDown={e=>{
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                e.currentTarget.blur()
+              }
+            }}/>}
       </h2>
       {section.items.map(row)}
       {section.collective && row(section.collective)}
