@@ -18,8 +18,8 @@ import type { ReflectionReference, TakeawayDraft } from '../../_lib/history'
 import { PinPreview } from '../../_components/pin-preview'
 import { getSummaryReflections } from '../_lib/reflection-summary'
 import { getSegments, type Binder, type Segment } from '../_lib/takeaway'
-import { showGroups } from './takeaway-editor'
-import { ReflectionRows } from './reflection-rows'
+import { showGroups } from './takeaway/takeaway-editor'
+import { ReflectionRows } from './summary/reflection-rows'
 import { Mark } from './sorting/pin'
 
 type Phrase = NonNullable<Segment['phrase']>

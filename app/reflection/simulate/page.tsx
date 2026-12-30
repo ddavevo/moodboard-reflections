@@ -24,7 +24,7 @@ import { notFound } from 'next/navigation'
 import { getActivePins, db } from '../../_lib/store'
 import { WeekPicker } from './_components/week-picker'
 import { monday, shift } from '../../_lib/week'
-import { ReflectionPractice } from '../_components/reflection-practice'
+import { ReflectionPractice } from '../_components/practice/reflection-practice'
 
 export default function Simulate({ searchParams }: { searchParams: Promise<{ week?: string | string[] }> }) {
   if (process.env.NODE_ENV !== 'development') notFound()

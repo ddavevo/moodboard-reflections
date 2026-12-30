@@ -21,9 +21,9 @@
 
 import type { ReflectionInsert, ReflectionPickerMode } from './reflection-panel'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
-import { colors, iconName } from '../_lib/sorting/icons'
-import { getReflectionGroups, getSegments, getWriting, type Binder, type Segment } from '../_lib/takeaway'
+import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../../_lib/history'
+import { colors, iconName } from '../../_lib/sorting/icons'
+import { getReflectionGroups, getSegments, getWriting, type Binder, type Segment } from '../../_lib/takeaway'
 
 export type EditorActions = {
   insert: (item: ReflectionInsert) => void

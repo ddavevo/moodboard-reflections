@@ -9,10 +9,10 @@
  * Save path: None. Reads the completed week without editing it.
  * Used by: ReflectionSummary.
  */
-import { PinPreview } from '../../_components/pin-preview'
-import { reflectionKey, type TakeawayDraft } from '../../_lib/history'
-import type { Binder } from '../_lib/takeaway'
-import { Mark } from './sorting/pin'
+import { PinPreview } from '../../../_components/pin-preview'
+import { reflectionKey, type TakeawayDraft } from '../../../_lib/history'
+import type { Binder } from '../../_lib/takeaway'
+import { Mark } from '../sorting/pin'
 
 type Section = Binder[number]
 type PinReflection = Section['items'][number]

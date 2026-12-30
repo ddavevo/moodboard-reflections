@@ -7,10 +7,10 @@
  * Used by: ReflectOnPin and ReflectionPractice.
  */
 import { useEffect, useRef, useState } from 'react'
-import { Mark } from './sorting/pin'
-import { PinPreview } from '../../_components/pin-preview'
-import type { GroupReflectionDraft } from '../../_lib/annotation'
-import type { getReflectionState } from '../../_lib/store'
+import { Mark } from '../sorting/pin'
+import { PinPreview } from '../../../_components/pin-preview'
+import type { GroupReflectionDraft } from '../../../_lib/annotation'
+import type { getReflectionState } from '../../../_lib/store'
 
 type State = ReturnType<typeof getReflectionState>
 export type Destination = State['destinations'][number]

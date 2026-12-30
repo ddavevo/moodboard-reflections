@@ -23,20 +23,20 @@
  */
 'use client'
 
-import type { Group, TakeawayDraft } from '../../_lib/history'
-import { SortPins } from './1-sort-pins'
-import { PrioritizeGroups } from './2-prioritize-groups'
+import type { Group, TakeawayDraft } from '../../../_lib/history'
+import { SortPins } from '../1-sort-pins'
+import { PrioritizeGroups } from '../2-prioritize-groups'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ReflectionSummary } from './6-reflection-summary'
-import { type GroupReflectionDraft, type Annotation } from '../../_lib/annotation'
-import { isValidSelection } from '../../_lib/selection'
-import { getGroupPrioritiesAndReflections, type getReflectionState } from '../../_lib/store'
-import { GroupFields, ReflectionBinder } from './reflection-binder'
-import { ReflectFields } from './4-reflect-on-pin'
-import { PrioritizePins } from './3-prioritize-pins'
+import { ReflectionSummary } from '../6-reflection-summary'
+import { type GroupReflectionDraft, type Annotation } from '../../../_lib/annotation'
+import { isValidSelection } from '../../../_lib/selection'
+import { getGroupPrioritiesAndReflections, type getReflectionState } from '../../../_lib/store'
+import { GroupFields, ReflectionBinder } from '../reflecting/reflection-binder'
+import { ReflectFields } from '../4-reflect-on-pin'
+import { PrioritizePins } from '../3-prioritize-pins'
 
-import { TakeawayFields } from './5-weekly-takeaway'
+import { TakeawayFields } from '../5-weekly-takeaway'
 
 type State = ReturnType<typeof getReflectionState>
 type Props = Pick<State, 'pins' | 'categories'> & {

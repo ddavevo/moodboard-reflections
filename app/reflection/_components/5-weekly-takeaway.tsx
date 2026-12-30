@@ -32,8 +32,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
 import type { TakeawayDraft } from '../../_lib/history'
-import { ReflectionPanel, type ReflectionPickerMode } from './reflection-panel'
-import { TakeawayEditor, type EditorActions } from './takeaway-editor'
+import { ReflectionPanel, type ReflectionPickerMode } from './takeaway/reflection-panel'
+import { TakeawayEditor, type EditorActions } from './takeaway/takeaway-editor'
 import { renameConcept, type Binder } from '../_lib/takeaway'
 import { steps } from '../_lib/steps'
 

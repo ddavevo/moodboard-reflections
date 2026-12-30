@@ -7,7 +7,7 @@ Start with one question. **When I type a takeaway, where does the text go?** Fol
 1. [Reflection](../app/reflection/page.tsx) reads the URL. For `/reflection?week=2026-12-23`, `monday(week)` gives `2026-12-21`. That string, called `weekStart`, identifies the record to load.
 2. `useLiveQuery` watches the browser database. Once the record arrives, `currentWeek` holds the week. The page takes `weeklyTakeaway` from it and passes `initialDraft={getTakeawayDraft(weeklyTakeaway)}` to [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx).
 3. `useState(initialDraft)` gives the editor its starting `draft`. Change the writing or a concept name and `draft` can differ from the saved takeaway. React uses `key={weekStart}` to start a fresh editor when the week changes.
-4. [TakeawayEditor](../app/reflection/_components/takeaway-editor.tsx) starts with plain text and inline blocks from [getSegments](../app/reflection/_lib/takeaway.ts). Each input produces a new text and range snapshot through `getWriting`. The editor calls the `onEdit` callback from `TakeawayFields` with the full draft, including concept names. The parent updates `draft` immediately. Each edit restarts a 300 ms timer.
+4. [TakeawayEditor](../app/reflection/_components/takeaway/takeaway-editor.tsx) starts with plain text and inline blocks from [getSegments](../app/reflection/_lib/takeaway.ts). Each input produces a new text and range snapshot through `getWriting`. The editor calls the `onEdit` callback from `TakeawayFields` with the full draft, including concept names. The parent updates `draft` immediately. Each edit restarts a 300 ms timer.
 5. After the pause, `saveWeeklyTakeaway(weekStart, value)` checks the screen and writes `weekRecord.weeklyTakeaway` through [updateWeek](../app/_lib/store.ts). A successful write updates the live query. An older save response cannot replace the latest status because the editor checks `versionRef`.
 
 ```text
@@ -59,7 +59,7 @@ ReflectionSummary ← completeReflection ← WeeklyTakeaway ← ReflectOnPin
 | Why does a post saved in several channels appear once? | The weekly board counts and shows matching previews once across both sections. Saved blocks, group memberships and reflections stay intact. |
 | Why did an imported pin disappear? | `importWeek` marks absent blocks inactive. `getActivePins` filters them out. |
 | What happens on Exit? | Reflection flushes delayed board edits and awaits the pending write. ReflectOnPin and WeeklyTakeaway handle their own form exits. |
-| Does reviewing change my week? | ReflectionSummary has no save callbacks. [ReflectionPractice](../app/reflection/_components/reflection-practice.tsx) runs only in development and passes temporary results through this tab's `sessionStorage`. |
+| Does reviewing change my week? | ReflectionSummary has no save callbacks. [ReflectionPractice](../app/reflection/_components/practice/reflection-practice.tsx) runs only in development and passes temporary results through this tab's `sessionStorage`. |
 | Where is my backup? | [DataBackup](../app/_components/data-backup.tsx) downloads JSON. Restoring replaces all local weeks after validation. Clearing site data can erase local work. |
 
 For another practice trace, search for `onRenameGroup=` in Reflection. Follow the callback into the week update and find the field it changes. Then compare it with the local callback in ReflectionPractice.

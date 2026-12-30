@@ -28,7 +28,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
 import type { getReflectionState } from '../../_lib/store'
 import { PinPreview } from '../../_components/pin-preview'
-import { GroupFields, ReflectionBinder, type Destination } from './reflection-binder'
+import { GroupFields, ReflectionBinder, type Destination } from './reflecting/reflection-binder'
 import { moveReflection, saveGroupReflection, savePinReflection } from '../_lib/actions'
 
 const questions = [

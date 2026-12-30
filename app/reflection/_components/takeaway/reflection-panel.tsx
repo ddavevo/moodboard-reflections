@@ -25,10 +25,10 @@
  */
 import { showGroups } from './takeaway-editor'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
-import { PinPreview } from '../../_components/pin-preview'
-import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../_lib/history'
-import { getReflectionGroups, type Binder } from '../_lib/takeaway'
-import { Mark } from './sorting/pin'
+import { PinPreview } from '../../../_components/pin-preview'
+import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../../_lib/history'
+import { getReflectionGroups, type Binder } from '../../_lib/takeaway'
+import { Mark } from '../sorting/pin'
 
 export type ReflectionInsert = { reflection: ReflectionReference, wording: string }
 
