@@ -11,7 +11,7 @@
  *   when at least three options are available. Zero options cannot pass.
  *
  * Used by:
- * - getReflectionState in store.ts and ReflectionReviewAndPractice
+ * - getReflectionState in store.ts and ReflectionPractice
  */
 export function isValidSelection(count: number, available: number) {
   if (available === 2) return count === 1 || count === 2

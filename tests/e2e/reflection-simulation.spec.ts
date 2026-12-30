@@ -147,14 +147,14 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      Object.defineProperty(sessionStorage,'setItem',{configurable:true,value:()=>{throw new Error('Full')}})
    })
    await btn(p,'Complete week').click()
-   await expect(p.getByText('I noticed recurring shapes',{exact:true})).toBeVisible()
+   await expect(p.locator('.summary-takeaway')).toContainText('I noticed recurring shapes')
    await p.evaluate(()=>Reflect.deleteProperty(sessionStorage,'setItem'))
    await btn(p,'Retry opening on board').click()
  } else await btn(p,'Complete week').click()
  await expect(p).toHaveURL(/result=completed/,{timeout:15000})
  await expect(p.getByRole('heading',{name:'3 weeks combined'})).toBeVisible()
  await expect(p.getByRole('link',{name:'Summary',exact:true})).toHaveAttribute('aria-current','page')
- await expect(p.getByText('I noticed recurring shapes',{exact:true})).toBeVisible()
+ await expect(p.locator('.summary-takeaway')).toContainText('I noticed recurring shapes')
  const summary=await p.evaluate(()=>{
    const key=Object.keys(sessionStorage).find(k=>k.startsWith('simulation:'))!
    return JSON.parse(sessionStorage.getItem(key)!)
@@ -166,4 +166,10 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
    {id:expect.any(String),wordingMode:'custom',start:10,end:26,reflections:[{kind:'pin',pinId:1}]}
  ])
  expect(summary.pins).toHaveLength(3)
+ const weekStart = new URL(p.url()).searchParams.get('week')
+ await p.getByRole('link',{name:'Board',exact:true}).click()
+ await expect(p.getByRole('link',{name:'Board',exact:true})).toHaveAttribute('aria-current','page')
+ await expect(p.getByRole('heading',{name:'3 weeks combined'})).toBeVisible()
+ await p.goto(origin+'/reflection?week='+weekStart+'&simulation=true&review=true')
+ await expect(p.locator('.summary-takeaway')).toContainText('I noticed recurring shapes')
 })

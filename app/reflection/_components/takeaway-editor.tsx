@@ -14,8 +14,8 @@
  * Sends out: onPick opens the panel. ref exposes insert, link, unlink, cancel and drag actions. onInspect selects a phrase.
  * onEdit receives a full draft after an input event.
  * Saves through: TakeawayFields forwards changes to WeeklyTakeaway or temporary practice state.
- * ReflectionPanel also uses showGroups to style the drag preview.
- * Used by: TakeawayFields in active reflection, review and practice.
+ * ReflectionPanel and ReflectionSummary use showGroups for drag previews and saved phrases.
+ * Used by: TakeawayFields in active reflection and practice.
  */
 'use client'
 

@@ -1,13 +1,11 @@
 /**
- * ReflectionReviewAndPractice — Review and practice
+ * ReflectionPractice — Development practice
  *
- * Review lets someone revisit a completed week without editing it. Practice lets a developer
- * try the same steps on temporary data without changing saved weeks.
+ * Lets a developer try the reflection steps on temporary data without changing saved weeks.
  *
  * Receives:
- * - boardUrl: Return URL. weekLabel: Display label. simulation: Optional practice mode flag.
- * - pins and categories: Starting items and categories. pinGroups: Optional board groups.
- * - initialGroupReflections: Answers by UID, copied into local groupReflections. initialDraft: Starting takeaway. drafts: Answers keyed by pin ID.
+ * - boardUrl: Return URL. weekLabel: Display label.
+ * - pins and categories: Starting items and categories.
  *
  * Manages:
  * - pinGroups, drafts and the weekly draft hold working copies. currentScreen identifies the screen.
@@ -21,7 +19,7 @@
  *   unchanged.
  *
  * Used by:
- * - Reflection, Simulate and SimulationReview
+ * - Simulate
  */
 'use client'
 
@@ -42,26 +40,22 @@ import { TakeawayFields } from './5-weekly-takeaway'
 
 type State = ReturnType<typeof getReflectionState>
 type Props = Pick<State, 'pins' | 'categories'> & {
-  boardUrl: string, weekLabel: string, simulation?: boolean, pinGroups?: Group[],
-  initialGroupReflections?: Record<string, GroupReflectionDraft>
-  initialDraft: TakeawayDraft, drafts: Record<number, Annotation>
+  boardUrl: string
+  weekLabel: string
 }
 
-export function ReflectionReviewAndPractice(props: Props) {
-  const { boardUrl, weekLabel, simulation } = props
-  const { pins, categories } = props
-  const [pinGroups, setPinGroups] = useState<Group[]>(props.pinGroups ?? [])
-
-  const [groupReflections, setGroupReflections] = useState(props.initialGroupReflections ?? {})
-  const [drafts, setDrafts] = useState(props.drafts)
-  const [draft, setDraft] = useState(props.initialDraft)
+export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Props) {
+  const [pinGroups, setPinGroups] = useState<Group[]>([])
+  const [groupReflections, setGroupReflections] = useState<Record<string, GroupReflectionDraft>>({})
+  const [drafts, setDrafts] = useState<Record<number, Annotation>>({})
+  const [draft, setDraft] = useState<TakeawayDraft>({ text: '', concepts: [] })
   const router = useRouter()
   const [result, setResult] = useState<'opening' | 'storage-error' | null>(null)
-  const [currentScreen, go] = useState(simulation ? 'studio' : 'categories')
+  const [currentScreen, go] = useState('studio')
   const { groups, prioritizedGroups, pinReflections, binder, destinations } = getGroupPrioritiesAndReflections(
-    pins.map(pin => ({ ...pin, draft: drafts[pin.id] })), pinGroups, groupReflections, !simulation)
+    pins.map(pin => ({ ...pin, draft: drafts[pin.id] })), pinGroups, groupReflections)
   const sections = [
-    simulation ? ['studio'] : [], ['categories'], prioritizedGroups.map(c => 'pins:' + c.id),
+    ['studio'], ['categories'], prioritizedGroups.map(c => 'pins:' + c.id),
     destinations.map(item => item.key), ['takeaway']
   ]
   const path = sections.flat()
@@ -71,14 +65,14 @@ export function ReflectionReviewAndPractice(props: Props) {
   const currentGroup = prioritizedGroups[currentGroupIndex]
   const prioritizedItems = currentGroup ? currentGroup.pins.filter(pinRecord => pinRecord.priorityRank).sort((a, b) => a.priorityRank! - b.priorityRank!) : prioritizedGroups
   const prioritizationLimit = Math.min(3, currentGroup ? currentGroup.pins.length : groups.length)
-  const reflectionState = { pins, categories, groups, prioritizedGroups, pinReflections, groupReflections, currentGroup, currentGroupIndex, prioritizedItems, prioritizationLimit }
+  const reflectionState = { binder, pins, categories, groups, prioritizedGroups, pinReflections, groupReflections, currentGroup, currentGroupIndex, prioritizedItems, prioritizationLimit }
   const entry = destinations.find(item => item.key === currentScreen)
   const pinVisits = destinations.filter(item => item.kind === 'pin')
   const noteIndex = pinVisits.findIndex(item => item.key === currentScreen)
   const next = path[index + 1]
-  const nextScreen = simulation && next === 'takeaway' ? destinations.find(item => !item.complete)?.key ?? next : next
+  const nextScreen = next === 'takeaway' ? destinations.find(item => !item.complete)?.key ?? next : next
 
-  const blocked = simulation && (
+  const blocked = (
     step === 0 ? true :
       step === 1 && prioritizedGroups.some(pinGroup => !pinGroup.name) ? true :
         step <= 2 ? !isValidSelection(prioritizedItems.length, prioritizationLimit) :
@@ -103,7 +97,6 @@ export function ReflectionReviewAndPractice(props: Props) {
   }
 
   function toggleId(id: number) {
-    if (!simulation) return
     const priorityIds = prioritizedItems.map(item => item.id)
     if (priorityIds.includes(id)) priorityIds.splice(priorityIds.indexOf(id), 1)
     else if (priorityIds.length < prioritizationLimit) priorityIds.push(id)
@@ -113,55 +106,50 @@ export function ReflectionReviewAndPractice(props: Props) {
       : { ...pinGroup, priorityRank: priorityRank(i + 1), prioritizedPinIds: priorityIds.includes(i + 1) ? pinGroup.prioritizedPinIds : [] }))
   }
 
-  if (result) return <main className="mx-auto max-w-4xl px-6 py-8">
+  if (result) return <main className="mx-auto max-w-[1600px] px-[5vw] py-8">
     <h1>{weekLabel}</h1>
     {result === 'storage-error' && <div role="alert">
       <p>This summary is only available here because browser session storage is unavailable.</p>
       <button onClick={finishSimulation}>Retry opening on board</button>
       <a className="ml-4" href={boardUrl}>Back to Board</a>
     </div>}
-    <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={draft.text} />
+    <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={draft} />
   </main>
 
-  return <main className={simulation && step === 0 ? 'reflection flex h-dvh flex-col' :
+  return <main className={step === 0 ? 'reflection flex h-dvh flex-col' :
     entry || currentScreen === 'takeaway' ? 'reflection mx-auto min-h-dvh max-w-[1600px] px-[3vw] py-8' : 'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
     <div className="flex items-center justify-between gap-4 px-4">
-      <div><strong>{simulation ? 'Simulation · Nothing is saved' : 'Review reflection · Read only'}</strong><p>{weekLabel}</p></div>
+      <div><strong>Simulation · Nothing is saved</strong><p>{weekLabel}</p></div>
       <div className="flex flex-wrap justify-end gap-x-5 gap-y-2 py-3">
-        {simulation && <a href="/reflection/simulate" className="underline underline-offset-4">Change weeks</a>}
+        <a href="/reflection/simulate" className="underline underline-offset-4">Change weeks</a>
         <a href={boardUrl}>Back to Board</a>
       </div>
     </div>
-    {simulation && <SortPins pins={pins} hidden={step !== 0} groups={pinGroups}
-      onContinue={next => { setPinGroups(next); go('categories') }} />}
-    {(!simulation || step !== 0) && <>
-      {simulation ? <div className="mt-6 h-1 bg-stone-200" role="progressbar" aria-label="Reflection progress"
+    <SortPins pins={pins} hidden={step !== 0} groups={pinGroups}
+      onContinue={next => { setPinGroups(next); go('categories') }} />
+    {step !== 0 && <>
+      <div className="mt-6 h-1 bg-stone-200" role="progressbar" aria-label="Reflection progress"
         aria-valuenow={step + 1} aria-valuemin={0} aria-valuemax={sections.length}>
         <div className="h-full bg-stone-800" style={{ width: (step + 1) / sections.length * 100 + '%' }} />
-      </div> : <nav aria-label="Reflection steps" className="mt-5 flex flex-wrap gap-2">
-        {['Sort', 'Groups', 'Pins', 'Notes', 'Takeaway'].map((label, i) => i > 0 &&
-          <button key={label} className={step === i ? '' : 'secondary'} aria-current={step === i ? 'step' : undefined}
-            disabled={!sections[i].length} onClick={() => go(sections[i][0])}>{label}</button>)}
-      </nav>}
-      {step === 1 ? <PrioritizeGroups groups={pinGroups} pins={pins} onToggleGroupPriority={simulation ? toggleId : undefined}
+      </div>
+      {step === 1 ? <PrioritizeGroups groups={pinGroups} pins={pins} onToggleGroupPriority={toggleId}
         onRenameGroup={(uid, name) => setPinGroups(pinGroups.map(pinGroup => pinGroup.uid === uid ? { ...pinGroup, name } : pinGroup))} /> :
-        step <= 2 ? <PrioritizePins reflectionState={reflectionState} readOnly={!simulation} onTogglePinPriority={simulation ? toggle : undefined} /> :
+        step <= 2 ? <PrioritizePins reflectionState={reflectionState} onTogglePinPriority={toggle} /> :
           entry ? <div className="annotation binder-layout mt-6">
             <ReflectionBinder binder={binder} active={currentScreen} disabled={false} onJump={go}/>
             {entry.kind === 'group'
-              ? <GroupFields key={entry.key} item={entry} draft={entry.draft} disabled={!simulation}
+              ? <GroupFields key={entry.key} item={entry} draft={entry.draft} disabled={false}
                   onEdit={draft => setGroupReflections({...groupReflections, [entry.uid]:draft})}/>
               : <ReflectFields key={currentScreen} item={entry} number={noteIndex + 1} total={pinVisits.length}
-                  src={entry.pin.image_url} leaving={!simulation} draft={entry.draft}
+                  src={entry.pin.image_url} leaving={false} draft={entry.draft}
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
-          </div> : <TakeawayFields draft={draft} binder={binder} readOnly={!simulation} onEdit={setDraft} />}
+          </div> : <TakeawayFields draft={draft} binder={binder} onEdit={setDraft} />}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
         <button className="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>
         {index < path.length - 1 ? <button disabled={blocked} onClick={() => go(nextScreen)}>
           Next
-        </button> : simulation ? <button disabled={blocked} onClick={finishSimulation}>Complete week</button> :
-          <a href={boardUrl}>Back to Board</a>}
+        </button> : <button disabled={blocked} onClick={finishSimulation}>Complete week</button>}
       </div>
     </>}
   </main>

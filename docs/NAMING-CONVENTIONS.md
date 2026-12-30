@@ -24,7 +24,9 @@ Use this guide when adding or renaming code. Check the [data dictionary](DATA-DI
 | The weekly writing, linked phrases and concept names | `weeklyTakeaway` on the week, `draft` while editing and `draft.text` for the writing alone |
 | Optional shorthand for one reflection | A concept has a `name` and a `reflection` identified by `pinId` or `groupUid` |
 | The recap of a completed week | `ReflectionSummary` |
-| Revisiting a completed week or trying the steps on temporary data | `ReflectionReviewAndPractice`. Review is read-only. Practice allows temporary edits. |
+| Completed week views | Board for imported pins, Summary for the completed reflection |
+| Summary collection views | All pins for unique reflected pins, By group for binder sections. `byGroup` selects the grouped view. |
+| Trying the steps on temporary data in development | `ReflectionPractice`. Completed weeks open `ReflectionSummary`. |
 
 ## Name the value you have
 

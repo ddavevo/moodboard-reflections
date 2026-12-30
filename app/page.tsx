@@ -11,7 +11,7 @@
  * - weekStart is the Monday used for all operations on that week.
  *
  * Sends out:
- * - Passes the current pins and summary to WeeklyBoard, or opens SimulationBoard.
+ * - Passes the current pins, full takeaway and summary to WeeklyBoard, or opens SimulationBoard.
  * - Gives PinImport the check and save callbacks and binds startReflection() to the start form.
  *
  * Saves through:
@@ -78,7 +78,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
   const pins = getActivePins(currentWeek)
 
   return (
-    <WeeklyBoard {...props} pins={pins} reflectionState={completed ? getReflectionState(currentWeek) : null} weeklyTakeaway={getTakeawayDraft(weeklyTakeaway).text}
+    <WeeklyBoard {...props} pins={pins} reflectionState={completed ? getReflectionState(currentWeek) : null} weeklyTakeaway={getTakeawayDraft(weeklyTakeaway)}
       pinImport={!completed &&
       <PinImport key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
 

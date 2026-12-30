@@ -1,32 +1,33 @@
 /**
- * SimulationBoard and SimulationReview — Practice results
+ * SimulationBoard — Practice results
  *
  * Reopens a practice result from this browser tab.
  *
  * Receives:
  * - SimulationBoard receives weekStart, weekLabel, weeks and optional result and view from Home.
- * - SimulationReview receives boardUrl, the return URL from Reflection.
  *
  * Manages:
  * - useSimulation holds the parsed result in simulation, initially null.
  *
  * Sends out:
- * - Passes writing to WeeklyBoard or rebuilds ReflectionReviewAndPractice inputs for review.
+ * - Rebuilds the binder from practice answers and passes the full takeaway to WeeklyBoard.
  * - Returns to the board URL if the session entry is missing.
  *
  * Used by:
- * - Home and Reflection
+ * - Home
  */
 'use client'
 
-import { useEffect, useState, type ComponentProps } from 'react'
-import { getTakeawayDraft, type TakeawayDraft } from '../../../_lib/history'
+import { useEffect, useState } from 'react'
+import { getTakeawayDraft, type Group, type TakeawayDraft } from '../../../_lib/history'
+import { getGroupPrioritiesAndReflections, type getReflectionState } from '../../../_lib/store'
 import { WeeklyBoard, type WeeklyBoardProps } from '../../../_components/weekly-board'
-import { ReflectionReviewAndPractice } from '../../_components/reflection-review-and-practice'
 
-type Simulation = Pick<ComponentProps<typeof ReflectionReviewAndPractice>, 'pins'|'categories'|'weekLabel'|'pinGroups'> & {
+type Simulation = Pick<ReturnType<typeof getReflectionState>, 'pins'> & {
+  weekLabel: string
+  pinGroups: Group[]
   weeklyTakeaway: TakeawayDraft
-  reflectionState:NonNullable<ComponentProps<typeof WeeklyBoard>['reflectionState']>
+  reflectionState: Pick<ReturnType<typeof getReflectionState>, 'pinReflections' | 'groupReflections'>
 }
 
 function useSimulation(boardUrl:string) {
@@ -42,14 +43,10 @@ function useSimulation(boardUrl:string) {
 export function SimulationBoard(props:WeeklyBoardProps) {
   const simulation = useSimulation('/?week='+props.weekStart)
   if (!simulation) return null
-  return <WeeklyBoard {...props} {...simulation} weeklyTakeaway={getTakeawayDraft(simulation.weeklyTakeaway).text} simulation/>
-}
-
-export function SimulationReview({boardUrl}:{boardUrl:string}) {
-  const simulation = useSimulation(boardUrl)
-  if (!simulation) return null
-  const {pins,categories,weekLabel,weeklyTakeaway,reflectionState} = simulation
-  return <ReflectionReviewAndPractice pinGroups={simulation.pinGroups} boardUrl={boardUrl+'&simulation=true'} weekLabel={weekLabel}
-    pins={pins} categories={categories} initialDraft={getTakeawayDraft(weeklyTakeaway)} initialGroupReflections={reflectionState.groupReflections}
-    drafts={Object.fromEntries(reflectionState.pinReflections.map(pinReflection=>[pinReflection.pin.id,pinReflection.draft]))}/>
+  const { pins, pinGroups, reflectionState, weeklyTakeaway } = simulation
+  const drafts = new Map(reflectionState.pinReflections.map(({ pin, draft }) => [pin.id, draft]))
+  const { binder } = getGroupPrioritiesAndReflections(
+    pins.map(pin => ({ ...pin, draft: drafts.get(pin.id) })), pinGroups ?? [], reflectionState.groupReflections, true)
+  return <WeeklyBoard {...props} pins={pins} reflectionState={{ binder, pinReflections: reflectionState.pinReflections }}
+    weekLabel={simulation.weekLabel} weeklyTakeaway={getTakeawayDraft(weeklyTakeaway)} simulation/>
 }

@@ -25,7 +25,7 @@
  *   week.
  *
  * Used by:
- * - Reflection renders WeeklyTakeaway and TakeawayExit. ReflectionReviewAndPractice also uses TakeawayFields.
+ * - Reflection renders WeeklyTakeaway and TakeawayExit. ReflectionPractice also uses TakeawayFields.
  */
 'use client'
 

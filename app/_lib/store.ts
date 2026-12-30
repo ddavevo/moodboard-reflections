@@ -26,7 +26,7 @@
  * - restore replaces all weeks.
  *
  * Used by:
- * - Pages, DataBackup, ReflectionReviewAndPractice and reflection actions
+ * - Pages, DataBackup, ReflectionPractice and reflection actions
  */
 import Dexie, { type Table } from 'dexie'
 import { backup, legacyWeek, type Pin, type Week } from './history.ts'

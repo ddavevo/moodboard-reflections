@@ -1,68 +1,183 @@
 /**
  * ReflectionSummary — Completed reflection
  *
- * Brings the week's takeaway, chosen groups and answers together.
- *
- * Receives:
- * - reflectionState: prioritizedGroups contains ranked groups and pinReflections contains one reflection per chosen pin.
- * - weeklyTakeaway: The weekly text from the saved record or practice run.
- *
- * Sends out:
- * - Renders the recap, group reflections by UID and individual pins including ungrouped drafts.
- *
- * Used by:
- * - WeeklyBoard and ReflectionReviewAndPractice
+ * Receives: The ordered binder and weeklyTakeaway with its writing, concepts and linked phrases.
+ * State and refs: byGroup changes the collection layout. selection opens a phrase, group or pin.
+ * Hover and keyboard focus preview references. answersRef scrolls to the selected answers.
+ * enlargedPin opens a closeup. backRef and closeRef focus navigation controls.
+ * rowRef remembers the exact row button and scroll position. collectionRef
+ * stores the opening control key and scroll position for the remounted collection.
+ * Output: Read-only takeaway, visual references and the selected saved answers.
+ * Save path: None. WeeklyBoard remounts this component when the week changes.
+ * Used by: WeeklyBoard and the ReflectionPractice session storage fallback.
  */
-import type { getReflectionState } from '../../_lib/store'
-import { PinPreview } from '../../_components/pin-preview'
+'use client'
 
-export function ReflectionSummary({reflectionState,weeklyTakeaway}:{
-  reflectionState:Pick<ReturnType<typeof getReflectionState>,'pinReflections'|'prioritizedGroups'|'groupReflections'>, weeklyTakeaway:string
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReflectionReference, TakeawayDraft } from '../../_lib/history'
+import { PinPreview } from '../../_components/pin-preview'
+import { getSummaryReflections } from '../_lib/reflection-summary'
+import { getSegments, type Binder, type Segment } from '../_lib/takeaway'
+import { showGroups } from './takeaway-editor'
+import { ReflectionRows } from './reflection-rows'
+import { Mark } from './sorting/pin'
+
+type Phrase = NonNullable<Segment['phrase']>
+type PinReflection = Binder[number]['items'][number]
+
+export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
+  reflectionState: { binder: Binder }
+  weeklyTakeaway: TakeawayDraft
 }) {
-  const sections = reflectionState.prioritizedGroups.map(group => ({
-    ...group, notes: reflectionState.pinReflections.filter(note => group.prioritizedPinIds.includes(note.pin.id)),
-    collective: group.prioritizedPinIds.length >= 2 ? reflectionState.groupReflections?.[group.uid] : undefined
-  }))
-  const ungrouped = reflectionState.pinReflections.filter(note => note.pin.category_id === 0)
-  return <section className="recap py-10">
-    <h2>My takeaway</h2>
-    <div className="whitespace-pre-wrap text-xl leading-relaxed">{weeklyTakeaway}</div>
-    {reflectionState.pinReflections.some(({draft}) => 'integrate' in draft) && <>
-    <h2>What I want to integrate</h2>
-    <ul className="space-y-3">
-      {reflectionState.pinReflections.map(({pin,category,draft})=>'integrate' in draft &&
-        <li key={pin.id} className="grid gap-1 sm:grid-cols-2">
-          <a href={'#pin-'+pin.id} className="underline underline-offset-4">{category} · {pin.title || pin.type}</a>
-          <span className="whitespace-pre-wrap">{draft.integrate ? 'Yes — '+draft.integrate_specifics : 'No'}</span>
-        </li>)}
-    </ul>
-    </>}
-    {[...sections, ...(ungrouped.length ? [{id:0, name:'Ungrouped', notes:ungrouped, collective:undefined}] : [])].map(category=><section key={category.id}>
-      <h2>{category.name}</h2>
-      {category.collective && <dl className="whitespace-pre-wrap mb-6">
-        <dt>What do you notice when looking at these together?</dt><dd>{category.collective.observation}</dd>
-        <dt>How do these references approach it differently?</dt><dd>{category.collective.differences}</dd>
-      </dl>}
-      {category.notes.map(({pin,draft})=>{
-        const src = pin.image_url
-        const title = pin.title || pin.type
-        return <article key={pin.id} id={pin.category_id===category.id?'pin-'+pin.id:undefined} className="grid gap-7 border-t border-stone-200 py-7 sm:grid-cols-2">
-          <figure>
-            <PinPreview src={src} title={title}/>
-            {src && <figcaption className="mt-3">{title}</figcaption>}
-            {pin.source_url && <a href={pin.source_url} rel="noreferrer" target="_blank" className="underline">{new URL(pin.source_url).hostname} ↗</a>}
-          </figure>
-          {'observation' in draft ? <dl className="whitespace-pre-wrap">
-            <dt>What stands out to you?</dt><dd>{draft.observation}</dd>
-            <dt>What factors contribute to that?</dt><dd>{draft.contributingFactors}</dd>
-          </dl> : <dl>
-            <dt>Creative language or decision</dt><dd>{draft.creative_language}</dd>
-            <dt>Why it works or doesn’t</dt><dd>{draft.why_effective}</dd>
-            <dt>How to expand or improve it</dt><dd>{draft.how_to_expand}</dd>
-            <dt>Integrate into my work?</dt><dd>{draft.integrate ? 'Yes — '+draft.integrate_specifics : 'No'}</dd>
-          </dl>}
-        </article>
+  const [byGroup, setByGroup] = useState(false)
+  const [selection, setSelection] = useState<ReflectionReference | Phrase | null>(null)
+  const [hoveredPhrase, setHoveredPhrase] = useState<Phrase | null>(null)
+  const [focusedPhrase, setFocusedPhrase] = useState<Phrase | null>(null)
+  const answersRef = useRef<HTMLDivElement>(null)
+  const [enlargedPin, setEnlargedPin] = useState<PinReflection['pin'] | null>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const rowRef = useRef<{ button: HTMLButtonElement, scrollY: number } | null>(null)
+  const collectionRef = useRef<{ key: string, scrollY: number, byGroup: boolean } | null>(null)
+  const { binder } = reflectionState
+  const activePhrase = selection && 'reflections' in selection ? selection : null
+  const { sections, pinReflections } = getSummaryReflections(
+    binder, activePhrase?.reflections ?? (selection && 'kind' in selection ? [selection] : undefined))
+  const preview = hoveredPhrase ?? focusedPhrase
+  const highlightedPinIds = new Set(preview && !selection
+    ? getSummaryReflections(binder, preview.reflections).pinReflections.map(({ pin }) => pin.id)
+    : [])
+
+  function openSelection(next: ReflectionReference | Phrase, trigger: HTMLElement) {
+    collectionRef.current = { key: trigger.dataset.opener!, scrollY: window.scrollY, byGroup }
+    rowRef.current = null
+    setEnlargedPin(null)
+    setSelection(next)
+  }
+
+  function closeSelection() {
+    rowRef.current = null
+    setEnlargedPin(null)
+    setSelection(null)
+  }
+
+  useEffect(() => {
+    if (!selection) return
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (enlargedPin) setEnlargedPin(null)
+      else closeSelection()
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [selection, enlargedPin])
+
+  useLayoutEffect(() => {
+    if (enlargedPin) {
+      backRef.current?.focus({ preventScroll: true })
+      backRef.current?.parentElement?.scrollIntoView({ block: 'start' })
+    } else if (rowRef.current) {
+      // Rows stay mounted so a shared pin returns to the exact group it came from.
+      const { button, scrollY } = rowRef.current
+      rowRef.current = null
+      button.focus({ preventScroll: true })
+      window.scrollTo(0, scrollY)
+    } else if (selection) {
+      if ('kind' in selection && !answersRef.current?.contains(document.activeElement)) {
+        closeRef.current?.focus({ preventScroll: true })
+      }
+      answersRef.current?.scrollIntoView({ block: 'start' })
+    } else if (collectionRef.current) {
+      const { key, scrollY, byGroup: originalView } = collectionRef.current
+      collectionRef.current = null
+      const summary = answersRef.current?.closest('.reflection-summary')
+      const opener = summary?.querySelector<HTMLElement>('[data-opener="' + CSS.escape(key) + '"]')
+      const target = opener ?? answersRef.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+      target?.focus({ preventScroll: true })
+      if (opener && originalView === byGroup) window.scrollTo(0, scrollY)
+      else target?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [selection, enlargedPin, byGroup])
+
+  function renderSegment({ text, phrase }: Segment) {
+    if (!phrase || !getSummaryReflections(binder, phrase.reflections).pinReflections.length) return text
+    const selected = activePhrase?.id === phrase.id
+    return <mark key={phrase.id} role="button" data-opener={'phrase:' + phrase.id} tabIndex={0} aria-pressed={selected} aria-label={text}
+      ref={block => { if (block) showGroups(block, binder, phrase.reflections) }}
+      onMouseEnter={() => setHoveredPhrase(phrase)} onMouseLeave={() => setHoveredPhrase(null)}
+      onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocusedPhrase(phrase) }}
+      onBlur={() => setFocusedPhrase(null)}
+      onClick={event => selected ? closeSelection() : openSelection(phrase, event.currentTarget)}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          if (!event.repeat) event.currentTarget.click()
+        }
+      }}><span>{text}</span></mark>
+  }
+
+  function collection(items: PinReflection[]) {
+    return <ul className="summary-pins">
+      {items.map(({ pin, key }) => {
+        const title = pin.title?.trim() || pin.type
+        return <li key={pin.id} data-highlighted={highlightedPinIds.size ? highlightedPinIds.has(pin.id) : undefined}>
+          <button className="secondary" aria-label={'Open ' + title}
+            data-opener={key}
+            onClick={event => openSelection({ kind: 'pin', pinId: pin.id }, event.currentTarget)}>
+            <PinPreview key={pin.image_url} src={pin.image_url} title={title} />
+            {pin.image_url && <span className="block truncate mt-2">{title}</span>}
+          </button>
+        </li>
       })}
-    </section>)}
+    </ul>
+  }
+
+  return <section className="reflection-summary" aria-label="Reflection summary">
+    <div className="summary-takeaway" role="region" aria-label="My takeaway" tabIndex={0}>
+      <h2>My takeaway</h2>
+      <div className="whitespace-pre-wrap">{getSegments(weeklyTakeaway).map(renderSegment)}</div>
+    </div>
+    <div className="min-w-0">
+      {enlargedPin && <section className="summary-closeup" aria-label="Pin closeup">
+        <div className="summary-closeup-controls scroll-mt-6">
+          <h3>{enlargedPin.title?.trim() || enlargedPin.type}</h3>
+          <button ref={backRef} className="secondary" onClick={() => setEnlargedPin(null)}>Back to notes</button>
+        </div>
+        <PinPreview src={enlargedPin.image_url} title={enlargedPin.title?.trim() || enlargedPin.type} />
+        {enlargedPin.source_url && <a href={enlargedPin.source_url} target="_blank" rel="noreferrer">
+          {new URL(enlargedPin.source_url).hostname} ↗
+        </a>}
+      </section>}
+      <div hidden={!!enlargedPin}>
+        <div ref={answersRef} className="summary-controls scroll-mt-6">
+          {selection && <span aria-live="polite">{pinReflections.length} {pinReflections.length === 1 ? 'pin' : 'pins'}</span>}
+          <div role="group" aria-label="Reference view" className="summary-views">
+            <button className="secondary" aria-pressed={!byGroup} onClick={() => setByGroup(false)}>All pins</button>
+            <button className="secondary" aria-pressed={byGroup} onClick={() => setByGroup(true)}>By group</button>
+          </div>
+          {selection && <button ref={closeRef} className="secondary" onClick={closeSelection}>Close</button>}
+        </div>
+        {selection ? <ReflectionRows sections={sections} pinReflections={pinReflections}
+          binder={binder} concepts={weeklyTakeaway.concepts} byGroup={byGroup}
+          onEnlarge={(pin, button) => {
+            rowRef.current = { button, scrollY: window.scrollY }
+            setEnlargedPin(pin)
+          }}
+          selectedGroupUid={'kind' in selection && selection.kind === 'group' ? selection.groupUid : undefined} /> : <>
+          {!pinReflections.length ? <p>No reflected pins this week.</p> : !byGroup ? collection(pinReflections) :
+            sections.map(({ uid, name, icon, items }) => {
+              const label = <>{icon !== null && <Mark icon={icon} />}{name || 'Unnamed group'}
+                <small>{items.length}</small></>
+              return <section key={uid} className="summary-group">
+                <h3>{uid ? <button className="secondary" data-opener={'group:' + uid}
+                  onClick={event => openSelection({ kind: 'group', groupUid: uid }, event.currentTarget)}>
+                  {label}
+                </button> : label}</h3>
+                {collection(items)}
+              </section>
+            })}
+        </>}
+      </div>
+    </div>
   </section>
 }

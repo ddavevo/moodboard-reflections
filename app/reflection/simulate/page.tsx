@@ -11,7 +11,7 @@
  * - seen keeps the newest occurrence of each block. Sample pins fill an empty set.
  *
  * Sends out:
- * - Offers WeekPicker or sends a fresh set of pins and empty answers to ReflectionReviewAndPractice.
+ * - Offers WeekPicker or sends a fresh set of pins to ReflectionPractice.
  *
  * Used by:
  * - Next.js at /reflection/simulate
@@ -24,7 +24,7 @@ import { notFound } from 'next/navigation'
 import { getActivePins, db } from '../../_lib/store'
 import { WeekPicker } from './_components/week-picker'
 import { monday, shift } from '../../_lib/week'
-import { ReflectionReviewAndPractice } from '../_components/reflection-review-and-practice'
+import { ReflectionPractice } from '../_components/reflection-practice'
 
 export default function Simulate({ searchParams }: { searchParams: Promise<{ week?: string | string[] }> }) {
   if (process.env.NODE_ENV !== 'development') notFound()
@@ -63,9 +63,8 @@ export default function Simulate({ searchParams }: { searchParams: Promise<{ wee
     source_url: null, image_url: null
   }))
 
-  return <ReflectionReviewAndPractice key={selected.join(',')} simulation boardUrl={'/?week=' + start}
+  return <ReflectionPractice key={selected.join(',')} boardUrl={'/?week=' + start}
     weekLabel={selected.length > 1 ? selected.length + ' weeks combined' : imported.length ? label(start) : 'Sample pins'}
     pins={source.map(pin => ({ ...pin, id: pin.arena_block_id, active: true, category_id: null, priorityRank: null }))}
-    categories={[{ id: 1, name: 'Miscellaneous', is_misc: 1, priorityRank: null }]}
-    initialDraft={{text: "", concepts: []}} drafts={{}} />
+    categories={[{ id: 1, name: 'Miscellaneous', is_misc: 1, priorityRank: null }]} />
 }

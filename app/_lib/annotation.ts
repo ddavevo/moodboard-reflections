@@ -3,7 +3,7 @@
  *
  * Inputs: A saved or editable draft, including earlier four-question reflections.
  * Outputs: The backup schema, empty two-question draft and completion check.
- * Used by: history, store, reflection actions, ReflectOnPin and ReflectionReviewAndPractice.
+ * Used by: history, store, reflection actions, ReflectOnPin and ReflectionPractice.
  * Storage: The editor saves the draft on its pin or by group UID on the week.
  */
 import { z } from 'zod'
