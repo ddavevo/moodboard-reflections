@@ -41,6 +41,7 @@ function createBlock(id: string, text: string) {
   block.tabIndex = 0
   block.setAttribute('role', 'button')
   block.title = 'Show supporting reflections'
+  block.className = 'linked-phrase'
   block.dataset.slot = 'editor-phrase'
   block.dataset.phrase = id
   block.textContent = text

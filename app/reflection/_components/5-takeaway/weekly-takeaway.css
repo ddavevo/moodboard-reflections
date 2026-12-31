@@ -98,13 +98,13 @@
     background: var(--color-surface);
   }
   /* The surrounding editable paragraph can still supply proofing underlines. */
-  .takeaway-editor mark::spelling-error,
-  .takeaway-editor mark span::spelling-error {
+  .takeaway-editor .linked-phrase::spelling-error,
+  .takeaway-editor .linked-phrase span::spelling-error {
     text-decoration: none;
   }
 
-  .takeaway-editor mark::grammar-error,
-  .takeaway-editor mark span::grammar-error {
+  .takeaway-editor .linked-phrase::grammar-error,
+  .takeaway-editor .linked-phrase span::grammar-error {
     text-decoration: none;
   }
 
@@ -117,12 +117,12 @@
     margin-right: 6px;
   }
 
-  .takeaway-editor mark:focus,.takeaway-editor mark:focus-within {
+  .takeaway-editor .linked-phrase:focus,.takeaway-editor .linked-phrase:focus-within {
     outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
 
-  .takeaway-editor mark span {
+  .takeaway-editor .linked-phrase span {
     outline: none;
     cursor: text;
   }
@@ -222,7 +222,7 @@
     overflow: hidden;
   }
 
-  .takeaway-editor mark[draggable=true] {
+  .takeaway-editor .linked-phrase[draggable=true] {
     cursor: grab;
     user-select: none;
   }
@@ -301,7 +301,7 @@
   caret-color: transparent;
 }
 
-.takeaway-editor:focus[data-end-caret] mark:last-of-type::after {
+.takeaway-editor:focus[data-end-caret] .linked-phrase:last-of-type::after {
   content: "";
   position: absolute;
   margin-left: 5px;
@@ -319,7 +319,7 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .takeaway-editor:focus[data-end-caret] mark:last-of-type::after {
+  .takeaway-editor:focus[data-end-caret] .linked-phrase:last-of-type::after {
     animation: none;
   }
 }

@@ -107,16 +107,16 @@ export function ApplicationExamples() {
       </div>
       <h2>Linked phrases</h2>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Sample title="Pin phrase" file={editor} slots="editor-phrase" styles="showGroups · app/style.css">
+        <Sample title="Pin phrase" file={editor} slots="editor-phrase" styles=".linked-phrase · app/style.css">
           <div className="takeaway-fields takeaway-editor text-lg" style={{ display: "block" }}>
-            <mark data-slot="editor-phrase" ref={block => {
+            <mark data-slot="editor-phrase" className="linked-phrase" ref={block => {
               if (block) showGroups(block, binder, [{ kind: 'pin', pinId: pins[0].id }])
             }}>Warm contrast</mark>
           </div>
         </Sample>
-        <Sample title="Group phrase" file={editor} slots="editor-phrase · phrase-group-mark" styles="showGroups · app/style.css">
+        <Sample title="Group phrase" file={editor} slots="editor-phrase · phrase-group-mark" styles=".linked-phrase · app/style.css">
           <div className="takeaway-fields takeaway-editor text-lg" style={{ display: "block" }}>
-            <mark data-slot="editor-phrase" ref={block => {
+            <mark data-slot="editor-phrase" className="linked-phrase" ref={block => {
               if (block) showGroups(block, binder, [{ kind: 'group', groupUid: groups[0].uid }])
             }}>Space around the light</mark>
           </div>

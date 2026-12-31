@@ -181,7 +181,7 @@ body {
   }
 }
 /* Linked phrases share a visual treatment in the editor, drag preview and summary. */
-.summary-takeaway mark, .takeaway-editor mark, .reflection-drag-preview {
+.linked-phrase {
   background: var(--color-phrase);
   color: inherit;
   border-radius: var(--radius-tag);
@@ -189,16 +189,16 @@ body {
   box-decoration-break: clone;
 }
 
-.summary-takeaway mark, .takeaway-editor mark {
+:is(.takeaway-editor, .summary-takeaway) .linked-phrase {
   cursor: pointer;
 }
 
-.summary-takeaway mark[data-has-group], .takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {
+.linked-phrase[data-has-group] {
   background: var(--color-surface);
   box-shadow: var(--shadow-phrase);
 }
 
-.summary-takeaway mark .mark, .takeaway-editor mark .mark, .reflection-drag-preview .mark {
+.linked-phrase .mark {
   font-size: .72em;
   margin-right: 4px;
 }

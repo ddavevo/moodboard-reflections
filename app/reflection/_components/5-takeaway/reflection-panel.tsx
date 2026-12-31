@@ -259,7 +259,7 @@ export function ReflectionPanel({
                   event.dataTransfer.setData('application/x-reflection', key)
                   const preview = document.createElement('mark')
                   preview.dataset.slot = 'reflection-drag-preview'
-                  preview.className = 'reflection-drag-preview'
+                  preview.className = 'linked-phrase reflection-drag-preview'
                   preview.textContent = item.wording
                   preview.setAttribute('aria-hidden', 'true')
                   showGroups(preview, binder, [reflection])

@@ -231,7 +231,7 @@
     white-space: pre-wrap;
   }
 
-  .summary-takeaway mark {
+  .summary-takeaway .linked-phrase {
     line-height: var(--leading-reading);
   }
 
@@ -240,12 +240,12 @@
     outline-offset: 3px;
   }
 
-  .summary-takeaway mark:is(:hover,:focus-visible,[aria-pressed=true]) {
+  .summary-takeaway .linked-phrase:is(:hover,:focus-visible,[aria-pressed=true]) {
     outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
 
-  .summary-takeaway mark[aria-pressed=true] {
+  .summary-takeaway .linked-phrase[aria-pressed=true] {
     text-decoration: underline;
     text-underline-offset: .15em;
   }

@@ -105,7 +105,7 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
   function renderSegment({ text, phrase }: Segment) {
     if (!phrase || !getSummaryReflections(binder, phrase.reflections).pinReflections.length) return text
     const selected = activePhrase?.id === phrase.id
-    return <mark data-slot="summary-phrase" key={phrase.id} role="button" data-opener={'phrase:' + phrase.id} tabIndex={0} aria-pressed={selected} aria-label={text}
+    return <mark data-slot="summary-phrase" className="linked-phrase" key={phrase.id} role="button" data-opener={'phrase:' + phrase.id} tabIndex={0} aria-pressed={selected} aria-label={text}
       ref={block => { if (block) showGroups(block, binder, phrase.reflections) }}
       onMouseEnter={() => setHoveredPhrase(phrase)} onMouseLeave={() => setHoveredPhrase(null)}
       onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocusedPhrase(phrase) }}
