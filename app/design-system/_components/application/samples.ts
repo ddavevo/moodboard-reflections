@@ -1,8 +1,9 @@
 /**
- * Sample weeks, pins and groups for ApplicationExamples.
+ * Sample weeks, pins, groups and reflection references for ApplicationExamples.
  * Static fixtures only. No props, state, refs, network requests or saves.
  */
 import { SortingBoard } from '@/app/reflection/_lib/sorting/sorting-board'
+import { getGroupPrioritiesAndReflections } from '@/app/_lib/store'
 import type { Group } from '@/app/_lib/history'
 
 export const weeks = [
@@ -32,3 +33,8 @@ export const board = new SortingBoard(
 board.mode = 1
 board.selected = [1]
 board.state.active = 0
+
+// Phrase colors and symbols come from the binder's group memberships.
+export const { binder } = getGroupPrioritiesAndReflections(pins, [
+  { ...groups[0], prioritizedPinIds: groups[0].pinIds },
+])

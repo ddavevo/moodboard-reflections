@@ -45,7 +45,7 @@ for (const width of [390, 1280]) {
     await button('Application Components').click()
     const gallery = page.locator('[data-slot="application-examples"]')
     const samples = gallery.locator('[data-slot="application-sample"]')
-    await expect(samples).toHaveCount(12)
+    await expect(samples).toHaveCount(14)
     for (const sample of await samples.all()) {
       await expect(sample).toBeVisible()
       await expect(sample.locator('[inert]')).toBeVisible()
@@ -59,6 +59,11 @@ for (const width of [390, 1280]) {
     const answers = gallery.locator('[data-slot="pin-answer"]')
     await expect(answers.first()).toHaveValue('')
     await expect(answers.last()).not.toHaveValue('')
+    const phrases = gallery.locator('[data-slot="editor-phrase"]')
+    await expect(phrases).toHaveText(['Warm contrast', 'Space around the light'])
+    await expect(phrases.first()).toHaveAttribute('title', 'Pin · Light')
+    await expect(phrases.last().locator('[data-slot="phrase-group-mark"]')).toBeVisible()
+    await expect(gallery.locator('[data-slot="takeaway-fields"], [data-slot="reflection-summary"]')).toHaveCount(0)
     await fits()
   })
 }

@@ -128,4 +128,4 @@ The arrows show where values are copied or transformed. Editing `text` changes t
 
 `tokens` contains CSS property names and declared values from `app/style.css`. `edits` maps changed names to temporary CSS values. Both exist only for the design system page and never enter saved weeks or backups.
 
-The application gallery uses fixed sample dates, pins, groups and a SortingBoard from `app/design-system/_components/application/samples.ts`. The board has a fixed selection and active group. The gallery never loads or saves a week.
+The application gallery uses fixed sample dates, pins, groups and a SortingBoard from `app/design-system/_components/application/samples.ts`. The board has a fixed selection and active group. The phrase samples use a binder built from the Light group and its two pins. The gallery never loads or saves a week.

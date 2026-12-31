@@ -132,4 +132,4 @@ Run `node scripts/archive-reflections.mjs path/to/export.json` with a JSON expor
 
 Run `npm run dev` and open [/design-system](http://127.0.0.1:3000/design-system). Try controls under UI Components or search Theme tokens by name or value. Live theme temporarily overrides CSS variables on the document so menus and dialogs share the preview. Reset theme, reload or leave the page to clear overrides. Make lasting theme edits in the static theme block in `app/style.css`. The route calls `notFound()` outside development.
 
-Open Application Components to see all specimens together. Each card lists its source, searchable `data-slot` labels and style locations. The inert previews show examples such as selected pins and filled answers without requiring a workflow. Live theme changes still apply.
+Open Application Components to see all specimens together. Each card lists its source, searchable `data-slot` labels and style locations. The inert previews show examples such as selected pins, filled answers and individual linked phrases for pins and groups. Live theme changes still apply.

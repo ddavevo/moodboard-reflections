@@ -185,7 +185,7 @@ body {
   background: var(--color-phrase);
   color: inherit;
   border-radius: var(--radius-tag);
-  padding: 2px 4px;
+  padding: 4px 8px;
   box-decoration-break: clone;
 }
 

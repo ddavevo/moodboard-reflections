@@ -11,8 +11,10 @@ import { FilmstripPin, GroupChip } from '@/app/reflection/_components/1-sorting/
 import '@/app/reflection/_components/1-sorting/workspace/workspace.css'
 import { GroupChoice } from '@/app/reflection/_components/2-3-prioritizing/2-prioritize-groups'
 import { PinQuestion } from '@/app/reflection/_components/4-reflecting/4-reflect-on-pin'
-import { board, groups, pins, weeks } from './samples'
+import { showGroups } from '@/app/reflection/_components/5-takeaway/takeaway-editor'
+import { binder, board, groups, pins, weeks } from './samples'
 
+const editor = 'app/reflection/_components/5-takeaway/takeaway-editor.tsx'
 const weekly = 'app/_components/weekly-board/weekly-board.tsx'
 const sorting = 'app/reflection/_components/1-sorting/'
 const workspace = sorting + 'workspace/workspace.css'
@@ -101,6 +103,23 @@ export function ApplicationExamples() {
         <Sample title="Contributing factors · filled" file={questions} slots="pin-question · pin-answer"
           styles="PinQuestion · app/_components/ui/textarea.tsx">
           <PinQuestion field="contributingFactors" value="The orange circle stands out against the dark green slope." />
+        </Sample>
+      </div>
+      <h2>Linked phrases</h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Sample title="Pin phrase" file={editor} slots="editor-phrase" styles="showGroups · app/style.css">
+          <div className="takeaway-fields takeaway-editor text-lg" style={{ display: "block" }}>
+            <mark data-slot="editor-phrase" ref={block => {
+              if (block) showGroups(block, binder, [{ kind: 'pin', pinId: pins[0].id }])
+            }}>Warm contrast</mark>
+          </div>
+        </Sample>
+        <Sample title="Group phrase" file={editor} slots="editor-phrase · phrase-group-mark" styles="showGroups · app/style.css">
+          <div className="takeaway-fields takeaway-editor text-lg" style={{ display: "block" }}>
+            <mark data-slot="editor-phrase" ref={block => {
+              if (block) showGroups(block, binder, [{ kind: 'group', groupUid: groups[0].uid }])
+            }}>Space around the light</mark>
+          </div>
         </Sample>
       </div>
     </section>
