@@ -22,7 +22,8 @@ import { Button } from '@/app/_components/ui/button'
 import { useLayoutEffect, useRef } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { forms, hues, iconName, label } from '../../_lib/sorting/icons'
-import { Identity, Mark, PinImage } from './pin'
+import { Mark } from '../mark'
+import { Identity, PinImage } from './pin'
 
 export function GroupPicker({ board }: { board: SortingBoard }) {
   return (

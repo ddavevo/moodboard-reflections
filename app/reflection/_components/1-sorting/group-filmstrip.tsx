@@ -26,7 +26,8 @@ import { Button } from '@/app/_components/ui/button'
 import { useLayoutEffect, useRef, type DragEvent } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { label } from '../../_lib/sorting/icons'
-import { Identity, Mark, PinImage, SourceLink } from './pin'
+import { Mark } from '../mark'
+import { Identity, PinImage, SourceLink } from './pin'
 
 export function GroupFilmstrip({board}:{board:SortingBoard}){
   const renameRef = useRef(false)

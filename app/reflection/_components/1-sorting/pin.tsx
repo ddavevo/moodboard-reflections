@@ -6,7 +6,7 @@
  * Receives:
  * - board: The live model. i: A pin's index in board.source.
  * - PinImage takes an optional group index for dragging. SourceLink wraps children.
- * - Identity takes a group. Mark takes its numeric icon.
+ * - Identity takes a group.
  * - MembershipTip receives board, i, the badge element and close, hold and leave callbacks.
  *
  * Manages:
@@ -17,19 +17,15 @@
  * - SourceLink opens the original item. MembershipTip calls the parent to control dismissal.
  *
  * Used by:
- * - SortPins, GroupFilmstrip, the group controls and ReflectionBinder
+ * - SortPins, GroupFilmstrip, and the group controls
  */
 import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/app/_components/ui/button'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import type { BoardGroup } from '../../_lib/sorting/types'
-import { colors, iconName, label } from '../../_lib/sorting/icons'
-
-export function Mark({icon}:{icon:number}){
-  return <i className={'mark f'+icon%8} role="img" aria-label={iconName(icon)}
-    style={{'--tone':colors[icon>>3]} as CSSProperties}/>
-}
+import { Mark } from '../mark'
+import { label } from '../../_lib/sorting/icons'
 
 export function Identity({group}:{group:BoardGroup}){
   return <span className="identity"><Mark icon={group.icon}/>{group.name && <span>{group.name}</span>}</span>

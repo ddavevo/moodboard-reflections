@@ -8,6 +8,8 @@ DataBackup keeps `pendingAction` in memory. It holds a validated backup for repl
 
 ## Display-only attributes
 
+[Mark](../app/reflection/_components/mark.tsx) renders the existing numeric group `icon` across reflection steps. Its color and shape are derived from that value.
+
 Button exposes its size as `data-size` (`default` or `lg`). This is a styling choice and is never saved.
 
 ToggleGroup uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only.

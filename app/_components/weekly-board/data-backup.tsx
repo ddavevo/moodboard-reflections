@@ -22,13 +22,13 @@
  */
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle
-} from './ui/alert-dialog'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog'
+} from '../ui/alert-dialog'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog'
 import { Button } from '@/app/_components/ui/button'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { backup } from '../_lib/history'
-import { db, restore } from '../_lib/store'
+import { backup } from '../../_lib/history'
+import { db, restore } from '../../_lib/store'
 
 export function DataBackup() {
   const file = useRef<HTMLInputElement>(null)

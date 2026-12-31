@@ -25,14 +25,14 @@
 'use client'
 
 import { Textarea } from '@/app/_components/ui/textarea'
-import './reflecting/reflection-binder.css'
+import './reflection-binder.css'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
-import { getWeekGroups, updateWeek, type getReflectionState } from '../../_lib/store'
-import { PinPreview } from '../../_components/pin-preview'
-import { GroupFields, ReflectionBinder, type Destination } from './reflecting/reflection-binder'
-import { moveReflection, saveGroupReflection, savePinReflection } from '../_lib/actions'
+import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '@/app/_lib/annotation'
+import { getWeekGroups, updateWeek, type getReflectionState } from '@/app/_lib/store'
+import { PinPreview } from '@/app/_components/pin-preview'
+import { GroupFields, ReflectionBinder, type Destination } from './reflection-binder'
+import { moveReflection, saveGroupReflection, savePinReflection } from '../../_lib/actions'
 
 const questions = [
   ['observation', 'What stands out to you?'],

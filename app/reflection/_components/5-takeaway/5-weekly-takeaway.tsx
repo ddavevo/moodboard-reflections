@@ -29,15 +29,15 @@
  */
 'use client'
 
-import './takeaway/weekly-takeaway.css'
+import './weekly-takeaway.css'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
-import type { TakeawayDraft } from '../../_lib/history'
-import { ReflectionPanel, type ReflectionPickerMode } from './takeaway/reflection-panel'
-import { TakeawayEditor, type EditorActions } from './takeaway/takeaway-editor'
-import { renameConcept, type Binder } from '../_lib/takeaway'
-import { steps } from '../_lib/steps'
+import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../../_lib/actions'
+import type { TakeawayDraft } from '@/app/_lib/history'
+import { ReflectionPanel, type ReflectionPickerMode } from './reflection-panel'
+import { TakeawayEditor, type EditorActions } from './takeaway-editor'
+import { renameConcept, type Binder } from '../../_lib/takeaway'
+import { steps } from '../../_lib/steps'
 
 // Avoid native form submissions before the autosave handlers are attached.
 export function TakeawayExit() {

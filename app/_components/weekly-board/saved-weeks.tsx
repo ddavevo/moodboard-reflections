@@ -18,7 +18,7 @@
  */
 'use client'
 
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { useEffect, useState } from 'react'
 
 export function SavedWeeks({weeks, view}: {weeks: {start: string, label: string}[], view?: 'board' | 'summary'}) {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { emptyWeek } from '../../../app/_lib/store.ts'
+import { emptyWeek } from '../../../../app/_lib/store.ts'
 
 test('completed collection keeps ungrouped references, failed images and a responsive takeaway', async ({page}) => {
   const origin = process.env.TEST_ORIGIN ?? 'http://127.0.0.1:3000'

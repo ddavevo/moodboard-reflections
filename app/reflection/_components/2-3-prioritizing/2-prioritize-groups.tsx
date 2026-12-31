@@ -20,9 +20,9 @@
  * - Reflection and ReflectionPractice
  */
 import { Button } from '@/app/_components/ui/button'
-import { PinPreview } from '../../_components/pin-preview'
-import type { Group } from '../../_lib/history'
-import type { getReflectionState } from '../../_lib/store'
+import { PinPreview } from '@/app/_components/pin-preview'
+import type { Group } from '@/app/_lib/history'
+import type { getReflectionState } from '@/app/_lib/store'
 
 type Pins = ReturnType<typeof getReflectionState>['pins']
 

@@ -21,8 +21,8 @@
  * - Reflection and ReflectionPractice
  */
 import { Button } from '@/app/_components/ui/button'
-import type { getReflectionState } from '../../_lib/store'
-import { PinPreview } from '../../_components/pin-preview'
+import type { getReflectionState } from '@/app/_lib/store'
+import { PinPreview } from '@/app/_components/pin-preview'
 
 type Props = {
   reflectionState: Pick<ReturnType<typeof getReflectionState>,

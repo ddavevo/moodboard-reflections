@@ -12,7 +12,7 @@
 import { PinPreview } from '../../../_components/pin-preview'
 import { reflectionKey, type TakeawayDraft } from '../../../_lib/history'
 import type { Binder } from '../../_lib/takeaway'
-import { Mark } from '../sorting/pin'
+import { Mark } from '../mark'
 
 type Section = Binder[number]
 type PinReflection = Section['items'][number]

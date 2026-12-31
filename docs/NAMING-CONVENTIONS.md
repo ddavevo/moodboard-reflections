@@ -60,13 +60,13 @@ Short names work when their meaning is local and familiar. Keep `e` for events a
 
 ## Component folders and styling
 
-Keep single-file components in their feature folder. When a component owns supporting files, group them in a descriptive subfolder such as `sorting/workspace/`. Preserve numbered step filenames and mirror the path in tests. Shared shadcn controls live in `app/_components/ui/`.
+Keep single-file components in their feature folder. When a component owns supporting files, group them in a descriptive subfolder such as `1-sorting/workspace/`. Preserve numbered step filenames and mirror the path in tests. Group the numbered steps with their feature files in `1-sorting/workspace/`, `2-3-prioritizing/`, `4-reflecting/`, `5-takeaway/` and `6-summary/`. Keep components shared across steps, such as `mark.tsx`, directly in `app/reflection/_components/`. Shared shadcn controls live in `app/_components/ui/`.
 
 Use literal kebab-case `data-slot` labels for meaningful UI parts. Keep Tailwind utilities visible in JSX and use data attributes for state. Prefer CSS Modules for new complex local styles. Keep shared tokens in `app/style.css`.
 
 ## When a name changes
 
-Follow a value from its source to its callers. A new name can signal a change in role. In [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx), the saved `weeklyTakeaway` arrives as `initialDraft`. The editor's `draft` can then change before autosave finishes.
+Follow a value from its source to its callers. A new name can signal a change in role. In [WeeklyTakeaway](../app/reflection/_components/5-takeaway/5-weekly-takeaway.tsx), the saved `weeklyTakeaway` arrives as `initialDraft`. The editor's `draft` can then change before autosave finishes.
 
 - Apply these conventions to new and renamed code. Keep framework filenames such as `page.tsx` and existing external API fields intact.
 - Check storage and backup compatibility before changing a saved field. For example, the database key remains `start` even though the page calls the date `weekStart`.

@@ -14,16 +14,16 @@
 'use client'
 
 import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
-import './summary/reflection-summary.css'
+import './reflection-summary.css'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ReflectionReference, TakeawayDraft } from '../../_lib/history'
-import { PinPreview } from '../../_components/pin-preview'
-import { getSummaryReflections } from '../_lib/reflection-summary'
-import { getSegments, type Binder, type Segment } from '../_lib/takeaway'
-import { showGroups } from './takeaway/takeaway-editor'
-import { ReflectionRows } from './summary/reflection-rows'
-import { Mark } from './sorting/pin'
+import type { ReflectionReference, TakeawayDraft } from '@/app/_lib/history'
+import { PinPreview } from '@/app/_components/pin-preview'
+import { getSummaryReflections } from '../../_lib/reflection-summary'
+import { getSegments, type Binder, type Segment } from '../../_lib/takeaway'
+import { showGroups } from '../5-takeaway/takeaway-editor'
+import { ReflectionRows } from './reflection-rows'
+import { Mark } from '../mark'
 
 type Phrase = NonNullable<Segment['phrase']>
 type PinReflection = Binder[number]['items'][number]

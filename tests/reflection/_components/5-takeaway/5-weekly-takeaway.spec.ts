@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { emptyWeek } from '../../../app/_lib/store.ts'
+import { emptyWeek } from '../../../../app/_lib/store.ts'
 
 const origin = process.env.TEST_ORIGIN ?? 'http://127.0.0.1:3000'
 
