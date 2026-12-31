@@ -139,7 +139,7 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
       : item.kind === 'pin' && !('differences' in draft) &&
         <ReflectFields item={item} number={number} total={total} src={item.pin.image_url} draft={draft}
           onEdit={change=>onEdit({...draft,...change})} leaving={leaving}/>}
-    <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+    <div className="flex items-center justify-between gap-3 border-t border-step-divider pt-6">
       <Button data-slot="reflection-back" size="lg" variant="secondary" value="back" formNoValidate disabled={leaving}>Back</Button>
       <p role="status">{status}</p>
       {status.startsWith('Save failed') && <Button size="lg" type="button" onClick={()=>persist(draft)}>Retry</Button>}
@@ -190,7 +190,7 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
         <section data-slot="pin-reference" className="pin-reference" aria-label="Pin reference">
           <PinPreview src={src} title={title}/>
           {src && <div className="mt-3 line-clamp-2">{title}</div>}
-          {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
+          {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-caption underline">{domain} ↗</a>}
         </section>
         <fieldset data-slot="pin-answers" disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
           {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}

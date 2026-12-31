@@ -114,7 +114,7 @@ export default function Reflection(
 
   if (currentScreen === 'sort') return (
     <main data-slot="sorting-page" className="reflection flex h-dvh flex-col">
-      <header className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] items-center justify-between gap-4 px-4 py-3">
+      <header className="flex border-b border-divider text-header tracking-header items-center justify-between gap-4 px-4 py-3">
         <div>
           <strong>
             Moodboard Reflections
@@ -160,8 +160,8 @@ export default function Reflection(
       </div>
 
       <div data-slot="reflection-progress" role="progressbar" aria-label="Reflection progress" aria-valuenow={index + 1}
-        aria-valuemin={0} aria-valuemax={steps.length} className="mt-6 h-1 bg-stone-200">
-        <div className="h-full bg-stone-800 motion-safe:transition-[width]" style={{ width: (index + 1) / steps.length * 100 + '%' }} />
+        aria-valuemin={0} aria-valuemax={steps.length} className="mt-6 h-1 bg-step-divider">
+        <div className="h-full bg-progress motion-safe:transition-[width]" style={{ width: (index + 1) / steps.length * 100 + '%' }} />
       </div>
 
       {currentScreen === 'takeaway'
@@ -181,7 +181,7 @@ export default function Reflection(
 
               : <PrioritizePins onTogglePinPriority={data => track(() => togglePriority(weekStart, currentScreen, data))} reflectionState={reflectionState} />}
 
-            <form data-slot="step-navigation" action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+            <form data-slot="step-navigation" action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-step-divider pt-6">
               <Button data-slot="step-back" size="lg" variant="secondary" name="direction" value="back"> Back </Button>
               <p aria-live="polite" className="text-center">
                 {prioritizedItems.length} of {prioritizationLimit} prioritized · {feedback}

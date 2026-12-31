@@ -122,7 +122,7 @@ export function WeeklyTakeaway(
     <form data-slot="weekly-takeaway" id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
       <TakeawayFields draft={draft} binder={binder} busy={busy} onEdit={onEdit} />
 
-      <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+      <div className="flex items-center justify-between gap-3 border-t border-step-divider pt-6">
         <Button data-slot="takeaway-back" size="lg" variant="secondary" value="back" disabled={busy} formNoValidate>Back </Button>
         <p role="status">
           {status}

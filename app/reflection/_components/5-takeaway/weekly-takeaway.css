@@ -2,7 +2,7 @@
 .takeaway-fields {
   display: grid;
   grid-template-columns: minmax(310px,32%) minmax(0,1fr);
-  gap: clamp(28px,4vw,72px);
+  gap: var(--spacing-writing);
 }
 
 :where(.takeaway-fields) {
@@ -10,12 +10,12 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    gap: 16px;
+    gap: var(--spacing-section);
   }
 
   & h1 {
     text-wrap: balance;
-    font-size: clamp(30px,3.5vw,46px);
+    font-size: var(--text-writing-title);
   }
 
   .takeaway-editor {
@@ -30,24 +30,24 @@
 
   .takeaway-tools button {
     min-width: 0;
-    padding: 7px 12px;
+    padding: 7px var(--spacing-row);
   }
 
   .reflection-panel .reflection-choice {
     text-align: left;
-    background: white;
-    padding: 14px;
+    background: var(--color-surface);
+    padding: var(--spacing-control-x);
     overflow-wrap: anywhere;
   }
 
   .reflection-choice[aria-pressed=true] {
-    border-color: #647953;
-    background: #eff1e9;
+    border-color: var(--color-focus);
+    background: var(--color-selection);
   }
 
   .reflection-panel h2 {
-    font: 26px/1.2 Georgia,serif;
-    letter-spacing: -.035em;
+    font: var(--text-panel)/1.2 var(--font-heading);
+    letter-spacing: var(--tracking-heading);
   }
 
   .reflection-list {
@@ -58,9 +58,9 @@
   }
 
   .reflection-list details {
-    background: white;
-    border: 1px solid #deded7;
-    border-radius: 10px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-card);
   }
 
   .reflection-card {
@@ -68,7 +68,7 @@
   }
 
   .reflection-card + .reflection-card {
-    margin-top: 10px;
+    margin-top: var(--spacing-control);
   }
 
   .reflection-card:has(.insert-reflection) summary {
@@ -85,7 +85,7 @@
 
   .reflection-panel button {
     min-width: 0;
-    padding: 8px 12px;
+    padding: var(--spacing-compact) var(--spacing-row);
   }
 
   .reflection-card .insert-reflection {
@@ -95,7 +95,7 @@
     width: 32px;
     height: 32px;
     padding: 0;
-    background: white;
+    background: var(--color-surface);
   }
   /* The surrounding editable paragraph can still supply proofing underlines. */
   .takeaway-editor mark::spelling-error,
@@ -109,7 +109,7 @@
   }
 
   .reflection-symbol .mark {
-    font-size: 11px;
+    font-size: var(--text-micro);
     margin-right: 4px;
   }
 
@@ -118,7 +118,7 @@
   }
 
   .takeaway-editor mark:focus,.takeaway-editor mark:focus-within {
-    outline: 2px solid #647953;
+    outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
 
@@ -128,18 +128,18 @@
   }
 
   .reflection-list details[open] {
-    border-color: #939b87;
+    border-color: var(--color-card-open);
   }
 
   .reflection-list summary {
     display: grid;
     grid-template-columns: 60px minmax(0,1fr);
-    gap: 12px;
+    gap: var(--spacing-row);
     padding: 15px;
     align-items: center;
     cursor: pointer;
     list-style: none;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
   }
 
   .reflection-list summary::-webkit-details-marker {
@@ -147,7 +147,7 @@
   }
 
   .reflection-list summary:hover,.reflection-list details[open] summary {
-    background: #eff1e9;
+    background: var(--color-selection);
   }
 
   .reflection-excerpt {
@@ -160,12 +160,12 @@
 
   .name-concept {
     display: block;
-    margin-top: 8px;
-    padding: 5px 10px;
-    background: white;
-    border-color: #b9c5af;
-    color: #425438;
-    font-size: 12px;
+    margin-top: var(--spacing-compact);
+    padding: 5px var(--spacing-control);
+    background: var(--color-surface);
+    border-color: var(--color-concept-border);
+    color: var(--color-concept);
+    font-size: var(--text-small);
     font-weight: 600;
     cursor: pointer;
   }
@@ -179,8 +179,8 @@
   }
 
   .reflection-list dt {
-    font-size: 12px;
-    color: #686961;
+    font-size: var(--text-small);
+    color: var(--color-muted-foreground);
     margin-bottom: 5px;
   }
 
@@ -189,7 +189,7 @@
   }
 
   .reflection-list dd + dt {
-    margin-top: 16px;
+    margin-top: var(--spacing-section);
   }
 
   .reflection-previews {
@@ -200,9 +200,9 @@
   .reflection-previews > span {
     flex: none;
     width: 48px;
-    border: 2px solid white;
-    border-radius: 7px;
-    box-shadow: 0 1px 4px #25262025;
+    border: 2px solid var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-preview);
   }
 
   .reflection-previews > span + span {
@@ -218,7 +218,7 @@
   .reflection-previews .placeholder {
     font-size: 10px;
     opacity: 1;
-    color: #686961;
+    color: var(--color-muted-foreground);
     overflow: hidden;
   }
 
@@ -232,19 +232,19 @@
     z-index: 50;
     width: min(390px,calc(100vw - 24px));
     overflow: auto;
-    background: white;
-    border: 1px solid #deded7;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 8px 32px #29252424;
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-popup);
+    padding: var(--spacing-section);
+    box-shadow: var(--shadow-phrase-popup);
   }
 
   .phrase-popup .reflection-panel {
-    gap: 10px;
+    gap: var(--spacing-control);
   }
 
   .phrase-popup .reflection-panel h2 {
-    font-size: 20px;
+    font-size: var(--text-subheading);
   }
 
   .phrase-popup .reflection-list {
@@ -266,7 +266,7 @@
 
   .takeaway-writing {
     order: -1;
-    gap: 12px;
+    gap: var(--spacing-row);
   }
 
   .reflection-panel h2 {
@@ -274,7 +274,7 @@
   }
 
   .reflection-panel > div:first-child {
-    gap: 8px;
+    gap: var(--spacing-compact);
   }
 
   .reflection-panel > div:first-child span {
@@ -330,9 +330,9 @@
   pointer-events: none;
   width: 3px;
   transform: translateX(-50%);
-  background: #18734b;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px white;
+  background: var(--color-caret);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-caret);
 }
 
 .takeaway-drop-caret::before,.takeaway-drop-caret::after {
@@ -343,7 +343,7 @@
   height: 7px;
   border-radius: 50%;
   background: inherit;
-  box-shadow: 0 0 0 1px white;
+  box-shadow: var(--shadow-caret);
 }
 
 .takeaway-drop-caret::before {

@@ -132,9 +132,9 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
     <SortPins pins={pins} hidden={step !== 0} groups={pinGroups}
       onContinue={next => { setPinGroups(next); go('categories') }} />
     {step !== 0 && <>
-      <div data-slot="practice-progress" className="mt-6 h-1 bg-stone-200" role="progressbar" aria-label="Reflection progress"
+      <div data-slot="practice-progress" className="mt-6 h-1 bg-step-divider" role="progressbar" aria-label="Reflection progress"
         aria-valuenow={step + 1} aria-valuemin={0} aria-valuemax={sections.length}>
-        <div className="h-full bg-stone-800" style={{ width: (step + 1) / sections.length * 100 + '%' }} />
+        <div className="h-full bg-progress" style={{ width: (step + 1) / sections.length * 100 + '%' }} />
       </div>
       {step === 1 ? <PrioritizeGroups groups={pinGroups} pins={pins} onToggleGroupPriority={toggleId} /> :
         step <= 2 ? <PrioritizePins reflectionState={reflectionState} onTogglePinPriority={toggle} /> :
@@ -148,7 +148,7 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
                   src={entry.pin.image_url} leaving={false} draft={entry.draft}
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
           </div> : <TakeawayFields draft={draft} binder={binder} onEdit={setDraft} />}
-      <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+      <div className="flex items-center justify-between gap-3 border-t border-step-divider pt-6">
         <Button data-slot="practice-back" size="lg" variant="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</Button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>
         {index < path.length - 1 ? <Button data-slot="practice-next" size="lg" disabled={blocked} onClick={() => go(nextScreen)}>

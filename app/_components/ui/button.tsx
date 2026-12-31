@@ -10,18 +10,18 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/app/_lib/utils'
 
 export const buttonVariants = cva(
-  'cursor-pointer rounded-md border text-sm leading-[1.4] enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-55 ' +
+  'cursor-pointer rounded-md border text-sm leading-body enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-55 ' +
   '[&>[data-icon=only]]:mx-auto [&>[data-icon=only]]:size-4 [&>[data-icon=only]]:pointer-events-none',
   {
     variants: {
       size: {
-        default: 'px-3.5 py-2.5',
+        default: 'px-control-x py-control',
         lg: 'min-w-[90px] px-5 py-3',
       },
       variant: {
         default: 'border-transparent bg-primary text-primary-foreground',
         secondary: 'border-border bg-transparent',
-        choice: 'min-w-0 border-border bg-transparent text-left wrap-anywhere aria-pressed:border-[#343c2d] aria-pressed:bg-selection aria-pressed:inset-ring aria-pressed:inset-ring-[#343c2d]',
+        choice: 'min-w-0 border-border bg-transparent text-left wrap-anywhere aria-pressed:border-choice-border aria-pressed:bg-selection aria-pressed:inset-ring aria-pressed:inset-ring-choice-border',
         destructive: 'border-border bg-transparent text-destructive',
       },
     },

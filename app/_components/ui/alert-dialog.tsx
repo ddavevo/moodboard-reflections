@@ -18,9 +18,9 @@ export const AlertDialogAction = Primitive.Action
 export function AlertDialogContent({ className, ...props }: ComponentProps<typeof Primitive.Content>) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay data-slot="alert-dialog-overlay" className="fixed inset-0 grid place-items-center overflow-y-auto bg-black/30 py-4">
+      <Primitive.Overlay data-slot="alert-dialog-overlay" className="fixed inset-0 grid place-items-center overflow-y-auto bg-overlay py-4">
         <Primitive.Content data-slot="alert-dialog-content"
-          className={cn('grid w-[92vw] max-w-md gap-4 rounded-xl bg-background p-6 shadow-xl', className)}
+          className={cn('grid w-[92vw] max-w-md gap-4 rounded-xl bg-background p-6 shadow-(--shadow-dialog)', className)}
           {...props} />
       </Primitive.Overlay>
     </Primitive.Portal>

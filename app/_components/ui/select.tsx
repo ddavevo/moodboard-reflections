@@ -29,7 +29,7 @@ export function SelectContent({ children, className, ...props }: ComponentProps<
   return (
     <Primitive.Portal>
       <Primitive.Content data-slot="select-content" position="popper" sideOffset={4} collisionPadding={8}
-        className={cn('max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-lg border border-border bg-white shadow-lg', className)}
+        className={cn('max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-lg border border-border bg-surface shadow-(--shadow-menu)', className)}
         {...props}>
         <Primitive.Viewport className="p-1">{children}</Primitive.Viewport>
       </Primitive.Content>

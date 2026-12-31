@@ -1,42 +1,190 @@
 @import "tailwindcss";
 
-@theme {
-  --color-selection: #eff1e9;
+/* Emit tokens used by feature stylesheets as well as Tailwind utilities. */
+@theme static {
+  /* Page, text and controls */
   --color-background: #fcfbf8;
   --color-foreground: #252620;
   --color-muted-foreground: #686961;
+  --color-surface: white;
   --color-primary: #282b24;
   --color-primary-foreground: white;
-  --color-border: #d9dad2;
-  --color-answer: #cfcec6;
   --color-destructive: var(--color-red-800);
+  --color-border: #d9dad2;
+  --color-divider: #deded7;
+  --color-answer: #cfcec6;
+  --color-selection: #eff1e9;
+  --color-choice-border: #343c2d;
+  --color-focus: #647953;
+  --color-preview: #f0efe9;
+  --color-overlay: rgb(0 0 0 / 30%);
+  --color-caption: var(--color-stone-600);
+  --color-subtle: var(--color-stone-500);
+  --color-field-text: var(--color-stone-900);
+  --color-field-border: var(--color-stone-300);
+  --color-step-divider: var(--color-stone-200);
+  --color-progress: var(--color-stone-800);
+
+  /* Weekly board, binder and writing */
+  --color-week-switcher: #eeede8;
+  --color-week-link: #575950;
+  --color-binder-active: #e7e9de;
+  --color-phrase: #e5ebdc;
+  --color-caret: #18734b;
+  --color-concept: #425438;
+  --color-concept-border: #b9c5af;
+  --color-card-open: #939b87;
+  --color-summary-focus: #465936;
+  --color-summary-placeholder: #585950;
+
+  /* Sorting workspace */
+  --color-workspace: #f8f7f2;
+  --color-workspace-text: #24271f;
+  --color-workspace-muted: #696960;
+  --color-workspace-surface: #fffefa;
+  --color-workspace-border: #d9d9cf;
+  --color-workspace-hover: #e6e5dc;
+  --color-workspace-active: #26392f;
+  --color-workspace-tabs: #eae9e1;
+  --color-grid: #eeede7;
+  --color-canvas: #efeee8;
+  --color-canvas-dot: #d2d1cb;
+  --color-pin-outline: #c74d27;
+  --color-pin-check: #bd431c;
+  --color-marquee: #dd622421;
+  --color-insertion: #bf451d;
+  --color-filmstrip: #f2f1ea;
+  --color-workspace-dialog: #faf9f4;
+  --color-workspace-overlay: #23262188;
+  --color-group-menu: #25352d;
+  --color-menu-divider: #ffffff29;
+  --color-menu-icon: #192920;
+  --color-menu-icon-surface: #f5f5ee;
+  --color-add-hover: #bde9c5;
+  --color-add-text: #12331a;
+  --color-remove-hover: #ffd1c0;
+  --color-remove-text: #631c0d;
+  --color-remove-group: #ae2722;
+  --color-remove-group-hover: #911d18;
+  --color-drop-target: #d1e8d9;
+  --color-drop-text: #24382c;
+
+  /* Filmstrip and group actions */
+  --color-tab-text: #222;
+  --color-lane-border: #ddd;
+  --color-drop-outline: #88897a;
+  --color-drop-hover: #d9e6cc;
+  --color-footer-border: #dddcd4;
+  --color-remove-pin: #ac3619;
+  --color-rail-border: #dadbd2;
+  --color-filmstrip-border: #deded4;
+  --color-rename-border: #ccc;
+  --color-rename-placeholder: #474a40;
+  --color-filmstrip-tool: #444b41;
+  --color-filmstrip-hover: #e1e2d9;
+  --color-drop-label: #646c60;
+  --color-drop-border: #acaea4;
+  --color-active-group-text: #20251d;
+  --color-membership-text: #282e27;
+  --color-membership-outline: #333;
+  --color-group-actions-text: #454b42;
+  --color-remove-group-text: #242820;
+
+  /* Type families, sizes and rhythm */
+  --font-body: Arial, sans-serif;
+  --font-heading: Georgia, serif;
+  --text-micro: 11px;
+  --text-small: 12px;
+  --text-note: 13px;
+  --text-body: 14px;
+  --text-detail: 15px;
+  --text-header: 16px;
+  --text-section: 17px;
+  --text-pin-label: 19px;
+  --text-subheading: 20px;
+  --text-panel: 26px;
+  --text-page-title: clamp(29px,3.5vw,52px);
+  --text-workspace-title: clamp(25px,2.6vw,42px);
+  --text-group-title: clamp(40px,6vw,76px);
+  --text-pin-title: clamp(36px,4vw,54px);
+  --text-reflection-title: clamp(34px,4vw,52px);
+  --text-writing-title: clamp(30px,3.5vw,46px);
+  --text-summary: clamp(24px,2.2vw,36px);
+  --text-concept-title: clamp(26px,2.6vw,36px);
+  --text-preview-title: clamp(20px,2vw,30px);
+  --tracking-title: -.04em;
+  --tracking-heading: -.035em;
+  --tracking-header: -.03em;
+  --leading-body: 1.4;
+  --leading-reading: 1.55;
+  --leading-preview: 1.18;
+
+  /* Spacing. Numeric Tailwind utilities use the same base unit. */
+  --spacing: 0.25rem;
+  --spacing-tight: calc(var(--spacing) * 1.5);
+  --spacing-compact: calc(var(--spacing) * 2);
+  --spacing-control: calc(var(--spacing) * 2.5);
+  --spacing-row: calc(var(--spacing) * 3);
+  --spacing-section: calc(var(--spacing) * 4);
+  --spacing-control-x: calc(var(--spacing) * 3.5);
+  --spacing-binder: clamp(20px,3vw,48px);
+  --spacing-writing: clamp(28px,4vw,72px);
+  --spacing-summary: clamp(32px,5vw,84px);
+
+  /* Corners */
+  --radius-xs: 2px;
+  --radius-pin: 3px;
+  --radius-tag: 5px;
+  --radius-field: 6px;
   --radius-md: 7px;
+  --radius-lg: 8px;
+  --radius-card: 10px;
+  --radius-xl: 12px;
+  --radius-popup: 14px;
+  --radius-dialog: 16px;
+
+  /* Elevation and outlines */
+  --shadow-chip: 0 1px 3px #0002;
+  --shadow-control: 0 1px 4px #0002;
+  --shadow-pin: 0 2px 6px #2222;
+  --shadow-pin-action: 0 1px 4px #0004;
+  --shadow-preview: 0 1px 4px #25262025;
+  --shadow-toolbar: 0 2px 12px #24271f26;
+  --shadow-filter: 0 4px 16px #24271f33;
+  --shadow-group-menu: 0 4px 16px #0002;
+  --shadow-drag: 0 4px 12px #0004;
+  --shadow-phrase-popup: 0 8px 32px #29252424;
+  --shadow-phrase: inset 0 0 0 1px #29252466;
+  --shadow-workspace-active: inset 0 0 0 1px var(--color-workspace-active);
+  --shadow-caret: 0 0 0 1px var(--color-surface);
+  --shadow-menu: var(--shadow-lg);
+  --shadow-dialog: var(--shadow-xl);
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font: 14px/1.4 Arial,sans-serif;
+  font: var(--text-body)/var(--leading-body) var(--font-body);
 }
 
 @layer base {
   h1 {
-    font-family: Georgia, serif;
-    letter-spacing: -.04em;
-    font-size: clamp(29px,3.5vw,52px);
+    font-family: var(--font-heading);
+    letter-spacing: var(--tracking-title);
+    font-size: var(--text-page-title);
     line-height: 1.1;
   }
 
   p {
     color: var(--color-muted-foreground);
-    font-size: 13px;
+    font-size: var(--text-note);
   }
 }
 /* Linked phrases share a visual treatment in the editor, drag preview and summary. */
 .summary-takeaway mark, .takeaway-editor mark, .reflection-drag-preview {
-  background: #e5ebdc;
+  background: var(--color-phrase);
   color: inherit;
-  border-radius: 5px;
+  border-radius: var(--radius-tag);
   padding: 2px 4px;
   box-decoration-break: clone;
 }
@@ -46,8 +194,8 @@ body {
 }
 
 .summary-takeaway mark[data-has-group], .takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {
-  background: white;
-  box-shadow: inset 0 0 0 1px #29252466;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-phrase);
 }
 
 .summary-takeaway mark .mark, .takeaway-editor mark .mark, .reflection-drag-preview .mark {

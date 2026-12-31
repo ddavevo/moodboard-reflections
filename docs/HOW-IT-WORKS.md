@@ -6,6 +6,23 @@ Start with one question. **When I type a takeaway, where does the text go?** Fol
 
 [WeeklyBoard](../app/_components/weekly-board/weekly-board.tsx) sits beside its saved week picker, pin import and data backup controls. [PinPreview](../app/_components/pin-preview.tsx) is shared by the board and reflection steps. Follow the numbered files in the [component reference](COMPONENTS.md) for each step. The [group symbol](../app/reflection/_components/mark.tsx) is shared across steps.
 
+## Change the theme
+
+Edit the `@theme static` block at the top of [app/style.css](../app/style.css). The same value works in JSX and feature CSS. For example, `bg-surface` and `background: var(--color-surface)` read the same token. Static emission keeps tokens available in separately imported stylesheets.
+
+| To change | Look for |
+| --- | --- |
+| Page and panel colors | `--color-background`, `--color-surface`, `--color-foreground` |
+| Buttons and choices | `--color-primary`, `--color-selection`, `--color-choice-border` |
+| Canvas and pin selection | `--color-canvas`, `--color-canvas-dot`, `--color-pin-outline` |
+| Fonts and titles | `--font-body`, `--font-heading`, `--text-page-title`, `--text-writing-title` |
+| Default field and button padding | `--spacing-control-x` and `--spacing-control` |
+| Corners and shadows | `--radius-md`, `--radius-card`, `--shadow-dialog`, `--shadow-menu` |
+
+Dialog and menu shadows use `shadow-(--shadow-dialog)` and `shadow-(--shadow-menu)` so you can change them live in DevTools.
+
+Changing `--spacing` scales numeric Tailwind sizes as well as gaps. Use a more specific token to adjust one control. Canvas coordinates, hit targets and responsive breakpoints remain local. Group symbol colors live in [icons.ts](../app/reflection/_lib/sorting/icons.ts) so sorting, priority choices and linked phrases share the same palette.
+
 ## Find a style
 
 Inspect the element in Chrome and copy its `data-slot` value. Search for the value alone in your editor so the search also finds elements created with TypeScript. For example, `editor-phrase` finds `block.dataset.slot` inside the writing editor. Change the element’s layout in its JSX or the matching feature stylesheet. Chrome’s Styles panel shows which rule wins.

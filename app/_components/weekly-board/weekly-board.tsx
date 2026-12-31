@@ -67,10 +67,10 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   return (
     <main data-slot="weekly-board" data-completed={completed || undefined} className={cn(styles.board, 'mx-auto max-w-[1600px] px-[5vw] pb-20')}>
 
-      <header data-slot="weekly-header" className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] flex-wrap items-center justify-between gap-4 py-7">
+      <header data-slot="weekly-header" className="flex border-b border-divider text-header tracking-header flex-wrap items-center justify-between gap-4 py-7">
         <strong>
           Moodboard Reflections
-          {!completed && <span className="ml-3 font-normal text-stone-500">Board</span>}
+          {!completed && <span className="ml-3 font-normal text-subtle">Board</span>}
         </strong>
 
         <div className="flex flex-wrap gap-3">

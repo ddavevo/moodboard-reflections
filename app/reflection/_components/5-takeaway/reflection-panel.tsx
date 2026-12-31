@@ -83,7 +83,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
     <h2>{mention ? 'Mention a reflection' : 'Link reflections'}</h2>
     {!mention && <p className="line-clamp-2 wrap-anywhere">“{picker.text}”</p>}
     <Input data-slot="picker-search" autoFocus type="search" aria-label="Search reflections" placeholder="Search reflections"
-      className="bg-white" value={query} onChange={event => setQuery(event.target.value)}
+      className="bg-surface" value={query} onChange={event => setQuery(event.target.value)}
       onKeyDown={event => {
         if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
         event.preventDefault()
@@ -106,7 +106,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
             else setSelected(checked ? selected.filter(reflection => reflectionKey(reflection) !== key)
               : [...selected, item.reflection])
           }}>
-          <span className="block text-xs text-stone-600"><GroupMarks groups={item.groups} />{item.reflection.kind === 'pin' ? 'Pin' : 'Group'} · {item.context}</span>
+          <span className="block text-xs text-caption"><GroupMarks groups={item.groups} />{item.reflection.kind === 'pin' ? 'Pin' : 'Group'} · {item.context}</span>
           <strong>{checked && '✓ '}{item.wording}</strong>
           {item.answers[0][1] !== item.wording && <span className="block text-sm">{item.answers[0][1]}</span>}
         </Button>
@@ -236,14 +236,14 @@ export function ReflectionPanel({
     return <aside data-slot="reflection-panel" className="reflection-panel" aria-label={activePhrase ? 'Linked reflections' : 'Your reflections'}>
       <div className="flex items-center justify-between">
         <h2>{activePhrase ? 'Supporting reflections' : 'Your reflections'}</h2>
-        <span className="text-stone-600" aria-live="polite">{reflections.length} {reflections.length === 1 ? 'reflection' : 'reflections'}</span>
+        <span className="text-caption" aria-live="polite">{reflections.length} {reflections.length === 1 ? 'reflection' : 'reflections'}</span>
       </div>
       {activePhrase ? <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>Close</Button>
         {!readOnly && <Button type="button" variant="secondary" disabled={busy} onClick={onEditLink}>Edit link</Button>}
         {!readOnly && <Button type="button" disabled={busy} onClick={onUnlink}>Unlink</Button>}
       </div> : <Input data-slot="reflection-search" type="search" aria-label="Search reflections" placeholder="Search reflections"
-        className="w-full bg-white" value={query} onChange={event => setQuery(event.target.value)}
+        className="w-full bg-surface" value={query} onChange={event => setQuery(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />}
       <div data-slot="reflection-list" className="reflection-list">
         {!reflections.length && <p>{activePhrase ? 'The linked reflection is unavailable.' : search ? 'No matching reflections. Try another search.' : 'No reflections this week.'}</p>}
@@ -276,7 +276,7 @@ export function ReflectionPanel({
                   </span>)}
                 </span>
                 <span>
-                  <span className="block text-xs text-stone-600"><GroupMarks groups={groups} />{group ? 'Group' : 'Pin'} · {context}</span>
+                  <span className="block text-xs text-caption"><GroupMarks groups={groups} />{group ? 'Group' : 'Pin'} · {context}</span>
                   {name && <strong className="mt-1 block">{name}</strong>}
                   <span data-slot="reflection-excerpt" className="reflection-excerpt">{answers[0][1]}</span>
                   {!activePhrase && !readOnly && !name && <Button
@@ -289,9 +289,9 @@ export function ReflectionPanel({
                     }}>+ Name concept</Button>}
                 </span>
               </summary>
-              {!activePhrase && !readOnly && <label className="block px-4 pt-4 text-xs text-stone-600">
+              {!activePhrase && !readOnly && <label className="block px-4 pt-4 text-xs text-caption">
                 Concept name (optional)
-                <Input data-slot="concept-name" className="mt-1 block w-full bg-white text-stone-900" autoComplete="off"
+                <Input data-slot="concept-name" className="mt-1 block w-full bg-surface text-field-text" autoComplete="off"
                   value={name} disabled={busy} placeholder="Name this concept"
                   onFocus={() => setEditingKey(key)}
                   onBlur={() => setEditingKey(null)}

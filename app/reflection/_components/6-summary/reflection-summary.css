@@ -2,8 +2,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
   align-items: start;
-  gap: clamp(32px,5vw,84px);
-  border-top: 1px solid #deded7;
+  gap: var(--spacing-summary);
+  border-top: 1px solid var(--color-divider);
   padding-top: 28px;
   overflow-wrap: anywhere;
 }
@@ -16,14 +16,14 @@
     overflow: auto;
     padding: 4px;
     margin: -4px;
-    font: clamp(24px,2.2vw,36px)/1.4 Georgia,serif;
+    font: var(--text-summary)/var(--leading-body) var(--font-heading);
     letter-spacing: -.025em;
   }
 
   .summary-takeaway h2 {
     margin-bottom: 20px;
-    color: #686961;
-    font: 600 11px/1.5 Arial,sans-serif;
+    color: var(--color-muted-foreground);
+    font: 600 var(--text-micro)/1.5 var(--font-body);
     letter-spacing: .12em;
     text-transform: uppercase;
   }
@@ -32,25 +32,25 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--spacing-row);
     margin-bottom: 20px;
   }
 
   .summary-controls > span {
-    font-size: 12px;
-    color: #686961;
+    font-size: var(--text-small);
+    color: var(--color-muted-foreground);
     letter-spacing: .08em;
     text-transform: uppercase;
   }
 
   .summary-controls > button {
-    padding: 8px 12px;
+    padding: var(--spacing-compact) var(--spacing-row);
   }
 
   .summary-pins {
     display: grid;
     grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 22px 14px;
+    gap: 22px var(--spacing-control-x);
   }
 
   .summary-pins button {
@@ -59,18 +59,18 @@
     text-align: left;
     border: 0;
     padding: 0;
-    font-size: 13px;
+    font-size: var(--text-note);
   }
 
   .summary-pins img,.summary-pins .placeholder {
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
   }
 
   .summary-pins .placeholder {
     opacity: 1;
-    color: #585950;
+    color: var(--color-summary-placeholder);
     text-align: center;
     overflow: hidden;
   }
@@ -81,7 +81,7 @@
 
   .summary-group + .summary-group {
     margin-top: 32px;
-    border-top: 1px solid #deded7;
+    border-top: 1px solid var(--color-divider);
     padding-top: 20px;
   }
 
@@ -89,12 +89,12 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    font-size: 17px;
+    font-size: var(--text-section);
     font-weight: 500;
   }
 
   .summary-group h3 {
-    margin-bottom: 14px;
+    margin-bottom: var(--spacing-control-x);
   }
 
   .summary-group h3 button {
@@ -105,40 +105,40 @@
   }
 
   .summary-group small {
-    color: #686961;
-    font-size: 13px;
+    color: var(--color-muted-foreground);
+    font-size: var(--text-note);
   }
 
   .summary-rows {
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: var(--text-header);
+    line-height: var(--leading-reading);
   }
 
   .summary-rows :is(h3,h4) {
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 14px;
+    font-size: var(--text-body);
     font-weight: 600;
   }
 
   .summary-rows .mark {
-    font-size: 13px;
+    font-size: var(--text-note);
   }
 
   .summary-collective {
-    padding: 8px 0 24px;
+    padding: var(--spacing-compact) 0 24px;
   }
 
   .summary-collective + .summary-collective,.summary-rows section + section {
-    border-top: 1px solid #deded7;
+    border-top: 1px solid var(--color-divider);
     padding-top: 24px;
   }
 
   .summary-concept {
-    font: clamp(26px,2.6vw,36px)/1.12 Georgia,serif;
-    letter-spacing: -.035em;
-    margin-top: 10px;
+    font: var(--text-concept-title)/1.12 var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+    margin-top: var(--spacing-control);
   }
 
   .summary-row .summary-concept {
@@ -150,20 +150,20 @@
     grid-template-columns: minmax(0, 38%) minmax(0,1fr);
     align-items: start;
     gap: clamp(16px,2vw,32px);
-    border-top: 1px solid #deded7;
+    border-top: 1px solid var(--color-divider);
     padding: 24px 0;
   }
 
   .summary-row :is(img,.placeholder) {
     aspect-ratio: 1;
     object-fit: contain;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
   }
 
   .summary-row .placeholder {
     opacity: 1;
-    color: #686961;
-    font-size: 20px;
+    color: var(--color-muted-foreground);
+    font-size: var(--text-subheading);
   }
 
   .summary-row figure:has(.placeholder) + div .summary-title {
@@ -179,12 +179,12 @@
     width: 100%;
     padding: 0;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     cursor: zoom-in;
   }
 
   .summary-row .enlarge-pin:focus-visible {
-    outline: 2px solid #647953;
+    outline: 2px solid var(--color-focus);
     outline-offset: 4px;
   }
 
@@ -192,12 +192,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--spacing-section);
     margin-bottom: 20px;
   }
 
   .summary-closeup-controls h3 {
-    font-size: 17px;
+    font-size: var(--text-section);
     font-weight: 600;
   }
 
@@ -209,21 +209,21 @@
     width: 100%;
     height: min(72dvh,900px);
     object-fit: contain;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
   }
 
   .summary-row a,.summary-closeup a {
     display: inline-block;
-    margin-top: 8px;
-    color: #686961;
-    font-size: 13px;
+    margin-top: var(--spacing-compact);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-note);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
   .summary-rows dt {
-    font-size: 13px;
-    color: #686961;
+    font-size: var(--text-note);
+    color: var(--color-muted-foreground);
     margin: 16px 0 4px;
   }
 
@@ -232,16 +232,16 @@
   }
 
   .summary-takeaway mark {
-    line-height: 1.55;
+    line-height: var(--leading-reading);
   }
 
   & :is(button,a):focus-visible {
-    outline: 2px solid #465936;
+    outline: 2px solid var(--color-summary-focus);
     outline-offset: 3px;
   }
 
   .summary-takeaway mark:is(:hover,:focus-visible,[aria-pressed=true]) {
-    outline: 2px solid #647953;
+    outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
 
@@ -255,7 +255,7 @@
   }
 
   .summary-pins [data-highlighted=true] :is(img,.placeholder) {
-    outline: 2px solid #647953;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
 
@@ -274,7 +274,7 @@
   }
 
   .summary-takeaway h2 {
-    margin-bottom: 12px;
+    margin-bottom: var(--spacing-row);
   }
 
   .summary-takeaway {
@@ -291,12 +291,12 @@
 @media (max-width: 540px) {
   .summary-pins {
     grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 18px 10px;
+    gap: 18px var(--spacing-control);
   }
 
   .summary-row {
     grid-template-columns: minmax(0,1fr);
-    gap: 14px;
+    gap: var(--spacing-control-x);
   }
 
   .summary-row :is(img,.placeholder) {
@@ -304,7 +304,7 @@
   }
 
   .summary-controls {
-    gap: 6px;
+    gap: var(--spacing-tight);
   }
 }
 

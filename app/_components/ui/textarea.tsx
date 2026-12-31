@@ -11,7 +11,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
     <textarea
       data-slot="textarea"
       className={cn(
-        "block w-full resize-y rounded-[6px] border border-answer bg-white p-2.5 disabled:cursor-not-allowed",
+        "block w-full resize-y rounded-field border border-answer bg-surface p-2.5 disabled:cursor-not-allowed",
         className
       )}
       {...props}

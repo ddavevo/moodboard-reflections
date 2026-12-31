@@ -12,7 +12,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "min-w-0 rounded-md border border-border bg-transparent px-3.5 py-2.5 text-sm leading-[1.4] disabled:cursor-not-allowed",
+        "min-w-0 rounded-md border border-border bg-transparent px-control-x py-control text-sm leading-body disabled:cursor-not-allowed",
         className
       )}
       {...props}

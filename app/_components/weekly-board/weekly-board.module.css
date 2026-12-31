@@ -22,7 +22,7 @@
 }
 
 .board[data-completed] > header {
-  padding-block: 16px;
+  padding-block: var(--spacing-section);
 }
 
 .board[data-completed] .heading {
@@ -39,25 +39,25 @@
   gap: 3px;
   padding: 4px;
   margin-left: auto;
-  background: #eeede8;
+  background: var(--color-week-switcher);
   border-radius: 9px;
 }
 
 .views a {
-  padding: 8px 17px;
-  color: #575950;
-  border-radius: 6px;
+  padding: var(--spacing-compact) 17px;
+  color: var(--color-week-link);
+  border-radius: var(--radius-field);
 }
 
 .views a[aria-current] {
-  background: white;
-  color: #252620;
-  box-shadow: 0 1px 3px #0002;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-chip);
 }
 
 @media (max-width:800px) {
   .board[data-completed] .heading {
-    gap: 14px 8px;
+    gap: var(--spacing-control-x) var(--spacing-compact);
     padding-block: 18px;
   }
 
@@ -67,7 +67,7 @@
 
   .board[data-completed] .navigation {
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--spacing-compact);
   }
 
   .views {
@@ -75,20 +75,20 @@
   }
 
   .views a {
-    padding: 8px 12px;
+    padding: var(--spacing-compact) var(--spacing-row);
   }
 }
 
 @media (max-width:400px) {
   .board[data-completed] > header {
-    font-size: 14px;
-    gap: 6px;
-    padding-block: 12px;
+    font-size: var(--text-body);
+    gap: var(--spacing-tight);
+    padding-block: var(--spacing-row);
   }
 
   .board[data-completed] > header > div > button,
   .board[data-completed] .heading [data-slot="browse-weeks"] {
-    font-size: 13px;
+    font-size: var(--text-note);
     padding: 9px;
   }
 

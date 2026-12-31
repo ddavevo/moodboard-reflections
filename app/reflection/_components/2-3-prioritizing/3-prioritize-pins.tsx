@@ -41,9 +41,9 @@ export function PrioritizePins({ reflectionState, onTogglePinPriority, readOnly 
   const heading = currentGroup
     ? `Choose ${count} ${prioritizationLimit === 1 ? 'pin' : 'pins'} from ${currentGroup.name}`
     : prioritizationLimit === 1 ? 'Choose one group' : `Choose ${count} groups`
-  return <section data-slot="prioritize-pins" className="narrow my-auto py-10 [&_.placeholder]:text-[19px]">
+  return <section data-slot="prioritize-pins" className="narrow my-auto py-10 [&_.placeholder]:text-pin-label">
     <p>{currentGroup ? `Step 3 of 5 · Group ${currentGroupIndex+1} of ${prioritizedGroups.length}` : 'Step 2 of 5'}</p>
-    <h1 data-slot="pin-priority-title" className="my-3 text-[clamp(36px,4vw,54px)] text-balance wrap-anywhere">{prioritizationLimit ? heading : 'Sort at least one pin outside Miscellaneous'}</h1>
+    <h1 data-slot="pin-priority-title" className="my-3 text-pin-title text-balance wrap-anywhere">{prioritizationLimit ? heading : 'Sort at least one pin outside Miscellaneous'}</h1>
     {!prioritizationLimit ? <p>Go back and assign a pin to a new or existing group to continue.</p> : readOnly ? null :
       <p>{currentGroup ? 'Prioritize the pins you want to reflect on.' : 'Miscellaneous and empty groups are excluded.'} Select again to undo.</p>}
     <form data-slot="pin-priority-options" action={onTogglePinPriority} className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">

@@ -18,10 +18,10 @@ export const DialogDescription = Primitive.Description
 export function DialogContent({ className, ...props }: ComponentProps<typeof Primitive.Content>) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay data-slot="dialog-overlay" className="fixed inset-0 grid place-items-center overflow-y-auto bg-black/30 py-4">
+      <Primitive.Overlay data-slot="dialog-overlay" className="fixed inset-0 grid place-items-center overflow-y-auto bg-overlay py-4">
         <Primitive.Content
           data-slot="dialog-content"
-          className={cn('w-[92vw] max-w-md rounded-xl bg-background p-6 text-foreground shadow-xl', className)}
+          className={cn('w-[92vw] max-w-md rounded-xl bg-background p-6 text-foreground shadow-(--shadow-dialog)', className)}
           {...props}
         />
       </Primitive.Overlay>

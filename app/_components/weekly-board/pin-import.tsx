@@ -29,7 +29,7 @@ import { useFormStatus } from 'react-dom'
 function ImportButton() {
   const {pending} = useFormStatus()
   return (
-    <Button data-slot="import-week" variant="secondary" className="border-0 px-0 py-0.5 text-[13px] underline underline-offset-[3px]" disabled={pending}>
+    <Button data-slot="import-week" variant="secondary" className="border-0 px-0 py-0.5 text-note underline underline-offset-[3px]" disabled={pending}>
       {pending ? 'Importing…' : 'Import week'}
     </Button>
   );
@@ -41,7 +41,7 @@ export function PinImport({check, save}: {check: ()=> Promise<string>, save: ()=
   return (
     <div data-slot="pin-import" className="pin-import flex flex-wrap items-center gap-3">
       <form action={run}>
-        <Button data-slot="check-new-pins" variant="secondary" className="border-0 px-0 py-0.5 text-[13px] underline underline-offset-[3px]" disabled={pending}>
+        <Button data-slot="check-new-pins" variant="secondary" className="border-0 px-0 py-0.5 text-note underline underline-offset-[3px]" disabled={pending}>
           {pending ? 'Checking…' : 'Check for new pins'}
         </Button>
       </form>

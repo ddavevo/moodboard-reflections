@@ -445,7 +445,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     <div data-slot="takeaway-editor" ref={editorRef} id="answer" role="textbox" aria-labelledby="takeaway-prompt"
       aria-multiline="true" aria-required="true" aria-readonly={readOnly} aria-disabled={busy}
       contentEditable={busy || readOnly ? false : 'plaintext-only'} tabIndex={busy ? -1 : 0}
-      className="takeaway-editor w-full flex-1 rounded-lg border border-stone-300 bg-white p-5 text-lg"
+      className="takeaway-editor w-full flex-1 rounded-lg border border-field-border bg-surface p-5 text-lg"
       onSelect={rememberCaret} onKeyUp={rememberCaret} onMouseUp={rememberCaret}
       onDragStart={event => {
         const block = blockAt(event.target)

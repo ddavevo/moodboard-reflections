@@ -17,7 +17,7 @@ export function PopoverContent({
 }: ComponentProps<typeof Primitive.Content> & { inline?: boolean }) {
   const content = (
     <Primitive.Content data-slot="popover-content" sideOffset={8} collisionPadding={8}
-      className={cn('max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-xl border border-border bg-white p-4 shadow-lg', className)}
+      className={cn('max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-xl border border-border bg-surface p-4 shadow-(--shadow-menu)', className)}
       {...props} />
   )
   return inline ? content : <Primitive.Portal>{content}</Primitive.Portal>

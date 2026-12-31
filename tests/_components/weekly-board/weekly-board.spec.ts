@@ -43,3 +43,28 @@ test('backup confirmations default to Cancel and discard pending actions', async
   await expect(prompt).toHaveCount(0)
   await expect(page.getByRole('dialog', {name: 'Data & backup'})).toBeVisible()
 })
+
+test('theme changes reach shared controls and portaled dialogs', async ({page}) => {
+  await page.goto(origin + '/?week=2024-01-01')
+  const open = page.getByRole('button', {name: 'Data & backup'})
+  await expect(open).toBeVisible()
+  await page.addStyleTag({content: `
+    :root {
+      --color-border: rgb(30, 60, 90);
+      --spacing-control-x: 17px;
+      --radius-md: 11px;
+      --text-header: 19px;
+      --shadow-menu: 0 3px 4px rgb(70, 80, 90);
+      --shadow-dialog: 0 2px 6px rgb(20, 40, 60);
+    }
+  `})
+  await expect(open).toHaveCSS('border-top-color', 'rgb(30, 60, 90)')
+  await expect(open).toHaveCSS('padding-left', '17px')
+  await expect(open).toHaveCSS('border-radius', '11px')
+  await expect(page.locator('[data-slot="weekly-header"]')).toHaveCSS('font-size', '19px')
+  await open.click()
+  await expect(page.getByRole('dialog')).toHaveCSS('box-shadow', /rgb\(20, 40, 60\)/)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', {name: 'Browse weeks'}).click()
+  await expect(page.locator('[data-slot="week-browser"]')).toHaveCSS('box-shadow', /rgb\(70, 80, 90\)/)
+})

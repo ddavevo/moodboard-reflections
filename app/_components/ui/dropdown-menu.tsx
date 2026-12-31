@@ -17,7 +17,7 @@ export function DropdownMenuContent({ className, ...props }: ComponentProps<type
   return (
     <Primitive.Portal>
       <Primitive.Content data-slot="dropdown-menu-content" sideOffset={6} collisionPadding={6}
-        className={cn('w-48 rounded-xl border border-border bg-background p-1 shadow-lg', className)}
+        className={cn('w-48 rounded-xl border border-border bg-background p-1 shadow-(--shadow-menu)', className)}
         {...props} />
     </Primitive.Portal>
   )

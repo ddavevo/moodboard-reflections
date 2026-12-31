@@ -10,6 +10,8 @@ Search for the name after `<` in the JSX. Each row lists incoming props, then wh
 
 Use the [slot lookup table](HOW-IT-WORKS.md#find-a-style) for the weekly board and numbered steps. A feature can supply a descriptive `data-slot` to a shared control. For example, `zoom-in` identifies a Button in SortPins. Repeated pins share `moodboard-pin` and have different `data-pin` indexes.
 
+The [theme guide](HOW-IT-WORKS.md#change-the-theme) lists the tokens used by shared controls and feature CSS. [cn](../app/_lib/utils.ts) merges caller utilities with component defaults, including named sizes, spacing and shadows.
+
 ## Pages and shared controls
 
 Icon-only buttons render Lucide icons directly. Button centers and sizes children marked `data-icon="only"`. The caller supplies the accessible name with `aria-label`.
