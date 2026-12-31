@@ -21,7 +21,7 @@
 import { useEffect, useState } from 'react'
 import { getTakeawayDraft, type Group, type TakeawayDraft } from '../../../_lib/history'
 import { getGroupPrioritiesAndReflections, type getReflectionState } from '../../../_lib/store'
-import { WeeklyBoard, type WeeklyBoardProps } from '../../../_components/weekly-board'
+import { WeeklyBoard, type WeeklyBoardProps } from '../../../_components/weekly-board/weekly-board'
 
 type Simulation = Pick<ReturnType<typeof getReflectionState>, 'pins'> & {
   weekLabel: string

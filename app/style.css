@@ -1,296 +1,101 @@
 @import "tailwindcss";
+
 @theme {
-    --color-selection: #eff1e9;
-    --color-background: #fcfbf8;
-    --color-foreground: #252620;
-    --color-muted-foreground: #686961;
-    --color-primary: #282b24;
-    --color-primary-foreground: white;
-    --color-border: #d9dad2;
-    --color-answer: #cfcec6;
-    --color-destructive: var(--color-red-800);
-    --radius-md: 7px;
+  --color-selection: #eff1e9;
+  --color-background: #fcfbf8;
+  --color-foreground: #252620;
+  --color-muted-foreground: #686961;
+  --color-primary: #282b24;
+  --color-primary-foreground: white;
+  --color-border: #d9dad2;
+  --color-answer: #cfcec6;
+  --color-destructive: var(--color-red-800);
+  --radius-md: 7px;
 }
 
 body {
-    background:var(--color-background);
-    color:var(--color-foreground);
-    font:14px/1.4 Arial,sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font: 14px/1.4 Arial,sans-serif;
 }
 
-header {
-    border-bottom:1px solid #deded7;
-    font-size:16px;
-    letter-spacing:-.03em;
-}
-
-h1, .placeholder {
+@layer base {
+  h1 {
     font-family: Georgia, serif;
-    letter-spacing:-.04em;
-}
-
-h1 {
+    letter-spacing: -.04em;
     font-size: clamp(29px,3.5vw,52px);
     line-height: 1.1;
+  }
+
+  p {
+    color: var(--color-muted-foreground);
+    font-size: 13px;
+  }
+}
+/* Linked phrases share a visual treatment in the editor, drag preview and summary. */
+.summary-takeaway mark, .takeaway-editor mark, .reflection-drag-preview {
+  background: #e5ebdc;
+  color: inherit;
+  border-radius: 5px;
+  padding: 2px 4px;
+  box-decoration-break: clone;
 }
 
-p { 
-    color:var(--color-muted-foreground);
-    font-size:13px; 
+.summary-takeaway mark, .takeaway-editor mark {
+  cursor: pointer;
 }
 
-.week-navigation a {
-    border: 1px solid #d9dad2;
-    border-radius: 7px;
-    padding: 10px 14px;
-    font-size: 14px;
-    cursor: pointer;
+.summary-takeaway mark[data-has-group], .takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {
+  background: white;
+  box-shadow: inset 0 0 0 1px #29252466;
 }
 
-.week-navigation a,.week-navigation button {border-radius:50%;width:32px;height:32px;display:grid;place-items:center;padding:0}
-.week-navigation a svg {width:16px;height:16px}
-.week-navigation a:hover {opacity:.7}
-img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;background:#f0efe9;border-radius:6px}
-.placeholder {display:grid;place-items:center;padding:10%;font-size:clamp(20px,2vw,30px);line-height:1.18;overflow-wrap:anywhere}
-.reflection h1 {font-size:clamp(40px,6vw,76px);text-wrap:balance}
-.reflection button:where(:not([role=radio], [data-slot=toggle-group-item])) {min-width:90px;padding:12px 20px}
-.reflection .narrow h1 {font-size:clamp(36px,4vw,54px);overflow-wrap:anywhere}
-.reflection .narrow button {min-width:0;text-align:left;padding:14px;overflow-wrap:anywhere}
-.narrow button[aria-pressed=true] {border-color:#343c2d;box-shadow:inset 0 0 0 1px #343c2d;background:#eff1e9}
-.narrow .placeholder {font-size:19px}
-.reflection .annotation h1 {font-size:clamp(34px,4vw,52px);overflow-wrap:anywhere}
-.annotation img {max-height:43dvh}
-.annotation input {accent-color:#282b24}
-.reflection-summary {
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) minmax(0, 1.8fr);
-  align-items:start;
-  gap:clamp(32px,5vw,84px);
-  border-top:1px solid #deded7;
-  padding-top:28px;
-  overflow-wrap:anywhere;
+.summary-takeaway mark .mark, .takeaway-editor mark .mark, .reflection-drag-preview .mark {
+  font-size: .72em;
+  margin-right: 4px;
 }
-.summary-takeaway {
-  position:sticky;
-  top:28px;
-  max-height:calc(100dvh - 56px);
-  overflow:auto;
-  padding:4px;
-  margin:-4px;
-  font:clamp(24px,2.2vw,36px)/1.4 Georgia,serif;
-  letter-spacing:-.025em;
-}
-.summary-takeaway h2 {
-  margin-bottom:20px;
-  color:#686961;
-  font:600 11px/1.5 Arial,sans-serif;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-}
-.summary-controls {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-.summary-controls > span {font-size:12px;color:#686961;letter-spacing:.08em;text-transform:uppercase}
-.summary-controls > button {padding:8px 12px}
-.summary-pins {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
-.summary-pins button {display:block;width:100%;text-align:left;border:0;padding:0;font-size:13px}
-.summary-pins img,.summary-pins .placeholder {aspect-ratio:1;object-fit:cover;border-radius:10px}
-.summary-pins .placeholder {opacity:1;color:#585950;text-align:center;overflow:hidden}
-.summary-pins button:has(.placeholder) span {display:none}
-.summary-group + .summary-group {margin-top:32px;border-top:1px solid #deded7;padding-top:20px}
-.summary-group h3,.summary-group h3 button {display:flex;align-items:center;gap:9px;font-size:17px;font-weight:500}
-.summary-group h3 {margin-bottom:14px}
-.summary-group h3 button {min-height:36px;border:0;padding:4px 0;text-align:left}
-.summary-group small {color:#686961;font-size:13px}
-@media (max-width: 800px) {
-  .reflection-summary {grid-template-columns:minmax(0,1fr);gap:24px}
-  .summary-takeaway {position:static;max-height:none;overflow:visible}
-  .summary-controls > button {margin-left:auto}
-}
-@media (max-width: 540px) {
-  .summary-pins {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
-}
-.summary-rows {font-size:16px;line-height:1.55}
-.summary-rows :is(h3,h4) {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
-.summary-rows .mark {font-size:13px}
-.summary-collective {padding:8px 0 24px}
-.summary-collective + .summary-collective,.summary-rows section + section {border-top:1px solid #deded7;padding-top:24px}
-.summary-concept {font:clamp(26px,2.6vw,36px)/1.12 Georgia,serif;letter-spacing:-.035em;margin-top:10px}
-.summary-row .summary-concept {font-size:24px}
-.summary-row {display:grid;grid-template-columns:minmax(0, 38%) minmax(0,1fr);align-items:start;gap:clamp(16px,2vw,32px);border-top:1px solid #deded7;padding:24px 0}
-.summary-row :is(img,.placeholder) {aspect-ratio:1;object-fit:contain;border-radius:10px}
-.summary-row .placeholder {opacity:1;color:#686961;font-size:20px}
-.summary-row figure:has(.placeholder) + div .summary-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.summary-row .enlarge-pin {display:block;width:100%;padding:0;border:0;border-radius:10px;cursor:zoom-in}
-.summary-row .enlarge-pin:focus-visible {outline:2px solid #647953;outline-offset:4px}
-.summary-closeup-controls {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
-.summary-closeup-controls h3 {font-size:17px;font-weight:600}
-.summary-closeup-controls button {flex:none}
-.summary-closeup :is(img,.placeholder) {width:100%;height:min(72dvh,900px);object-fit:contain;border-radius:10px}
-.summary-row a,.summary-closeup a {display:inline-block;margin-top:8px;color:#686961;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.summary-rows dt {font-size:13px;color:#686961;margin:16px 0 4px}
-.summary-rows dd {white-space:pre-wrap}
-@media (max-width:540px) {
-  .summary-row {grid-template-columns:minmax(0,1fr);gap:14px}
-  .summary-row :is(img,.placeholder) {aspect-ratio:1.5}
-  .summary-controls {gap:6px}
-}
-
-/* Step 5 keeps the prompt in place while the reflections scroll. */
-.takeaway-fields {display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:clamp(28px,4vw,72px)}
-.takeaway-writing,.reflection-panel {display:flex;flex-direction:column;min-width:0;gap:16px}
-.takeaway-fields h1 {font-size:clamp(30px,3.5vw,46px)}
-.takeaway-editor {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:16rem;max-height:max(16rem,calc(100dvh - 450px));overflow:auto;cursor:text}
-.summary-takeaway mark, .takeaway-editor mark, .reflection-drag-preview {background:#e5ebdc;color:inherit;border-radius:5px;padding:2px 4px;box-decoration-break:clone}
-.takeaway-tools button {min-width:0;padding:7px 12px}
-.reflection-panel .reflection-choice {text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
-.reflection-choice[aria-pressed=true] {border-color:#647953;background:#eff1e9}
-.reflection-panel h2 {font:26px/1.2 Georgia,serif;letter-spacing:-.035em}
-.reflection-list {overflow-y:auto;max-height:max(280px,calc(100dvh - 360px));padding:2px;overflow-wrap:anywhere}
-.reflection-list details {background:white;border:1px solid #deded7;border-radius:10px}
-.reflection-card {position:relative}
-.reflection-card + .reflection-card {margin-top:10px}
-.reflection-card:has(.insert-reflection) summary {padding-right:52px}
-.reflection-drag-preview {position:fixed;top:0;left:-100vw;pointer-events:none;max-width:min(260px,80vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reflection-card summary[draggable=true] {cursor:grab}
-.reflection-card summary img {pointer-events:none}
-.reflection-panel button {min-width:0;padding:8px 12px}
-.reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;background:white}
-.summary-takeaway mark, .takeaway-editor mark {cursor:pointer}
-.summary-takeaway mark {line-height:1.55}
-.reflection-summary :is(button,a):focus-visible {outline:2px solid #465936;outline-offset:3px}
-.summary-takeaway mark:is(:hover,:focus-visible,[aria-pressed=true]) {outline:2px solid #647953;outline-offset:1px}
-.summary-takeaway mark[aria-pressed=true] {text-decoration:underline;text-underline-offset:.15em}
-.summary-pins [data-highlighted=false] {opacity:.28}
-.summary-pins [data-highlighted=true] :is(img,.placeholder) {outline:2px solid #647953;outline-offset:3px}
-@media (prefers-reduced-motion:no-preference) {
-  .summary-pins li {transition:opacity .15s}
-}
-/* The surrounding editable paragraph can still supply proofing underlines. */
-.takeaway-editor mark::spelling-error,
-.takeaway-editor mark span::spelling-error {text-decoration:none}
-.takeaway-editor mark::grammar-error,
-.takeaway-editor mark span::grammar-error {text-decoration:none}
-.summary-takeaway mark[data-has-group], .takeaway-editor mark[data-has-group], .reflection-drag-preview[data-has-group] {background:white;box-shadow:inset 0 0 0 1px #29252466}
-.summary-takeaway mark .mark, .takeaway-editor mark .mark, .reflection-drag-preview .mark {font-size:.72em;margin-right:4px}
-.reflection-symbol .mark {font-size:11px;margin-right:4px}
-.reflection-symbol:last-of-type .mark {margin-right:6px}
-.takeaway-editor mark:focus,.takeaway-editor mark:focus-within {outline:2px solid #647953;outline-offset:1px}
-.takeaway-editor mark span {outline:none;cursor:text}
-.reflection-list details[open] {border-color:#939b87}
-.reflection-list summary {display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:15px;align-items:center;cursor:pointer;list-style:none;border-radius:10px}
-.reflection-list summary::-webkit-details-marker {display:none}
-.reflection-list summary:hover,.reflection-list details[open] summary {background:#eff1e9}
-.reflection-excerpt {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:5px}
-.name-concept {display:block;margin-top:8px;padding:5px 10px;background:white;border-color:#b9c5af;color:#425438;font-size:12px;font-weight:600;cursor:pointer}
-.reflection-list details[open] .name-concept,.reflection-list details[open] .reflection-excerpt {display:none}
-.reflection-list dl {padding:15px}
-.reflection-list dt {font-size:12px;color:#686961;margin-bottom:5px}
-.reflection-list dd {white-space:pre-wrap}
-.reflection-list dd + dt {margin-top:16px}
-.reflection-previews {display:flex;justify-content:center}
-.reflection-previews > span {flex:none;width:48px;border:2px solid white;border-radius:7px;box-shadow:0 1px 4px #25262025}
-.reflection-previews > span + span {margin-left:-40px;transform:rotate(6deg)}
-.reflection-previews img,.reflection-previews .placeholder {aspect-ratio:1;object-fit:cover}
-.reflection-previews .placeholder {font-size:10px;opacity:1;color:#686961;overflow:hidden}
-@media (max-width:760px) {
-  .takeaway-fields {display:flex;flex-direction:column;gap:22px}
-  .reflection-list {max-height:30dvh}
-  .takeaway-writing {order:-1;gap:12px}
-  .reflection-panel h2 {font-size:22px}
-  .reflection-panel > div:first-child {gap:8px}
-  .reflection-panel > div:first-child span {white-space:nowrap}
-  .takeaway-editor {min-height:12rem}
-  .reflection-card .insert-reflection {width:38px;height:38px;right:7px}
-  .takeaway-tools button {min-height:42px}
-}
-main[data-completed] > header {padding-block:16px}
-main[data-completed] .week-heading {padding-block:26px;align-items:center}
-main[data-completed] .week-heading > [data-slot="browse-weeks"] {margin-left:0}
-.week-views {display:inline-flex;gap:3px;padding:4px;margin-left:auto;background:#eeede8;border-radius:9px}
-.week-views a {padding:8px 17px;color:#575950;border-radius:6px}
-.week-views a[aria-current] {background:white;color:#252620;box-shadow:0 1px 3px #0002}
-
-@media (max-width:800px) {
-  main[data-completed] .week-heading {gap:14px 8px;padding-block:18px}
-  main[data-completed] .week-heading > div:first-child {width:100%}
-  main[data-completed] .week-navigation {justify-content:space-between;gap:8px}
-  .week-views {margin-left:0}
-  .week-views a {padding:8px 12px}
-  .reflection-summary {padding-top:20px;gap:20px}
-  .summary-takeaway h2 {margin-bottom:12px}
-}
-@media (max-width:400px) {
-  main[data-completed] > header {font-size:14px;gap:6px;padding-block:12px}
-  main[data-completed] > header > div > button,
-  main[data-completed] .week-heading [data-slot="browse-weeks"] {font-size:13px;padding:9px}
-  .week-views a {padding-inline:9px}
-  .summary-takeaway {font-size:22px}
-}
-.pin-import button {border:0;padding:2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-
 /* Shared group symbols in sorting, the binder, the takeaway and the completed summary. */
 :is(#visual-sorting, .binder, .takeaway-fields, .reflection-drag-preview, .reflection-summary) {
-.mark{display:inline-block;flex:none;width:1em;height:1em;background:var(--tone);vertical-align:middle;pointer-events:none}
-.f0{border-radius:15%}
-.f1{clip-path:polygon(50% 0,100% 97%,0 97%)}
-.f2{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.f3{border-radius:50%}
-.f4{clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
-.f5{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
-.f6{clip-path:polygon(50% 0,64% 33%,100% 36%,72% 61%,81% 98%,50% 77%,19% 98%,28% 61%,0 36%,36% 33%)}
-.f7{border-radius:100% 100% 0 0;transform:scaleY(.78)}
-}
-/* Step 4 keeps the reference, individual answers and group editor side by side. */
-.binder-layout {display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
-.binder {position:sticky;top:16px;max-height:90dvh;overflow:auto;border-right:1px solid #deded7;padding-right:14px}
-.binder section {margin-bottom:22px}
-.reflection .binder button {display:grid;width:100%;grid-template-columns:32px minmax(0,1fr) 14px;align-items:center;gap:9px;padding:5px 7px;text-align:left;border:0}
-.binder button[aria-current] {background:#e7e9de}
-.binder img,.binder svg {width:32px;height:32px;object-fit:cover}
-.binder svg {padding:5px;background:#f0efe9;border-radius:5px}
-.binder button span:first-child {text-align:center}
-.comparison {display:grid;grid-template-columns:58% minmax(0,1fr);gap:4%;align-items:start;overflow-wrap:anywhere}
-.comparison > section {scrollbar-width:none}
-.comparison > section::-webkit-scrollbar {display:none}
-.comparison fieldset {position:sticky;top:20px}
-.comparison article {display:grid;grid-template-columns:46% minmax(0,1fr);gap:16px 5%;align-items:start;border-top:1px solid #deded7;padding:20px 0}
-.comparison dt {color:#686961;font-size:13px}
-.comparison dd {white-space:pre-wrap;margin:4px 0 16px;font-size:15px}
-.reflection .comparison button {width:100%;min-width:0;padding:0;border:0}
-.comparison .col-span-full img {max-height:75dvh}
-/* Let the answer fields set the row height, even when a reference expands. */
-@media(min-width:851px){
-  .comparison > fieldset > label:has(textarea[rows="6"]) {display:grid;grid-template-rows:2.8em auto}
-  .pin-reference :is(img,.placeholder) {max-height:min(35dvh,300px);width:100%;padding-block:0}
-  .comparison > section {contain:size;align-self:stretch;overflow:auto;overscroll-behavior:contain}
-}
-@media(min-width:1051px){
-  .binder-layout:has(.comparison) > .binder {contain:size;align-self:stretch;position:static}
-}
-@media(max-width:1050px){
-  .binder-layout {grid-template-columns:minmax(0,1fr)}
-  .binder {position:static;max-height:150px;border:1px solid #deded7;border-radius:7px;padding:10px}
-}
-@media(max-width:850px){
-  .comparison {display:block}
-  .comparison section {max-height:42dvh;overflow:auto;border-bottom:1px solid #deded7;margin-bottom:16px}
-  .comparison fieldset {position:static}
-  .comparison textarea {height:110px}
-}
+  .mark {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    background: var(--tone);
+    vertical-align: middle;
+    pointer-events: none;
+  }
 
-.takeaway-editor mark[draggable=true] {cursor:grab;user-select:none}
-.phrase-popup {position:fixed;z-index:50;width:min(390px,calc(100vw - 24px));overflow:auto;background:white;border:1px solid #deded7;border-radius:14px;padding:16px;box-shadow:0 8px 32px #29252424}
-.phrase-popup .reflection-panel {gap:10px}
-.phrase-popup .reflection-panel h2 {font-size:20px}
-.phrase-popup .reflection-list {max-height:none;overflow:visible}
+  .f0 {
+    border-radius: 15%;
+  }
 
-/* Paint the typing caret outside the non-editable phrase without adding text. */
-.takeaway-editor:focus[data-end-caret] {position:relative;caret-color:transparent}
-.takeaway-editor:focus[data-end-caret] mark:last-of-type::after {content:"";position:absolute;margin-left:5px;margin-top:.18em;height:1.25em;border-left:1px solid currentColor;pointer-events:none;animation:blink-caret 1s step-end infinite}
-@keyframes blink-caret {50% {visibility:hidden}}
-@media (prefers-reduced-motion:reduce) {
-  .takeaway-editor:focus[data-end-caret] mark:last-of-type::after {animation:none}
+  .f1 {
+    clip-path: polygon(50% 0,100% 97%,0 97%);
+  }
+
+  .f2 {
+    clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+  }
+
+  .f3 {
+    border-radius: 50%;
+  }
+
+  .f4 {
+    clip-path: polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
+  }
+
+  .f5 {
+    clip-path: polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);
+  }
+
+  .f6 {
+    clip-path: polygon(50% 0,64% 33%,100% 36%,72% 61%,81% 98%,50% 77%,19% 98%,28% 61%,0 36%,36% 33%);
+  }
+
+  .f7 {
+    border-radius: 100% 100% 0 0;
+    transform: scaleY(.78);
+  }
 }
-.takeaway-drop-caret {position:fixed;z-index:60;pointer-events:none;width:3px;transform:translateX(-50%);background:#18734b;border-radius:2px;box-shadow:0 0 0 1px white}
-.takeaway-drop-caret::before,.takeaway-drop-caret::after {content:"";position:absolute;left:-2px;width:7px;height:7px;border-radius:50%;background:inherit;box-shadow:0 0 0 1px white}
-.takeaway-drop-caret::before {top:-3px}
-.takeaway-drop-caret::after {bottom:-3px}

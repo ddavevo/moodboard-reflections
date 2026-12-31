@@ -14,7 +14,7 @@ Paths are relative to `tests/`. Each row lists candidates. Choose only the cases
 
 | Behavior | Test files |
 | --- | --- |
-| Week navigation across years and completed Board or Summary choice | `_components/weekly-board.spec.ts`, `e2e/completed-week-navigation.spec.ts` |
+| Week navigation across years and completed Board or Summary choice | `_components/weekly-board/weekly-board.spec.ts`, `e2e/completed-week-navigation.spec.ts` |
 | Canvas gestures, group actions, Grid movement and deselection | `reflection/_components/sorting/workspace/1-sort-pins.spec.ts`, `reflection/_components/sorting/selection.spec.ts`, `reflection/_lib/sorting/selection.test.ts` |
 | Priority requirements and a shared pin across two groups, including storage retry | `_lib/selection.test.ts`, `e2e/reflection-simulation.spec.ts` |
 | Binder navigation, shared answers and group drafts | `e2e/reflection-binder.spec.ts`, `reflection/_lib/actions.test.ts` |

@@ -14,7 +14,7 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 
 | Component | Props and source | What happens here |
 | --- | --- | --- |
-| [Button](../app/_components/ui/button.tsx) | Native button props, optional `variant`, `className` and `data-slot` | Forwards refs, events and form attributes. Defaults to `variant="default"`. No local state or saves. |
+| [Button](../app/_components/ui/button.tsx) | Native button props, optional `variant`, `size`, `className` and `data-slot` | Forwards refs, events and form attributes. Use `size="lg"` for roomy step controls and `variant="choice"` for pressable priority choices. No local state or saves. |
 | [Input](../app/_components/ui/input.tsx) | Native input props and ref | Renders the date picker, group names, concept names and reflection searches. Callers keep their own values and event handlers. |
 | [Textarea](../app/_components/ui/textarea.tsx) | Native textarea props and ref | Renders pin and group answers. Callers set row counts, required fields and edit callbacks. |
 | [Tooltip](../app/_components/ui/tooltip.tsx) | `label` and a focusable child | Radix shows the sorting hint on hover or keyboard focus. TooltipProvider sets the hover delay. |
@@ -32,7 +32,7 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `currentWeek`, binds `weekStart` to check, save and startReflection, and passes shared `props` to WeeklyBoard or SimulationBoard. |
 | [Reflection](../app/reflection/page.tsx) | `searchParams` with `week`, `review`, `simulation` | Live `currentWeek` feeds `getReflectionState`. `status` displays save feedback. Refs hold `flushRef` (start delayed save), `pending` (latest write promise) and `retry` (repeat operation). Renders the active step or redirects completed weeks to Summary. A review link for an incomplete week returns to Board. |
 
-### [WeeklyBoard](../app/_components/weekly-board.tsx)
+### [WeeklyBoard](../app/_components/weekly-board/weekly-board.tsx)
 
 Home or SimulationBoard supplies these props. `WeeklyBoardProps` covers the first five. `{...props}` passes each field by name.
 

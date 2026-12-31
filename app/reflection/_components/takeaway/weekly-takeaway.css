@@ -1,0 +1,366 @@
+/* Step 5 keeps the prompt in place while the reflections scroll. */
+.takeaway-fields {
+  display: grid;
+  grid-template-columns: minmax(310px,32%) minmax(0,1fr);
+  gap: clamp(28px,4vw,72px);
+}
+
+:where(.takeaway-fields) {
+  .takeaway-writing,.reflection-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  & h1 {
+    text-wrap: balance;
+    font-size: clamp(30px,3.5vw,46px);
+  }
+
+  .takeaway-editor {
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 16rem;
+    max-height: max(16rem,calc(100dvh - 450px));
+    overflow: auto;
+    cursor: text;
+  }
+
+  .takeaway-tools button {
+    min-width: 0;
+    padding: 7px 12px;
+  }
+
+  .reflection-panel .reflection-choice {
+    text-align: left;
+    background: white;
+    padding: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .reflection-choice[aria-pressed=true] {
+    border-color: #647953;
+    background: #eff1e9;
+  }
+
+  .reflection-panel h2 {
+    font: 26px/1.2 Georgia,serif;
+    letter-spacing: -.035em;
+  }
+
+  .reflection-list {
+    overflow-y: auto;
+    max-height: max(280px,calc(100dvh - 360px));
+    padding: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .reflection-list details {
+    background: white;
+    border: 1px solid #deded7;
+    border-radius: 10px;
+  }
+
+  .reflection-card {
+    position: relative;
+  }
+
+  .reflection-card + .reflection-card {
+    margin-top: 10px;
+  }
+
+  .reflection-card:has(.insert-reflection) summary {
+    padding-right: 52px;
+  }
+
+  .reflection-card summary[draggable=true] {
+    cursor: grab;
+  }
+
+  .reflection-card summary img {
+    pointer-events: none;
+  }
+
+  .reflection-panel button {
+    min-width: 0;
+    padding: 8px 12px;
+  }
+
+  .reflection-card .insert-reflection {
+    position: absolute;
+    top: 15px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: white;
+  }
+  /* The surrounding editable paragraph can still supply proofing underlines. */
+  .takeaway-editor mark::spelling-error,
+  .takeaway-editor mark span::spelling-error {
+    text-decoration: none;
+  }
+
+  .takeaway-editor mark::grammar-error,
+  .takeaway-editor mark span::grammar-error {
+    text-decoration: none;
+  }
+
+  .reflection-symbol .mark {
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  .reflection-symbol:last-of-type .mark {
+    margin-right: 6px;
+  }
+
+  .takeaway-editor mark:focus,.takeaway-editor mark:focus-within {
+    outline: 2px solid #647953;
+    outline-offset: 1px;
+  }
+
+  .takeaway-editor mark span {
+    outline: none;
+    cursor: text;
+  }
+
+  .reflection-list details[open] {
+    border-color: #939b87;
+  }
+
+  .reflection-list summary {
+    display: grid;
+    grid-template-columns: 60px minmax(0,1fr);
+    gap: 12px;
+    padding: 15px;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+    border-radius: 10px;
+  }
+
+  .reflection-list summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .reflection-list summary:hover,.reflection-list details[open] summary {
+    background: #eff1e9;
+  }
+
+  .reflection-excerpt {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+
+  .name-concept {
+    display: block;
+    margin-top: 8px;
+    padding: 5px 10px;
+    background: white;
+    border-color: #b9c5af;
+    color: #425438;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reflection-list details[open] .name-concept,.reflection-list details[open] .reflection-excerpt {
+    display: none;
+  }
+
+  .reflection-list dl {
+    padding: 15px;
+  }
+
+  .reflection-list dt {
+    font-size: 12px;
+    color: #686961;
+    margin-bottom: 5px;
+  }
+
+  .reflection-list dd {
+    white-space: pre-wrap;
+  }
+
+  .reflection-list dd + dt {
+    margin-top: 16px;
+  }
+
+  .reflection-previews {
+    display: flex;
+    justify-content: center;
+  }
+
+  .reflection-previews > span {
+    flex: none;
+    width: 48px;
+    border: 2px solid white;
+    border-radius: 7px;
+    box-shadow: 0 1px 4px #25262025;
+  }
+
+  .reflection-previews > span + span {
+    margin-left: -40px;
+    transform: rotate(6deg);
+  }
+
+  .reflection-previews img,.reflection-previews .placeholder {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .reflection-previews .placeholder {
+    font-size: 10px;
+    opacity: 1;
+    color: #686961;
+    overflow: hidden;
+  }
+
+  .takeaway-editor mark[draggable=true] {
+    cursor: grab;
+    user-select: none;
+  }
+
+  .phrase-popup {
+    position: fixed;
+    z-index: 50;
+    width: min(390px,calc(100vw - 24px));
+    overflow: auto;
+    background: white;
+    border: 1px solid #deded7;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 8px 32px #29252424;
+  }
+
+  .phrase-popup .reflection-panel {
+    gap: 10px;
+  }
+
+  .phrase-popup .reflection-panel h2 {
+    font-size: 20px;
+  }
+
+  .phrase-popup .reflection-list {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width:760px) {
+  .takeaway-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .reflection-list {
+    max-height: 30dvh;
+  }
+
+  .takeaway-writing {
+    order: -1;
+    gap: 12px;
+  }
+
+  .reflection-panel h2 {
+    font-size: 22px;
+  }
+
+  .reflection-panel > div:first-child {
+    gap: 8px;
+  }
+
+  .reflection-panel > div:first-child span {
+    white-space: nowrap;
+  }
+
+  .takeaway-editor {
+    min-height: 12rem;
+  }
+
+  .reflection-card .insert-reflection {
+    width: 38px;
+    height: 38px;
+    right: 7px;
+  }
+
+  .takeaway-tools button {
+    min-height: 42px;
+  }
+}
+/* Paint the typing caret outside the non-editable phrase without adding text. */
+.takeaway-editor:focus[data-end-caret] {
+  position: relative;
+  caret-color: transparent;
+}
+
+.takeaway-editor:focus[data-end-caret] mark:last-of-type::after {
+  content: "";
+  position: absolute;
+  margin-left: 5px;
+  margin-top: .18em;
+  height: 1.25em;
+  border-left: 1px solid currentColor;
+  pointer-events: none;
+  animation: blink-caret 1s step-end infinite;
+}
+
+@keyframes blink-caret {
+  50% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .takeaway-editor:focus[data-end-caret] mark:last-of-type::after {
+    animation: none;
+  }
+}
+
+.takeaway-drop-caret {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #18734b;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px white;
+}
+
+.takeaway-drop-caret::before,.takeaway-drop-caret::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 1px white;
+}
+
+.takeaway-drop-caret::before {
+  top: -3px;
+}
+
+.takeaway-drop-caret::after {
+  bottom: -3px;
+}
+/* Drag previews are attached to the document body. */
+.reflection-drag-preview {
+  position: fixed;
+  top: 0;
+  left: -100vw;
+  pointer-events: none;
+  max-width: min(260px,80vw);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -107,14 +107,14 @@ export default function Reflection(
   const feedback =
     <span role="status">{status}
       {status.startsWith('Save failed') &&
-        <Button type="button" onClick={() => retry.current?.()}>
+        <Button size="lg" type="button" onClick={() => retry.current?.()}>
           Retry
         </Button>}
     </span>
 
   if (currentScreen === 'sort') return (
     <main className="reflection flex h-dvh flex-col">
-      <header className="flex items-center justify-between gap-4 px-4 py-3">
+      <header className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] items-center justify-between gap-4 px-4 py-3">
         <div>
           <strong>
             Moodboard Reflections
@@ -124,7 +124,7 @@ export default function Reflection(
 
         <div className="flex items-center gap-4">
           {feedback}
-          <Button variant="secondary" onClick={exit}> Exit </Button>
+          <Button size="lg" variant="secondary" onClick={exit}> Exit </Button>
         </div>
       </header>
 
@@ -154,8 +154,8 @@ export default function Reflection(
         {currentScreen === 'takeaway'
           ? <TakeawayExit />
           : destination
-            ? <Button variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
-            : <Button variant="secondary" onClick={exit}> Exit </Button>}
+            ? <Button size="lg" variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
+            : <Button size="lg" variant="secondary" onClick={exit}> Exit </Button>}
       </div>
 
       <div role="progressbar" aria-label="Reflection progress" aria-valuenow={index + 1}
@@ -181,11 +181,11 @@ export default function Reflection(
               : <PrioritizePins onTogglePinPriority={data => track(() => togglePriority(weekStart, currentScreen, data))} reflectionState={reflectionState} />}
 
             <form action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-              <Button variant="secondary" name="direction" value="back"> Back </Button>
+              <Button size="lg" variant="secondary" name="direction" value="back"> Back </Button>
               <p aria-live="polite" className="text-center">
                 {prioritizedItems.length} of {prioritizationLimit} prioritized · {feedback}
               </p>
-              <Button disabled={blocked} name="direction" value="next"> Next </Button>
+              <Button size="lg" disabled={blocked} name="direction" value="next"> Next </Button>
             </form>
           </>}
     </main>

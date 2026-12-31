@@ -20,19 +20,21 @@
  * Used by:
  * - Home and SimulationBoard
  */
+import styles from './weekly-board.module.css'
+import { cn } from '@/app/_lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Input } from '@/app/_components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
 import { Notification } from '@/app/_components/ui/notification'
 import { Button } from '@/app/_components/ui/button'
-import { getBoardPins } from '../_lib/board-pins'
-import { DataBackup } from './data-backup'
-import { ReflectionSummary } from '../reflection/_components/6-reflection-summary'
-import { SavedWeeks } from './saved-weeks'
-import { PinPreview } from './pin-preview'
+import { getBoardPins } from '../../_lib/board-pins'
+import { DataBackup } from '../data-backup'
+import { ReflectionSummary } from '../../reflection/_components/6-reflection-summary'
+import { SavedWeeks } from '../saved-weeks'
+import { PinPreview } from '../pin-preview'
 import type { ComponentProps, ReactNode } from 'react'
-import type { getActivePins, getReflectionState } from '../_lib/store'
-import { monday, shift } from '../_lib/week'
+import type { getActivePins, getReflectionState } from '../../_lib/store'
+import { monday, shift } from '../../_lib/week'
 
 export type WeeklyBoardProps = {
   weekStart: string,
@@ -63,9 +65,9 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   const simulationQuery = simulation ? '&simulation=true' : ''
 
   return (
-    <main data-completed={completed || undefined} className="mx-auto max-w-[1600px] px-[5vw] pb-20">
+    <main data-completed={completed || undefined} className={cn(styles.board, 'mx-auto max-w-[1600px] px-[5vw] pb-20')}>
 
-      <header className="flex flex-wrap items-center justify-between gap-4 py-7">
+      <header className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] flex-wrap items-center justify-between gap-4 py-7">
         <strong>
           Moodboard Reflections
           {!completed && <span className="ml-3 font-normal text-stone-500">Board</span>}
@@ -77,9 +79,9 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
         </div>
       </header>
 
-      <section className="week-heading flex flex-wrap items-end justify-between gap-5 pt-12 pb-8">
+      <section className={cn(styles.heading, 'flex flex-wrap items-end justify-between gap-5 pt-12 pb-8')}>
         <div>
-          <nav className="week-navigation flex items-center gap-4">
+          <nav className={cn(styles.navigation, 'flex items-center gap-4')}>
             <h1>{weekLabel}</h1>
             <div className="flex gap-2">
               <a aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}><ChevronLeft data-icon="only" aria-hidden="true" /></a>
@@ -98,7 +100,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
         </div>
 
         {completed &&
-          <div className="week-views" role="group" aria-label="Week view">
+          <div className={styles.views} role="group" aria-label="Week view">
             <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=board'}>Board</a>
             <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
           </div>}

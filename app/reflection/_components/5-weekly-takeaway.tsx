@@ -29,6 +29,7 @@
  */
 'use client'
 
+import './takeaway/weekly-takeaway.css'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveWeeklyTakeaway, navigateReflection, completeReflection } from '../_lib/actions'
@@ -42,7 +43,7 @@ import { steps } from '../_lib/steps'
 export function TakeawayExit() {
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
-  return <Button variant="secondary" form="takeaway" value="exit" disabled={!ready} formNoValidate>Exit</Button>
+  return <Button size="lg" variant="secondary" form="takeaway" value="exit" disabled={!ready} formNoValidate>Exit</Button>
 }
 
 export function WeeklyTakeaway(
@@ -122,11 +123,11 @@ export function WeeklyTakeaway(
       <TakeawayFields draft={draft} binder={binder} busy={busy} onEdit={onEdit} />
 
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-        <Button variant="secondary" value="back" disabled={busy} formNoValidate>Back </Button>
+        <Button size="lg" variant="secondary" value="back" disabled={busy} formNoValidate>Back </Button>
         <p role="status">
           {status}
         </p>
-        <Button value="finish" disabled={busy || !draft.text.trim()}> Complete week </Button>
+        <Button size="lg" value="finish" disabled={busy || !draft.text.trim()}> Complete week </Button>
       </div>
     </form>
   );

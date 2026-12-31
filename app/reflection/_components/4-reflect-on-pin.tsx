@@ -25,6 +25,7 @@
 'use client'
 
 import { Textarea } from '@/app/_components/ui/textarea'
+import './reflecting/reflection-binder.css'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
@@ -139,10 +140,10 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
         <ReflectFields item={item} number={number} total={total} src={item.pin.image_url} draft={draft}
           onEdit={change=>onEdit({...draft,...change})} leaving={leaving}/>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-      <Button variant="secondary" value="back" formNoValidate disabled={leaving}>Back</Button>
+      <Button size="lg" variant="secondary" value="back" formNoValidate disabled={leaving}>Back</Button>
       <p role="status">{status}</p>
-      {status.startsWith('Save failed') && <Button type="button" onClick={()=>persist(draft)}>Retry</Button>}
-      <Button value="next" disabled={leaving || !complete}>Next</Button>
+      {status.startsWith('Save failed') && <Button size="lg" type="button" onClick={()=>persist(draft)}>Retry</Button>}
+      <Button size="lg" value="next" disabled={leaving || !complete}>Next</Button>
     </div>
     </div>
   </form>

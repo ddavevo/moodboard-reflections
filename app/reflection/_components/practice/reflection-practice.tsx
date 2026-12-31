@@ -145,11 +145,11 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
           </div> : <TakeawayFields draft={draft} binder={binder} onEdit={setDraft} />}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-        <Button variant="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</Button>
+        <Button size="lg" variant="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</Button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>
-        {index < path.length - 1 ? <Button disabled={blocked} onClick={() => go(nextScreen)}>
+        {index < path.length - 1 ? <Button size="lg" disabled={blocked} onClick={() => go(nextScreen)}>
           Next
-        </Button> : <Button disabled={blocked} onClick={finishSimulation}>Complete week</Button>}
+        </Button> : <Button size="lg" disabled={blocked} onClick={finishSimulation}>Complete week</Button>}
       </div>
     </>}
   </main>

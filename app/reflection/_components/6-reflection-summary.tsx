@@ -14,6 +14,7 @@
 'use client'
 
 import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
+import './summary/reflection-summary.css'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReflectionReference, TakeawayDraft } from '../../_lib/history'
