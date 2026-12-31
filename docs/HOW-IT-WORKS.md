@@ -25,6 +25,8 @@ Changing `--spacing` scales numeric Tailwind sizes as well as gaps. Use a more s
 
 ## Find a style
 
+[PageLayout](../app/_components/page-layout.tsx) places a header and a content container side by side in the DOM, stacked vertically inside `<main>`. Set shared width constraints on the page and individual spacing on each region. Sorting uses `min-h-0` on the content so the canvas fits below the header.
+
 Inspect the element in Chrome and copy its `data-slot` value. Search for the value alone in your editor so the search also finds elements created with TypeScript. For example, `editor-phrase` finds `block.dataset.slot` inside the writing editor. Change the element’s layout in its JSX or the matching feature stylesheet. Chrome’s Styles panel shows which rule wins.
 
 | Inspect this part | Search for | Look for these states |

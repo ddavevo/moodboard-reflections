@@ -62,7 +62,7 @@ export function PinImport({ weekStart, check, save, empty }: PinImportProps) {
   if (!count) return null
 
   return (
-    <div data-slot="pin-import" className="mb-12 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-6 text-sm">
+    <div data-slot="pin-import" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-6 text-sm">
       <div role="status">
         <div className="flex flex-wrap items-center gap-2 font-semibold">
           <span className="rounded-full bg-workspace-active px-3 py-0.5 text-xs text-primary-foreground">

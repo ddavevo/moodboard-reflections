@@ -18,6 +18,7 @@
  */
 'use client'
 
+import { PageLayout } from '@/app/_components/page-layout'
 import { use } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { notFound } from 'next/navigation'
@@ -38,14 +39,18 @@ export default function Simulate({ searchParams }: { searchParams: Promise<{ wee
   })
   const label = (start: string) => weekLabel.formatRange(new Date(start), new Date(shift(start, 6)))
   if (!week && weeks.length) {
-    return <main className="mx-auto max-w-xl px-6 py-12">
-      <div className="mb-10 flex items-center justify-between">
-        <strong>Simulation · Nothing is saved</strong>
-        <a href="/">Back to Board</a>
-      </div>
+    return <PageLayout className="mx-auto max-w-xl px-6 py-12"
+      headerClassName="mb-10 flex items-center justify-between"
+      contentClassName="block"
+      header={
+        <>
+          <strong>Simulation · Nothing is saved</strong>
+          <a href="/">Back to Board</a>
+        </>
+      }>
       <h1 className="mb-3">Choose your weeks</h1>
       <WeekPicker weeks={weeks.map(start => ({ start, label: label(start) }))} />
-    </main>
+    </PageLayout>
   }
 
   const requested = new Set((Array.isArray(week) ? week : [week]).map(day => monday(day)))

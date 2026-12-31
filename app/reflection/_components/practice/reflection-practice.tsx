@@ -23,6 +23,7 @@
  */
 'use client'
 
+import { PageLayout } from '@/app/_components/page-layout'
 import { Button } from '@/app/_components/ui/button'
 import type { Group, TakeawayDraft } from '../../../_lib/history'
 import { SortPins } from '../1-sorting/workspace/1-sort-pins'
@@ -106,29 +107,36 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
       : { ...pinGroup, priorityRank: priorityRank(i + 1), prioritizedPinIds: priorityIds.includes(i + 1) ? pinGroup.prioritizedPinIds : [] }))
   }
 
-  if (result) return <main data-slot="practice-summary" className="mx-auto max-w-[1600px] px-[5vw] py-8">
-    <h1>{weekLabel}</h1>
+  if (result) return <PageLayout data-slot="practice-summary" className="mx-auto max-w-[1600px] px-[5vw] py-8"
+    contentClassName="block"
+    header={
+      <h1>{weekLabel}</h1>
+    }>
     {result === 'storage-error' && <div role="alert">
       <p>This summary is only available here because browser session storage is unavailable.</p>
       <Button onClick={finishSimulation}>Retry opening on board</Button>
       <a className="ml-4" href={boardUrl}>Back to Board</a>
     </div>}
     <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={draft} />
-  </main>
+  </PageLayout>
 
   const layout = step === 0 ? 'sorting' : entry || currentScreen === 'takeaway' ? 'wide' : 'standard'
-  return <main data-slot="reflection-practice" data-layout={layout}
-    className="reflection mx-auto flex min-h-dvh flex-col
+  return <PageLayout data-slot="reflection-practice" data-layout={layout}
+    className="reflection mx-auto min-h-dvh
       data-[layout=sorting]:mx-0 data-[layout=sorting]:h-dvh
       data-[layout=wide]:block data-[layout=wide]:max-w-[1600px] data-[layout=wide]:px-[3vw] data-[layout=wide]:py-8
-      data-[layout=standard]:max-w-5xl data-[layout=standard]:px-[6vw] data-[layout=standard]:py-8">
-    <div className="flex items-center justify-between gap-4 px-4">
-      <div><strong>Simulation · Nothing is saved</strong><p>{weekLabel}</p></div>
-      <div className="flex flex-wrap justify-end gap-x-5 gap-y-2 py-3">
-        <a href="/reflection/simulate" className="underline underline-offset-4">Change weeks</a>
-        <a href={boardUrl}>Back to Board</a>
-      </div>
-    </div>
+      data-[layout=standard]:max-w-5xl data-[layout=standard]:px-[6vw] data-[layout=standard]:py-8"
+    headerClassName="flex items-center justify-between gap-4 px-4"
+    contentClassName={layout === 'wide' ? 'block' : layout === 'sorting' ? 'min-h-0' : undefined}
+    header={
+      <>
+        <div><strong>Simulation · Nothing is saved</strong><p>{weekLabel}</p></div>
+        <div className="flex flex-wrap justify-end gap-x-5 gap-y-2 py-3">
+          <a href="/reflection/simulate" className="underline underline-offset-4">Change weeks</a>
+          <a href={boardUrl}>Back to Board</a>
+        </div>
+      </>
+    }>
     <SortPins pins={pins} hidden={step !== 0} groups={pinGroups}
       onContinue={next => { setPinGroups(next); go('categories') }} />
     {step !== 0 && <>
@@ -156,5 +164,5 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
         </Button> : <Button data-slot="practice-complete" size="lg" disabled={blocked} onClick={finishSimulation}>Complete week</Button>}
       </div>
     </>}
-  </main>
+  </PageLayout>
 }

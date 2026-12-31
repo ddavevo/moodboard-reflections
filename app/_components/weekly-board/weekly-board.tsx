@@ -21,6 +21,7 @@
  * - Home and SimulationBoard. ApplicationExamples also uses WeeklyPin (pin) and
  *   EmptyWeek (imported and optional import controls). Both only render their props without state, refs or saves.
  */
+import { PageLayout } from '@/app/_components/page-layout'
 import styles from './weekly-board.module.css'
 import { cn } from '@/app/_lib/utils'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react'
@@ -68,38 +69,41 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   const query = simulationQuery + viewQuery
 
   return (
-    <main data-slot="weekly-board" className="flex min-h-dvh flex-col px-4 sm:px-12">
-      <header data-slot="weekly-header" className="-mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-6 text-header sm:-mx-12 sm:px-12">
-        <div className="flex items-center gap-4 max-sm:contents">
-          <img src="/paper.png" alt="Moodboard Reflections" width="64" height="42" className="h-[42px] w-16 object-cover" />
-          <nav data-slot="week-navigation" aria-label="Week" className={cn(styles.navigation, 'flex items-center gap-1 max-sm:order-last max-sm:w-full max-sm:justify-center')}>
-            <a data-slot="previous-week" aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + query}><ChevronLeft className="size-4" aria-hidden /></a>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button data-slot="browse-weeks" variant="secondary" aria-label={`Browse weeks, ${weekLabel}`}
-                  className="flex h-10 items-center gap-2 rounded-lg border-zinc-200 px-3 font-medium text-zinc-950 hover:bg-zinc-100">
-                  {weekLabel}<ChevronDown className="size-4" aria-hidden />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="start"
-                className="block w-[312px] max-w-[90vw] rounded-lg px-0 py-1 text-sm">
-                <WeekCalendar weekStart={weekStart} current={current} weeks={weeks} query={query} />
-              </PopoverContent>
-            </Popover>
-            {weekStart < current ? <>
-              <a data-slot="next-week" aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + query}><ChevronRight className="size-4" aria-hidden /></a>
-              <a data-slot="current-week" aria-label="Current week" href={'/?week=' + current + query}><ChevronsRight className="size-5" aria-hidden /></a>
-            </> : <>
-              <button data-slot="next-week-disabled" aria-label="Next week" disabled><ChevronRight className="size-4" aria-hidden /></button>
-              <button aria-label="Current week" disabled><ChevronsRight className="size-5" aria-hidden /></button>
-            </>}
-          </nav>
-        </div>
-        {!simulation && <DataBackup />}
-      </header>
-
+    <PageLayout data-slot="weekly-board" className="min-h-dvh"
+      headerSlot="weekly-header" headerClassName="flex flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-6 text-header sm:px-12"
+      contentSlot="weekly-content" contentClassName="px-4 sm:px-12"
+      header={
+        <>
+          <div className="flex items-center gap-4 max-sm:contents">
+            <img src="/paper.png" alt="Moodboard Reflections" width="64" height="42" className="h-[42px] w-16 object-cover" />
+            <nav data-slot="week-navigation" aria-label="Week" className={cn(styles.navigation, 'flex items-center gap-1 max-sm:order-last max-sm:w-full max-sm:justify-center')}>
+              <a data-slot="previous-week" aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + query}><ChevronLeft className="size-4" aria-hidden /></a>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button data-slot="browse-weeks" variant="secondary" aria-label={`Browse weeks, ${weekLabel}`}
+                    className="flex h-10 items-center gap-2 rounded-lg border-zinc-200 px-3 font-medium text-zinc-950 hover:bg-zinc-100">
+                    {weekLabel}<ChevronDown className="size-4" aria-hidden />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="start"
+                  className="block w-[312px] max-w-[90vw] rounded-lg px-0 py-1 text-sm">
+                  <WeekCalendar weekStart={weekStart} current={current} weeks={weeks} query={query} />
+                </PopoverContent>
+              </Popover>
+              {weekStart < current ? <>
+                <a data-slot="next-week" aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + query}><ChevronRight className="size-4" aria-hidden /></a>
+                <a data-slot="current-week" aria-label="Current week" href={'/?week=' + current + query}><ChevronsRight className="size-5" aria-hidden /></a>
+              </> : <>
+                <button data-slot="next-week-disabled" aria-label="Next week" disabled><ChevronRight className="size-4" aria-hidden /></button>
+                <button aria-label="Current week" disabled><ChevronsRight className="size-5" aria-hidden /></button>
+              </>}
+            </nav>
+          </div>
+          {!simulation && <DataBackup />}
+        </>
+      }>
       <h1 className="sr-only">{weekLabel}</h1>
-      {(pins.length > 0 || completed) && <section data-slot="week-heading" className="flex flex-wrap items-center justify-between gap-5 py-8">
+      {(pins.length > 0 || completed) && <section data-slot="week-heading" className="flex flex-wrap items-center justify-between gap-5 py-4">
         {!summary && <div className="flex flex-wrap items-center gap-3">
           <p>{pins.length} {pins.length === 1 ? 'pin' : 'pins'} from Are.na{completed && ' · Week complete'}</p>
         </div>}
@@ -146,7 +150,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
           </>
 
           : <PinGrid pins={pins} />}
-    </main>
+    </PageLayout>
   );
 }
 

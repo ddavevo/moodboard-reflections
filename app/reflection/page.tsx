@@ -24,6 +24,7 @@
  */
 'use client'
 
+import { PageLayout } from '@/app/_components/page-layout'
 import { Button } from '@/app/_components/ui/button'
 import { use, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -113,25 +114,27 @@ export default function Reflection(
     </span>
 
   if (currentScreen === 'sort') return (
-    <main data-slot="sorting-page" className="reflection flex h-dvh flex-col">
-      <header className="flex border-b border-divider text-header tracking-header items-center justify-between gap-4 px-4 py-3">
-        <div>
-          <strong>
-            Moodboard Reflections
-          </strong>
-          <p>{weekLabel}</p>
-        </div>
+    <PageLayout data-slot="sorting-page" className="reflection h-dvh" contentClassName="min-h-0"
+      headerClassName="flex border-b border-divider text-header tracking-header items-center justify-between gap-4 px-4 py-3"
+      header={
+        <>
+          <div>
+            <strong>
+              Moodboard Reflections
+            </strong>
+            <p>{weekLabel}</p>
+          </div>
 
-        <div className="flex items-center gap-4">
-          {feedback}
-          <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>
-        </div>
-      </header>
-
+          <div className="flex items-center gap-4">
+            {feedback}
+            <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>
+          </div>
+        </>
+      }>
       <SortPins key={weekStart + ':' + pins.map(pinRecord => pinRecord.id).join(',')} pins={pins}
         groups={currentWeek.pinGroups ?? []} layout={currentWeek.layout} hidden={false}
         flushRef={flushRef} onSaveProgress={saveBoard} onContinue={(groups, layout) => saveBoard(groups, layout, true)} />
-    </main>
+    </PageLayout>
   );
 
   const destination = reflectionState.destinations.find(item => item.key === currentScreen)
@@ -144,21 +147,22 @@ export default function Reflection(
   const noteIndex = pinVisits.findIndex(item => item.key === currentScreen)
 
   return (
-    <main data-slot="reflection-page" data-wide={!!destination || currentScreen === 'takeaway'}
-      className="reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8 data-[wide=true]:max-w-[1600px] data-[wide=true]:px-[3vw]">
-
-      <div data-slot="reflection-header" className="flex items-center justify-between gap-4">
-        <div>
-          <strong> Moodboard Reflections </strong>
-          <p>{weekLabel}</p>
-        </div>
-        {currentScreen === 'takeaway'
-          ? <TakeawayExit />
-          : destination
-            ? <Button data-slot="pin-reflection-exit" size="lg" variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
-            : <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>}
-      </div>
-
+    <PageLayout data-slot="reflection-page" data-wide={!!destination || currentScreen === 'takeaway'}
+      className="reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8 data-[wide=true]:max-w-[1600px] data-[wide=true]:px-[3vw]"
+      headerSlot="reflection-header" headerClassName="flex items-center justify-between gap-4"
+      header={
+        <>
+          <div>
+            <strong> Moodboard Reflections </strong>
+            <p>{weekLabel}</p>
+          </div>
+          {currentScreen === 'takeaway'
+            ? <TakeawayExit />
+            : destination
+              ? <Button data-slot="pin-reflection-exit" size="lg" variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
+              : <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>}
+        </>
+      }>
       <div data-slot="reflection-progress" role="progressbar" aria-label="Reflection progress" aria-valuenow={index + 1}
         aria-valuemin={0} aria-valuemax={steps.length} className="mt-6 h-1 bg-step-divider">
         <div className="h-full bg-progress motion-safe:transition-[width]" style={{ width: (index + 1) / steps.length * 100 + '%' }} />
@@ -189,6 +193,6 @@ export default function Reflection(
               <Button data-slot="step-next" size="lg" disabled={blocked} name="direction" value="next"> Next </Button>
             </form>
           </>}
-    </main>
+    </PageLayout>
   );
 }

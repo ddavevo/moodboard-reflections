@@ -14,6 +14,8 @@ The [theme guide](HOW-IT-WORKS.md#change-the-theme) lists the tokens used by sha
 
 ## Pages and shared controls
 
+[PageLayout](../app/_components/page-layout.tsx) accepts standard main attributes, a `header` and page content as `children`. Use `headerClassName` and `contentClassName` for independent styling. Optional `headerSlot` and `contentSlot` preserve page-specific selectors.
+
 Icon-only buttons render Lucide icons directly. Button centers and sizes children marked `data-icon="only"`. The caller supplies the accessible name with `aria-label`.
 
 Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` to read the URL fields below. Each field is an optional string unless noted.
@@ -40,6 +42,8 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | [Reflection](../app/reflection/page.tsx) | `searchParams` with `week`, `review`, `simulation` | Live `currentWeek` feeds `getReflectionState`. `status` displays save feedback. Refs hold `flushRef` (start delayed save), `pending` (latest write promise) and `retry` (repeat operation). Renders the active step or redirects completed weeks to Summary. A review link for an incomplete week returns to Board. |
 
 ### [WeeklyBoard](../app/_components/weekly-board/weekly-board.tsx)
+
+Inside `<main>`, the full-width `weekly-header` and the `weekly-content` container each set their own horizontal padding.
 
 Home or SimulationBoard supplies these props. `WeeklyBoardProps` covers the first five. `{...props}` passes each field by name.
 
