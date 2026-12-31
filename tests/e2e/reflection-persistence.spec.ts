@@ -15,7 +15,6 @@ test('a saved reflection survives a browser restart and backup restore', async (
     const page = context.pages()[0]
     page.setDefaultTimeout(6000)
     await page.route('**/*',route=>route.request().url().startsWith(origin+'/') ? route.continue() : route.abort())
-    page.on('dialog',dialog=>dialog.accept())
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(origin+'/?week='+start)
     return page
@@ -24,6 +23,7 @@ test('a saved reflection survives a browser restart and backup restore', async (
   async function restore(data: unknown) {
     await click('Data & backup')
     await page.locator('input[type=file]').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+    await page.getByRole('button', {name: 'Replace all weeks'}).click()
     await page.getByRole('dialog', {name:'Data & backup'}).waitFor({state:'hidden'})
   }
   try {
@@ -103,6 +103,7 @@ test('a saved reflection survives a browser restart and backup restore', async (
       {reflection:{kind:'pin',pinId:1},name:'Color contrast'}
     ]})
     await click('Clear local data')
+    await click('Delete all data')
     await page.getByText('Start reflection').waitFor()
     await restore(data)
     await expect(summary).toBeVisible()

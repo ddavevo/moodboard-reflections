@@ -2,6 +2,10 @@
 
 [How it works](HOW-IT-WORKS.md) · [Component props, state and refs](COMPONENTS.md)
 
+## Temporary backup state
+
+DataBackup keeps `pendingAction` in memory. It holds a validated backup for replacement, the string `clear` for deletion, or `null` when there is no confirmation pending. Cancel and Escape discard the request. This state never enters a saved week or export.
+
 ## Display-only attributes
 
 Field slots identify where a value is edited. For example, `binder-group-name` and `filmstrip-group-name` both edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.

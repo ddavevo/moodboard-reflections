@@ -7,7 +7,8 @@
  * - board: SortPins supplies the model with the current groups and pin list.
  *
  * Manages:
- * - menu identifies a group. actions, input and rail reference the controls.
+ * - input and rail reference the name field and filmstrip. Each group owns its menu.
+ * - renameRef directs focus to the name field after the action menu closes.
  * - carry remembers the dragged pin and its original group.
  *
  * Sends out:
@@ -17,16 +18,18 @@
  * - SortPins
  */
 import { Ellipsis, Minus, Plus, X } from 'lucide-react'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger
+} from '@/app/_components/ui/dropdown-menu'
 import { Input } from '@/app/_components/ui/input'
 import { Button } from '@/app/_components/ui/button'
-import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
+import { useLayoutEffect, useRef, type DragEvent } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage, SourceLink } from './pin'
 
 export function GroupFilmstrip({board}:{board:SortingBoard}){
-  const [menu,setMenu]=useState(0)
-  const actions=useRef<HTMLDivElement>(null)
+  const renameRef = useRef(false)
   const input=useRef<HTMLInputElement>(null)
   const rail=useRef<HTMLElement>(null)
   const carry=useRef<{pin:number,from:number} | null>(null)
@@ -57,8 +60,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
     board.state.active=j===k?-1:k
     board.changed()
   }
-  const current=board.groups[menu]
-  return <>
+  return (
     <section id="rail" ref={rail} onDragStart={e=>{
       const img=(e.target as Element).closest<HTMLImageElement>('img[data-id]')
       if(!img) return
@@ -106,25 +108,37 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
           <Button className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
             <Identity group={g}/><span className="total">{g.members.length}</span>
           </Button>
-          <Button className="more" aria-label={'Actions for '+label(g)} title="Group actions"
-            popoverTarget="groupActions" onClick={e=>{
-              setMenu(k)
-              const r=e.currentTarget.getBoundingClientRect()
-              Object.assign(actions.current!.style,{left:Math.max(6,Math.min(innerWidth-196,r.right-190))+'px',
-                bottom:innerHeight-r.top+6+'px'})
-            }}><Ellipsis data-icon="only" aria-hidden="true" /></Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="more" aria-label={'Actions for '+label(g)} title="Group actions">
+                <Ellipsis data-icon="only" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent id="groupActions" data-slot="group-actions" side="top" align="end"
+              onCloseAutoFocus={event => {
+                if (board.dialog) event.preventDefault()
+                if (!renameRef.current) return
+                renameRef.current = false
+                event.preventDefault()
+                input.current?.focus()
+                input.current?.select()
+              }}>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={()=>{
+                  if(j!==k) activate(k)
+                  renameRef.current = true
+                }}>Rename</DropdownMenuItem>
+                <DropdownMenuItem onSelect={()=>board.show({kind:'icon',group:k,icon:g.icon})}>
+                  Change icon
+                </DropdownMenuItem>
+                <DropdownMenuItem destructive onSelect={()=>board.show({kind:'remove',group:k})}>
+                  Remove group…
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>)}
       </div>}
     </section>
-    <div id="groupActions" ref={actions} popover="auto" onClick={()=>actions.current?.hidePopover()}>
-      {current && <>
-        <Button onClick={()=>{
-          if(j!==menu) activate(menu)
-          requestAnimationFrame(()=>input.current?.select())
-        }}>Rename</Button>
-        <Button onClick={()=>board.show({kind:'icon',group:menu,icon:current.icon})}>Change icon</Button>
-        <Button onClick={()=>board.show({kind:'remove',group:menu})}>Remove group…</Button>
-      </>}
-    </div>
-  </>
+  )
 }

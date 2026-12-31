@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @theme {
+    --color-selection: #eff1e9;
     --color-background: #fcfbf8;
     --color-foreground: #252620;
     --color-muted-foreground: #686961;
@@ -52,7 +53,7 @@ p {
 img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;background:#f0efe9;border-radius:6px}
 .placeholder {display:grid;place-items:center;padding:10%;font-size:clamp(20px,2vw,30px);line-height:1.18;overflow-wrap:anywhere}
 .reflection h1 {font-size:clamp(40px,6vw,76px);text-wrap:balance}
-.reflection button {min-width:90px;padding:12px 20px}
+.reflection button:where(:not([role=radio])) {min-width:90px;padding:12px 20px}
 .reflection .narrow h1 {font-size:clamp(36px,4vw,54px);overflow-wrap:anywhere}
 .reflection .narrow button {min-width:0;text-align:left;padding:14px;overflow-wrap:anywhere}
 .narrow button[aria-pressed=true] {border-color:#343c2d;box-shadow:inset 0 0 0 1px #343c2d;background:#eff1e9}

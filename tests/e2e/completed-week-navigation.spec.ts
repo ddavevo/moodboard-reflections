@@ -17,10 +17,10 @@ test('completed weeks open Summary and keep an explicit Board choice across week
   })
   const weekUrl = origin+'/?week='+weeks[1].start
   await page.goto(weekUrl)
-  page.on('dialog',dialog => dialog.accept())
   await page.getByRole('button',{name:'Data & backup'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'weeks.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   const summary = page.getByRole('region',{name:'Reflection summary'})
   const link = (name:string) => page.getByRole('link',{name,exact:true})
   // Backup restore opens the most recent week.

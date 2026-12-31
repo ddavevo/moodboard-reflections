@@ -5,8 +5,8 @@
 &{margin:0;background:#f8f7f2;color:#24271f;font:14px Arial;display:flex;flex-direction:column;flex:1;min-height:0}
 nav,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav,footer{padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3)} 
-button,select,input,textarea{min-width:0;font:inherit;color:inherit;padding:9px 13px;border:1px solid #d9d9cf;background:#fffefa;border-radius:8px;cursor:pointer}
-button:hover{background:#e6e5dc}
+button:where(:not([role=radio])),select,input,textarea{min-width:0;font:inherit;color:inherit;padding:9px 13px;border:1px solid #d9d9cf;background:#fffefa;border-radius:8px;cursor:pointer}
+button:where(:not([role=radio])):hover{background:#e6e5dc}
 button:disabled{opacity:.45;cursor:default}
 .on,.on:hover{background:#26392f;color:white;border-color:transparent}
 .tabs{display:flex;background:#eae9e1;padding:4px;border-radius:11px}
@@ -31,16 +31,15 @@ nav h1{margin:0}
 @media(max-width:640px){.boardActions{bottom:66px}}
 #filter{display:flex;align-items:center;gap:8px}
 #pinFilters{inset:auto;margin:0;transform:translateX(-100%);padding:5px;border:0;border-radius:12px;background:#fffefa;box-shadow:0 4px 16px #24271f33}
-#pinFilters button{display:block;width:100%;border:0;text-align:left}
+#pinFilters > button{display:block;width:100%;border:0;text-align:left}
 #pinFilters label{display:flex;align-items:center;gap:10px;padding:9px 13px;cursor:pointer;border-radius:8px}
 #pinFilters label:hover{background:#e6e5dc}
-#pinFilters input{appearance:auto;width:16px;height:16px;padding:0;margin:0;accent-color:#26392f}
-#pinFilters button{border-top:1px solid #d9d9cf;border-radius:0}
+#pinFilters > button{border-top:1px solid #d9d9cf;border-radius:0}
 @media(max-width:420px){#filter span{display:none}}
 .boardFilter,.boardHistory,.boardZoom,.boardActions{position:absolute;display:flex;gap:6px;white-space:nowrap;padding:5px;border-radius:13px;background:#fffefa;box-shadow:0 2px 12px #24271f26}
 .boardHistory button:disabled{opacity:.55}
 #board.free{background:radial-gradient(#d2d1cb .8px,transparent 1px) 0 0/18px 18px,#efeee8;cursor:grab;touch-action:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));padding:22px 3vw;gap:18px}
+#board.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));padding-inline:3vw;gap:18px}
 .pin{position:relative;border-radius:3px;cursor:pointer;box-shadow:0 2px 6px #2222;align-self:start;user-select:none;touch-action:manipulation;background:white}
 .free .pin{position:absolute;cursor:move;touch-action:none}
 .pin img{width:100%;aspect-ratio:4/5;object-fit:contain;display:block;border-radius:3px;pointer-events:none}
@@ -67,11 +66,11 @@ dialog input,textarea{width:100%;margin:7px 0 16px;cursor:text}
 dialog .line{margin:10px 0}
 #toast{position:fixed;bottom:86px;background:#282921;color:white;left:50%;transform:translateX(-50%);border-radius:12px;padding:12px 20px;pointer-events:none}
  @media(max-width:760px){nav,footer{padding:8px;gap:5px}
-button,select{padding:8px;font-size:12px}
+button:where(:not([role=radio])),select{padding:8px;font-size:12px}
 .tabs{order:3;width:100%}
 .tabs button{flex:1}
 nav .grow{flex-basis:100%}
-.grid{gap:12px}
+#board.grid{gap:12px}
 .pin a{opacity:1}
 #rail.rows{max-height:21vh}
 }
@@ -164,10 +163,6 @@ nav .grow{flex-basis:100%}
 .groupPair .chip{border-radius:8px 0 0 8px;border-right:0;box-shadow:none}
 .groupPair .more{border-radius:0 8px 8px 0;padding:0 9px;color:#454b42}
 .groupPair:has([aria-pressed=true]){outline:1px solid #26392f;outline-offset:-1px;border-radius:8px}
-#groupActions{position:fixed;inset:auto;margin:0;width:190px;box-sizing:border-box;padding:5px;border:1px solid #deded4;border-radius:12px;background:#fffefa;box-shadow:0 6px 24px #20251d24}
-#groupActions button{display:block;text-align:left;width:100%;border:none;font-size:14px;padding:10px}
-#groupActions button:last-child{color:#a52320;border-top:1px solid #ebeae2}
-#groupActions button:last-child:hover{background:#ffefec}
 dialog.removal{width:min(410px,92vw);overflow-wrap:anywhere;color:#242820}
 .removal h2{margin:0 0 18px}
 .removal p{line-height:1.5;margin:14px 0 24px}

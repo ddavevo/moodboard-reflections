@@ -24,6 +24,7 @@
  */
 import { Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
 import { Tooltip, TooltipProvider } from '@/app/_components/ui/tooltip'
+import { RadioGroup, RadioGroupItem } from '@/app/_components/ui/radio-group'
 import { Button } from '@/app/_components/ui/button'
 import { pinFilters, SortingBoard } from '@/app/reflection/_lib/sorting/sorting-board'
 import { attachGestures } from '@/app/reflection/_lib/sorting/gestures'
@@ -130,13 +131,18 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
           </svg>
           <span>{filterLabel}</span>
         </Button>
-        <div id="pinFilters" popover="auto" role="group" aria-label="Show pins">
-          {filters.map(([name, value]) =>
-            <label key={name}>
-              <input type="radio" name="pinFilter" checked={filter === value}
-                onChange={() => board?.setFilter(value)} />
-              {name}
-            </label>)}
+        <div id="pinFilters" popover="auto">
+          <RadioGroup data-slot="pin-filter-options" aria-label="Show pins" name="pinFilter"
+            value={String(filter)} onValueChange={next => {
+              const match = filters.find(([, value]) => String(value) === next)
+              if (match) board?.setFilter(match[1])
+            }}>
+            {filters.map(([name, value]) =>
+              <label key={name}>
+                <RadioGroupItem value={String(value)} />
+                {name}
+              </label>)}
+          </RadioGroup>
           <Button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
         </div>
       </div>

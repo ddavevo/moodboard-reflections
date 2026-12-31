@@ -7,6 +7,7 @@
  * - No props. Live queries read last export metadata and usage from the database.
  *
  * Manages:
+ * - pendingAction holds a validated backup or a clear request until confirmation.
  * - busy and message track progress and feedback.
  * - file points to the hidden import field. Dialog handles focus and visibility.
  *
@@ -19,6 +20,9 @@
  * Used by:
  * - WeeklyBoard
  */
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle
+} from './ui/alert-dialog'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog'
 import { Button } from '@/app/_components/ui/button'
 import { useRef, useState } from 'react'
@@ -29,6 +33,7 @@ import { db, restore } from '../_lib/store'
 export function DataBackup() {
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
+  const [pendingAction, setPendingAction] = useState<ReturnType<typeof backup.parse> | 'clear' | null>(null)
   const [busy, setBusy] = useState(false)
   const last = useLiveQuery(() => db.metadata.get('export'))
 
@@ -65,20 +70,24 @@ export function DataBackup() {
 
   async function load(input: File) {
     const data = backup.parse(JSON.parse(await input.text()))
-    if (!confirm('Replace all weeks in this browser with ' + data.weeks.length + ' weeks from this backup? Export first to keep your current data.')) return
+    setPendingAction(data)
+  }
+
+  async function applyAction() {
+    const data = pendingAction
+    if (!data) return
+    if (data === 'clear') {
+      await restore({ version: 2, weeks: [] })
+      window.location.assign('/')
+      return
+    }
     await restore(data)
     const latest = data.weeks.map(weekRecord => weekRecord.start).sort().at(-1)
     window.location.assign(latest ? '/?week=' + latest : '/')
   }
 
-  async function clear() {
-    if (!confirm('Permanently delete all pins and reflections for this site in this browser?')) return
-    await restore({ version: 2, weeks: [] })
-    window.location.assign('/')
-  }
-
   return (
-    <Dialog>
+    <Dialog onOpenChange={open => { if (!open) setPendingAction(null) }}>
       <DialogTrigger asChild>
         <Button type="button" data-slot="backup-open" variant="secondary">Data &amp; backup</Button>
       </DialogTrigger>
@@ -128,11 +137,31 @@ export function DataBackup() {
         </fieldset>
 
         <Button data-slot="backup-clear" disabled={busy} variant="destructive"
-          onClick={() =>
-            run(clear)
-          }>
+          onClick={() => setPendingAction('clear')}>
           Clear local data
         </Button>
+        <AlertDialog open={pendingAction !== null} onOpenChange={open => { if (!open) setPendingAction(null) }}>
+          <AlertDialogContent data-slot="backup-confirmation">
+            <AlertDialogTitle className="font-serif text-2xl">
+              {pendingAction === 'clear' ? 'Clear local data?' : 'Replace all saved weeks?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingAction === 'clear'
+                ? 'This permanently deletes all pins and reflections saved in this browser for this site.'
+                : `This replaces all local weeks with ${pendingAction?.weeks.length} from the backup. Export first to keep your current data.`}
+            </AlertDialogDescription>
+            <div className="flex flex-wrap justify-end gap-3">
+              <AlertDialogCancel asChild>
+                <Button variant="secondary">Cancel</Button>
+              </AlertDialogCancel>
+              <AlertDialogAction asChild>
+                <Button variant="destructive" disabled={busy} onClick={() => run(applyAction)}>
+                  {pendingAction === 'clear' ? 'Delete all data' : 'Replace all weeks'}
+                </Button>
+              </AlertDialogAction>
+            </div>
+          </AlertDialogContent>
+        </AlertDialog>
         {message && <p className="mt-3" role="alert">{message}</p>}
       </DialogContent>
     </Dialog>

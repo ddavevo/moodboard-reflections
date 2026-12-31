@@ -19,6 +19,10 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | [Textarea](../app/_components/ui/textarea.tsx) | Native textarea props and ref | Renders pin and group answers. Callers set row counts, required fields and edit callbacks. |
 | [Tooltip](../app/_components/ui/tooltip.tsx) | `label` and a focusable child | Radix shows the sorting hint on hover or keyboard focus. TooltipProvider sets the hover delay. |
 | [Dialog](../app/_components/ui/dialog.tsx) | Trigger, content, title, description and close control | Radix renders the backup panel in a portal and restores focus on dismissal. |
+| [Checkbox](../app/_components/ui/checkbox.tsx) | `checked`, `onCheckedChange`, form name and value | WeekPicker submits one date for every selected week. |
+| [RadioGroup](../app/_components/ui/radio-group.tsx) | `value`, `onValueChange` and RadioGroupItem children | SortPins maps the selected string to a numeric pin filter. |
+| [DropdownMenu](../app/_components/ui/dropdown-menu.tsx) | Trigger, content and grouped items with `onSelect` | Positions group actions and handles keyboard navigation. |
+| [AlertDialog](../app/_components/ui/alert-dialog.tsx) | `open`, `onOpenChange`, title, description, Cancel and action | Focuses Cancel when DataBackup asks to replace or clear weeks. |
 | [Layout](../app/layout.tsx) | `children` (ReactNode) from Next.js | Wraps the active page. |
 | [ErrorPage](../app/error.tsx) | `reset` (function) from Next.js | Try again calls `reset()`. |
 | [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `currentWeek`, binds `weekStart` to check, save and startReflection, and passes shared `props` to WeeklyBoard or SimulationBoard. |
@@ -49,7 +53,7 @@ WeeklyBoard derives `completed` from the presence of `reflectionState`. Complete
 | [PinPreview](../app/_components/pin-preview.tsx) | `src` (URL or null), `title` (string) and optional `onEnlarge` from the calling view | `failed` switches to fallback content on image error. Only available images with a callback get an enlarge button. |
 | [SavedWeeks](../app/_components/saved-weeks.tsx) | `weeks` (WeeklyBoard options), `view?` (board or summary) | `ready` enables selection after mount. Navigates to the selected date and preserves the explicit week view. |
 | [PinImport](../app/_components/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** takes no props and reads its own form's `pending` via `useFormStatus`. |
-| [DataBackup](../app/_components/data-backup.tsx) | None | `message` reports results and `busy` guards operations. The `file` ref opens the import field. Dialog manages focus and visibility. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
+| [DataBackup](../app/_components/data-backup.tsx) | None | `message` reports results and `busy` guards operations. The `file` ref opens the import field. `pendingAction` holds the validated backup or a clear request until the user confirms or cancels. Dialog manages focus and visibility. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
 
 ## Reflection steps
 
@@ -103,7 +107,7 @@ Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sort
 
 | Component | Props | Local behavior |
 | --- | --- | --- |
-| [GroupFilmstrip](../app/reflection/_components/sorting/group-filmstrip.tsx) | `board` | `menu` indexes a group. Refs `actions`, `input` and `rail` point to controls. `carry` remembers the dragged pin and source group for a drop. |
+| [GroupFilmstrip](../app/reflection/_components/sorting/group-filmstrip.tsx) | `board` | Each group owns a dropdown for renaming, changing icons and removal. Refs `input` and `rail` point to the name field and filmstrip. `renameRef` requests name selection when the menu closes. `carry` remembers the dragged pin and source group for a drop. |
 | [GroupPicker](../app/reflection/_components/sorting/group-actions.tsx) | `board` | `picker` references the group chooser. Applies the selection to a group. |
 | BoardDialog | `board` | `ref` points to the native dialog. Renders Contents for the model's prompt. |
 | Contents | `board` | Chooses controls based on `board.dialog` and sends decisions back. |

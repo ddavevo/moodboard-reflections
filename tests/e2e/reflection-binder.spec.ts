@@ -12,10 +12,10 @@ test('binder flushes direct jumps, shares answers and restores collective writin
   week.savedScreen = 'annotate:1'
   await page.goto(origin+'/?week='+week.start)
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
-  page.on('dialog',dialog=>dialog.accept())
   await click('Data & backup')
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await click('Resume reflection')
   const binder = page.getByRole('navigation',{name:'Reflection binder'})
   const groups = binder.getByText('Reflect on group')

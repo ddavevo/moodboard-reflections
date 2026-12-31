@@ -15,11 +15,11 @@ test('weekly writing keeps blank lines, selection, undo and phrase offsets acros
     { id:'a', start:4, end:9, reflections:[{kind:'pin',pinId:1}] }
   ] }
   await page.goto(origin+'/?week='+week.start)
-  page.on('dialog',dialog=>dialog.accept())
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
   await click('Data & backup')
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await click('Resume reflection')
   const editor = page.locator('#answer')
   const phrase = editor.locator('mark')
@@ -73,11 +73,11 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
   week.pinGroups = [{ uid:'g', name:'Type', icon:0, priorityRank:1, pinIds:[1], prioritizedPinIds:[1] }]
   week.savedScreen = 'takeaway'
   await page.goto(origin+'/?week='+week.start)
-  page.on('dialog',dialog=>dialog.accept())
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
   await click('Data & backup')
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await click('Resume reflection')
   const editor = page.locator('#answer')
   await page.setViewportSize({width:1131,height:699})
@@ -241,11 +241,11 @@ test('link selected writing to multiple reflections and mention at the caret', a
   week.groupReflections = {g:{observation:'Visual voice', differences:'Size'}}
   week.savedScreen = 'takeaway'
   await page.goto(origin+'/?week='+week.start)
-  page.on('dialog',dialog=>dialog.accept())
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
   await click('Data & backup')
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await click('Resume reflection')
   const editor = page.locator('#answer')
   const block = editor.locator('mark')

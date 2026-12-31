@@ -12,6 +12,8 @@ Edit single-line field styles in [Input](../app/_components/ui/input.tsx) and mu
 
 The [backup dialog](../app/_components/ui/dialog.tsx) and [sorting tooltips](../app/_components/ui/tooltip.tsx) render under the document body. Search for `backup-dialog` to edit the panel and `tooltip-content` to style hints. Sorting board prompts still use the native dialog inside the workspace.
 
+Search for `week-checkbox` to edit simulation choices, `pin-filter-options` for sorting filters, `group-actions` for the filmstrip menu and `backup-confirmation` for destructive prompts. The group menu opens in a portal. Each menu item acts on its own group.
+
 ## Follow one edit
 
 1. [Reflection](../app/reflection/page.tsx) reads the URL. For `/reflection?week=2026-12-23`, `monday(week)` gives `2026-12-21`. That string, called `weekStart`, identifies the record to load.
@@ -70,7 +72,7 @@ ReflectionSummary ← completeReflection ← WeeklyTakeaway ← ReflectOnPin
 | Why did an imported pin disappear? | `importWeek` marks absent blocks inactive. `getActivePins` filters them out. |
 | What happens on Exit? | Reflection flushes delayed board edits and awaits the pending write. ReflectOnPin and WeeklyTakeaway handle their own form exits. |
 | Does reviewing change my week? | ReflectionSummary has no save callbacks. [ReflectionPractice](../app/reflection/_components/practice/reflection-practice.tsx) runs only in development and passes temporary results through this tab's `sessionStorage`. |
-| Where is my backup? | [DataBackup](../app/_components/data-backup.tsx) downloads JSON. Restoring replaces all local weeks after validation. Clearing site data can erase local work. |
+| Where is my backup? | [DataBackup](../app/_components/data-backup.tsx) downloads JSON. Import validates the file, shows the incoming week count and waits for Replace all weeks. Clear local data requires Delete all data. Both prompts focus Cancel first. Clearing site data can erase local work. |
 
 For another practice trace, search for `onRenameGroup=` in ReflectOnPin. Editing a binder heading queues the name by group UID for the next autosave or navigation. Then compare it with the local callback in ReflectionPractice.
 

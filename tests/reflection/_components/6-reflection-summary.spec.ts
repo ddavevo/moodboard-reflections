@@ -19,10 +19,10 @@ test('completed collection keeps ungrouped references, failed images and a respo
   await page.route('https://example.com/*', route => route.request().url().endsWith('/7') ? route.abort() :
     route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="coral"/></svg>'}))
   await page.goto(origin+'/?week='+week.start)
-  page.on('dialog', dialog => dialog.accept())
   await page.getByRole('button',{name:'Data & backup'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await page.getByRole('link',{name:'Summary',exact:true}).click()
   const summary = page.getByRole('region',{name:'Reflection summary'})
   const takeaway = summary.locator('.summary-takeaway')
@@ -106,10 +106,10 @@ test('linked phrases preview and select saved reflections across both collection
     b:{observation:'Motion',differences:'Angles'}
   }
   await page.goto(origin+'/?week='+week.start)
-  page.on('dialog', dialog => dialog.accept())
   await page.getByRole('button',{name:'Data & backup'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await page.getByRole('link',{name:'Summary',exact:true}).click()
   const summary = page.getByRole('region',{name:'Reflection summary'})
   const button = (name:string) => summary.getByRole('button',{name,exact:true})
@@ -190,13 +190,13 @@ test('long reflections remain readable by keyboard and review leaves the saved w
     draft:{observation:'Texture'.repeat(60),contributingFactors:'Detail\n\nLight'}}]
   week.pinGroups = [{uid:'a',name:'Paper',icon:3,priorityRank:1,pinIds:[1],prioritizedPinIds:[1]}]
   await page.goto(origin+'/?week='+week.start)
-  page.on('dialog',dialog => dialog.accept())
   const button = (name:string) => page.getByRole('button',{name,exact:true})
   await button('Data & backup').click()
   // Restore updates the live query before it navigates to the latest week.
   const restored = page.waitForEvent('framenavigated', frame => frame === page.mainFrame())
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
+  await page.getByRole('button', {name: 'Replace all weeks'}).click()
   await restored
   const takeaway = page.getByRole('region',{name:'My takeaway'})
   await expect(takeaway).toBeVisible()

@@ -17,6 +17,7 @@
  */
 'use client'
 
+import { Checkbox } from '@/app/_components/ui/checkbox'
 import { Button } from '@/app/_components/ui/button'
 import { useState } from 'react'
 
@@ -25,13 +26,13 @@ export function WeekPicker({weeks}:{weeks:{start:string,label:string}[]}) {
   return <form action="/reflection/simulate" method="get">
     <fieldset>
       <legend className="mt-2 text-stone-600">Choose one week or combine several. Repeated pins appear once.</legend>
-      <div className="my-6 max-h-[50dvh] space-y-2 overflow-y-auto">
+      <div className="my-6 max-h-[50dvh] flex flex-col gap-2 overflow-y-auto">
         {weeks.map(({start,label})=>{
           const checked = selected.includes(start)
-          return <label key={start} className={`flex cursor-pointer items-center gap-4 rounded-lg border p-4 text-base ${checked ? 'border-stone-600 bg-[#eff1e9]' : 'border-stone-300'}`}>
-            <input type="checkbox" name="week" value={start} checked={checked}
-              className="size-5 accent-stone-800"
-              onChange={()=>setSelected(checked ? selected.filter(day=>day!==start) : [...selected,start])}/>
+          return <label key={start} data-slot="week-option" data-checked={checked}
+            className="flex cursor-pointer items-center gap-4 rounded-lg border border-border p-4 text-base data-[checked=true]:border-primary data-[checked=true]:bg-selection">
+            <Checkbox data-slot="week-checkbox" name="week" value={start} checked={checked}
+              onCheckedChange={next => setSelected(days => next ? [...days, start] : days.filter(day => day !== start))} />
             {label}
           </label>
         })}

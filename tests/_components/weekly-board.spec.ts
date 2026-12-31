@@ -26,3 +26,20 @@ test('backup dialog returns focus and week browsing submits a date', async ({pag
   await page.getByRole('button', {name: 'Show week'}).click()
   await expect(page).toHaveURL(/[?&]week=2024-01-08(&|$)/)
 })
+
+test('backup confirmations default to Cancel and discard pending actions', async ({page}) => {
+  await page.goto(origin)
+  await page.getByRole('button', {name: 'Data & backup'}).click()
+  const prompt = page.getByRole('alertdialog')
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'empty.json', mimeType: 'application/json', buffer: Buffer.from('{"version":2,"weeks":[]}')
+  })
+  await expect(prompt.getByRole('button', {name: 'Cancel'})).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(prompt).toHaveCount(0)
+  await page.getByRole('button', {name: 'Clear local data'}).click()
+  await expect(prompt.getByRole('button', {name: 'Cancel'})).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(prompt).toHaveCount(0)
+  await expect(page.getByRole('dialog', {name: 'Data & backup'})).toBeVisible()
+})
