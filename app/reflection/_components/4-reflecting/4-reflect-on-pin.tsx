@@ -20,6 +20,8 @@
  * - updateWeek() saves group names. savePinReflection() or saveGroupReflection() writes answers and moveReflection() changes the bookmark in actions.ts.
  *
  * Used by:
+ * - PinQuestion renders a prompt and answer for ReflectFields and ApplicationExamples.
+ *   It forwards text edits when supplied and has no state, refs or saves.
  * - Reflection renders ReflectOnPin. ReflectionPractice also uses ReflectFields.
  */
 'use client'
@@ -34,10 +36,10 @@ import { PinPreview } from '@/app/_components/pin-preview'
 import { GroupFields, ReflectionBinder, type Destination } from './reflection-binder'
 import { moveReflection, saveGroupReflection, savePinReflection } from '../../_lib/actions'
 
-const questions = [
-  ['observation', 'What stands out to you?'],
-  ['contributingFactors', 'What factors contribute to that?']
-] as const
+const prompts = {
+  observation: 'What stands out to you?',
+  contributingFactors: 'What factors contribute to that?',
+} as const
 
 const legacyQuestions = [
   ['creative_language','What is the creative language or decision?'],
@@ -193,9 +195,9 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
           {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-caption underline">{domain} ↗</a>}
         </section>
         <fieldset data-slot="pin-answers" disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
-          {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
-            <Textarea data-slot="pin-answer" className="mt-1.5" required rows={6} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
-          </label>) : <>
+          {'observation' in draft ? (['observation', 'contributingFactors'] as const).map(field =>
+            <PinQuestion key={field} field={field} value={draft[field]} onChange={value => onEdit({[field]:value})}/>
+          ) : <>
           {legacyQuestions.map(([field,label])=><label key={field}>{label}
             <Textarea data-slot="pin-answer" className="mt-1.5" required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
           </label>)}
@@ -216,4 +218,13 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
       </div>
     </div>
   )
+}
+
+export function PinQuestion({ field, value, onChange }: {
+  field: keyof typeof prompts, value: string, onChange?: (value: string) => void
+}) {
+  return <label data-slot="pin-question">{prompts[field]}
+    <Textarea data-slot="pin-answer" className="mt-1.5" required rows={6} value={value}
+      readOnly={!onChange} onChange={event => onChange?.(event.target.value)} />
+  </label>
 }

@@ -1,5 +1,5 @@
 #visual-sorting[hidden]{display:none}
-#visual-sorting {
+:is(#visual-sorting, [data-slot="sorting-sample"]) {
 & img{width:auto;aspect-ratio:auto;background:transparent;object-fit:fill}
 *{box-sizing:border-box}
 &{margin:0;background:var(--color-workspace);color:var(--color-workspace-text);font:var(--text-body) var(--font-body);display:flex;flex-direction:column;flex:1;min-height:0}

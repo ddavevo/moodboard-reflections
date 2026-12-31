@@ -18,7 +18,7 @@
  * - Passes the binder, pinReflections and the takeaway to ReflectionSummary when requested.
  *
  * Used by:
- * - Home and SimulationBoard. ApplicationExamples also uses PinGrid (pins) and
+ * - Home and SimulationBoard. ApplicationExamples also uses WeeklyPin (pin) and
  *   EmptyWeek (imported). Both only render their props without state, refs or saves.
  */
 import styles from './weekly-board.module.css'
@@ -167,27 +167,29 @@ export function EmptyWeek({ imported }: { imported: boolean }) {
   </p>
 }
 
-export function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
+function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
   return (
     <div data-slot="weekly-pin-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
-      {pins.map(pin => {
-        const src = pin.image_url
-        const href = pin.source_url || (pin.arena_block_id > 0 ? 'https://www.are.na/block/' + pin.arena_block_id : null)
-        const domain = href && new URL(href).hostname.replace(/^www\./, '')
-        const title = pin.title || (pin.source_url && domain) || pin.type
-
-        const card = <>
-          <PinPreview key={src} src={src} title={title} />
-          <div data-slot="weekly-pin-title" className="truncate mt-3" title={title}>
-            {title}
-          </div>
-          {domain && <p className="mt-1">{domain} ↗ </p>}
-        </>
-
-        return href
-          ? <a data-slot="weekly-pin-link" className="min-w-0" key={pin.id} href={href} target="_blank" rel="noreferrer">{card}</a>
-          : <article data-slot="weekly-pin" className="min-w-0" key={pin.id}>{card}</article>
-      })}
+      {pins.map(pin => <WeeklyPin key={pin.id} pin={pin} />)}
     </div>
   );
+}
+
+export function WeeklyPin({ pin }: { pin: ReturnType<typeof getActivePins>[number] }) {
+  const src = pin.image_url
+  const href = pin.source_url || (pin.arena_block_id > 0 ? 'https://www.are.na/block/' + pin.arena_block_id : null)
+  const domain = href && new URL(href).hostname.replace(/^www\./, '')
+  const title = pin.title || (pin.source_url && domain) || pin.type
+
+  const card = <>
+    <PinPreview key={src} src={src} title={title} />
+    <div data-slot="weekly-pin-title" className="truncate mt-3" title={title}>
+      {title}
+    </div>
+    {domain && <p className="mt-1">{domain} ↗ </p>}
+  </>
+
+  return href
+    ? <a data-slot="weekly-pin-link" className="min-w-0" href={href} target="_blank" rel="noreferrer">{card}</a>
+    : <article data-slot="weekly-pin" className="min-w-0">{card}</article>
 }

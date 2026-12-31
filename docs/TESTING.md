@@ -41,4 +41,4 @@ Check that the filter matched the intended cases. Omit the title filter to run t
 
 Run `npm run test:browser -- tests/design-system/page.spec.ts` for changes to the development preview, token search or theme reset. It checks phone and desktop widths and keyboard dismissal of the sample dialog.
 
-The same file exercises application previews at both widths, including local week selection, group membership display, priority changes, reflection completion and reset. For changes to SavedWeeks navigation, also run `tests/e2e/completed-week-navigation.spec.ts`.
+The same file checks that all application samples appear together at both widths, including empty and filled fields and selected states. Changes to the shared weekly board and reflection elements also call for relevant cases in `tests/e2e/completed-week-navigation.spec.ts` and `tests/e2e/reflection-simulation.spec.ts`.

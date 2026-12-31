@@ -17,7 +17,8 @@
  * - Reflection uses togglePriority(). ReflectionPractice works on local groups.
  *
  * Used by:
- * - Reflection and ReflectionPractice
+ * - Reflection and ReflectionPractice. GroupChoice renders one group and its pins
+ *   for this list and ApplicationExamples. No state, refs or saves. It forwards clicks.
  */
 import { colors } from '../../_lib/sorting/icons'
 import { Button } from '@/app/_components/ui/button'
@@ -38,18 +39,28 @@ export function PrioritizeGroups({ groups, pins, onToggleGroupPriority }: {
     {onToggleGroupPriority && <p>Select again to undo.</p>}
     <div data-slot="group-priority-options" className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
       {groups.map((pinGroup, i) => <div key={pinGroup.uid}>
-        <Button data-slot="group-priority-choice" size="lg" variant="secondary" className="w-full" aria-pressed={!!pinGroup.priorityRank} disabled={!onToggleGroupPriority || hasReachedLimit && !pinGroup.priorityRank}
-          onClick={() => onToggleGroupPriority?.(i + 1)}>
-          <span className="text-subheading" style={{ color: colors[pinGroup.icon >> 3] }}>{'■▲◆●✚⬢★◐'[pinGroup.icon % 8]}</span>
-          {pinGroup.priorityRank && ' ✓'} {pinGroup.name.trim() && pinGroup.name.trim() + ' ·'} {pinGroup.pinIds.length} {pinGroup.pinIds.length === 1 ? 'pin' : 'pins'}
-          <span className="mt-2 grid grid-cols-3 gap-1">
-            {pinGroup.pinIds.slice(0, 3).map(id => {
-              const pin = pins.find(pinRecord => pinRecord.id === id)!
-              return <span className="truncate" key={id}><PinPreview src={pin.image_url} title={pin.title || pin.type} /></span>
-            })}
-          </span>
-        </Button>
+        <GroupChoice pinGroup={pinGroup} pins={pins}
+          disabled={!onToggleGroupPriority || hasReachedLimit && !pinGroup.priorityRank}
+          onClick={() => onToggleGroupPriority?.(i + 1)} />
       </div>)}
     </div>
   </section>
+}
+
+export function GroupChoice({ pinGroup, pins, disabled, onClick }: {
+  pinGroup: Group, pins: Pins, disabled?: boolean, onClick?: () => void
+}) {
+  return (
+    <Button data-slot="group-priority-choice" size="lg" variant="secondary" className="w-full" aria-pressed={!!pinGroup.priorityRank} disabled={disabled}
+      onClick={onClick}>
+      <span className="text-subheading" style={{ color: colors[pinGroup.icon >> 3] }}>{'■▲◆●✚⬢★◐'[pinGroup.icon % 8]}</span>
+      {pinGroup.priorityRank && ' ✓'} {pinGroup.name.trim() && pinGroup.name.trim() + ' ·'} {pinGroup.pinIds.length} {pinGroup.pinIds.length === 1 ? 'pin' : 'pins'}
+      <span className="mt-2 grid grid-cols-3 gap-1">
+        {pinGroup.pinIds.slice(0, 3).map(id => {
+          const pin = pins.find(pinRecord => pinRecord.id === id)!
+          return <span className="truncate" key={id}><PinPreview src={pin.image_url} title={pin.title || pin.type} /></span>
+        })}
+      </span>
+    </Button>
+  )
 }

@@ -2,6 +2,7 @@
  * Sample weeks, pins and groups for ApplicationExamples.
  * Static fixtures only. No props, state, refs, network requests or saves.
  */
+import { SortingBoard } from '@/app/reflection/_lib/sorting/sorting-board'
 import type { Group } from '@/app/_lib/history'
 
 export const weeks = [
@@ -22,3 +23,12 @@ export const groups: Group[] = [
   { uid: 'light', name: 'Light', icon: 3, pinIds: [1, 2], prioritizedPinIds: [1], priorityRank: 1 },
   { uid: 'texture', name: 'Texture', icon: 10, pinIds: [3], prioritizedPinIds: [], priorityRank: null },
 ]
+
+// Grid mode keeps the two example pins in normal document flow.
+export const board = new SortingBoard(
+  pins.slice(0, 2).map(pin => ({ id: pin.id, title: pin.title, image: null, url: null })),
+  { groups }, 320, () => {}, () => {}
+)
+board.mode = 1
+board.selected = [1]
+board.state.active = 0

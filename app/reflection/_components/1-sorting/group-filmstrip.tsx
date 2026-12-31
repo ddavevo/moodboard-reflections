@@ -15,7 +15,8 @@
  * - Sends names, membership edits and drop positions to the board model.
  *
  * Used by:
- * - SortPins
+ * - SortPins. GroupChip and FilmstripPin also render individual samples in ApplicationExamples.
+ *   They read the board and indexes, forward actions and own no state, refs or saves.
  */
 import { Ellipsis, Minus, Plus, X } from 'lucide-react'
 import {
@@ -88,27 +89,14 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
           <div><Button onClick={()=>{board.selected=active.members.slice();board.filter=0;board.changed()}}>Select pins</Button></div>
         </div>
         <div data-slot="group-pins" className="lane" data-j={j}>
-          {active.members.map(i=>{
-            const image=<PinImage board={board} i={i} group={j}/>
-            return <div data-slot="filmstrip-pin" className="stripPin" key={i}>
-              {board.source[i].url?<SourceLink board={board} i={i}>{image}</SourceLink>:image}
-              <div data-slot="filmstrip-pin-actions" className="stripActions">
-                <Button aria-label={'Add '+board.title(i)+' to another group'} title="Add to another group"
-                  onClick={()=>board.show({kind:'share',pin:i})}><Plus data-icon="only" aria-hidden="true" /></Button>
-                <Button aria-label={'Remove '+board.title(i)+' from '+label(active)} title="Remove from this group"
-                  onClick={()=>board.removePin(j,i)}><Minus data-icon="only" aria-hidden="true" /></Button>
-              </div>
-            </div>
-          })}
+          {active.members.map(i => <FilmstripPin key={i} board={board} i={i} j={j} />)}
           <span data-slot="group-drop-target" className="target">Drop pins here</span>
         </div>
         <Button data-slot="collapse-filmstrip" className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}><X data-icon="only" aria-hidden="true" /></Button>
       </div>}
       {board.groups.length>0 && <div data-slot="group-list" className="chips">
         {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
-          <Button data-slot="group-chip" className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
-            <Identity group={g}/><span data-slot="group-count" className="total">{g.members.length}</span>
-          </Button>
+          <GroupChip board={board} k={k} onClick={() => activate(k)} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button data-slot="group-actions-trigger" className="more" aria-label={'Actions for '+label(g)} title="Group actions">
@@ -142,4 +130,27 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
       </div>}
     </section>
   )
+}
+
+export function GroupChip({ board, k, onClick }: { board: SortingBoard, k: number, onClick?: () => void }) {
+  const g = board.groups[k]
+  const j = board.state.active
+  return (
+    <Button data-slot="group-chip" className="chip" data-j={k} aria-pressed={j===k} onClick={onClick}>
+      <Identity group={g}/><span data-slot="group-count" className="total">{g.members.length}</span>
+    </Button>
+  )
+}
+
+export function FilmstripPin({ board, i, j }: { board: SortingBoard, i: number, j: number }) {
+  const image=<PinImage board={board} i={i} group={j}/>
+  return <div data-slot="filmstrip-pin" className="stripPin">
+    {board.source[i].url?<SourceLink board={board} i={i}>{image}</SourceLink>:image}
+    <div data-slot="filmstrip-pin-actions" className="stripActions">
+      <Button aria-label={'Add '+board.title(i)+' to another group'} title="Add to another group"
+        onClick={()=>board.show({kind:'share',pin:i})}><Plus data-icon="only" aria-hidden="true" /></Button>
+      <Button aria-label={'Remove '+board.title(i)+' from '+label(board.groups[j])} title="Remove from this group"
+        onClick={()=>board.removePin(j,i)}><Minus data-icon="only" aria-hidden="true" /></Button>
+    </div>
+  </div>
 }
