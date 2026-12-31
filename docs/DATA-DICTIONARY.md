@@ -123,3 +123,7 @@ group members  board group.members → group.pinIds → weekRecord.pinGroups →
 ```
 
 The arrows show where values are copied or transformed. Editing `text` changes the editor immediately. The database changes only when a write succeeds.
+
+## Development theme preview
+
+`tokens` contains CSS property names and declared values from `app/style.css`. `edits` maps changed names to temporary CSS values. Both exist only for the design system page and never enter saved weeks or backups.

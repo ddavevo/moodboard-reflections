@@ -144,3 +144,7 @@ Its local `pinGroups`, `groupReflections`, `drafts` and `draft` hold working cop
 | [SimulationBoard](../app/reflection/simulate/_components/summary.tsx) | Receives WeeklyBoardProps (`weekStart`, `weekLabel`, `weeks`, `result?`, `view?`) from Home and merges the session result into WeeklyBoard. |
 
 SimulationBoard calls `useSimulation(boardUrl)`. Its `simulation` state starts at null, then holds the parsed session data. A missing entry sends the user back to the board.
+
+## Design system playground
+
+In development, `app/design-system/page.tsx` reads theme declarations and passes them to `_components/playground.tsx`. Playground owns search, view selection and preview edits. Its sibling `examples.tsx` shows the shared controls with their filenames and handles sample actions locally. Edit the controls in `app/_components/ui/`.

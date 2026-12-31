@@ -36,3 +36,7 @@ npm run test:browser -- tests/reflection/_components/1-sorting/workspace/1-sort-
 ```
 
 Check that the filter matched the intended cases. Omit the title filter to run the whole file. See [Running tests](../README.md#running-tests) for full suites and server settings.
+
+## Design system playground
+
+Run `npm run test:browser -- tests/design-system/page.spec.ts` for changes to the development preview, token search or theme reset. It checks phone and desktop widths and keyboard dismissal of the sample dialog.

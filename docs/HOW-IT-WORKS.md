@@ -127,3 +127,7 @@ For another practice trace, search for `onRenameGroup=` in ReflectOnPin. Editing
 ## Archive a reflection export
 
 Run `node scripts/archive-reflections.mjs path/to/export.json` with a JSON export from Data & backup. The script validates the export, copies the original bytes to a new folder under `data/archives/` and writes a linked Markdown index and one file per week. Each pin has a question and answer table. Empty answers appear as dashes. This folder is ignored by Git. Keep a separate copy for safekeeping. The script reads the supplied snapshot only and leaves browser storage untouched.
+
+## Previewing shared styles
+
+Run `npm run dev` and open [/design-system](http://127.0.0.1:3000/design-system). Try controls under Components or search Theme tokens by name or value. Live theme temporarily overrides CSS variables on the document so menus and dialogs share the preview. Reset theme, reload or leave the page to clear overrides. Make lasting theme edits in the static theme block in `app/style.css`. The route calls `notFound()` outside development.
