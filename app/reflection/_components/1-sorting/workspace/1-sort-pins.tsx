@@ -103,27 +103,27 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
     '--w': Math.round(164 * (board?.state.gridZoom ?? 1)) + 'px'
   } as CSSProperties
   return <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
-    <nav aria-label="Sorting controls">
-      <h1 className="grow">What caught your eye?</h1>
+    <nav data-slot="sorting-controls" aria-label="Sorting controls">
+      <h1 data-slot="sorting-title" className="grow">What caught your eye?</h1>
       <ToggleGroup label="Sorting view" className="tabs" value={board?.mode ? 'grid' : 'canvas'}
         onValueChange={value => {
           if (!board) return
           board.mode = value === 'grid' ? 1 : 0
           board.changed()
         }}>
-        <ToggleGroupItem value="canvas">Canvas</ToggleGroupItem>
-        <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+        <ToggleGroupItem data-slot="canvas-view" value="canvas">Canvas</ToggleGroupItem>
+        <ToggleGroupItem data-slot="grid-view" value="grid">Grid</ToggleGroupItem>
       </ToggleGroup>
-      <Button onClick={() => board?.show({ kind: 'guide' })}>Guide</Button>
+      <Button data-slot="sorting-guide" onClick={() => board?.show({ kind: 'guide' })}>Guide</Button>
     </nav>
-    <div className="boardFrame">
-      <div id="board" ref={canvas} style={style}
-        className={(board?.mode ? 'grid' : 'free') + (board?.active ? ' group-open' : '')}
+    <div data-slot="board-frame" className="boardFrame">
+      <div data-slot="sorting-board" id="board" ref={canvas} style={style}
+        data-view={board?.mode ? 'grid' : 'canvas'} data-group-open={!!board?.active}
         onScroll={e => { if (board?.mode) { board.state.scroll = e.currentTarget.scrollTop; board.saveView() } }}>
         {board && <Pins board={board} />}
       </div>
-      <div className="boardFilter">
-        <Button title="Keep each group together in filmstrip order, with unreviewed pins last"
+      <div data-slot="board-filters" className="boardFilter">
+        <Button data-slot="organize-pins" title="Keep each group together in filmstrip order, with unreviewed pins last"
           onClick={() => board?.organizePins(canvas.current!)}>Organize pins</Button>
         <Popover>
           <PopoverTrigger asChild>
@@ -145,43 +145,43 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
                   {name}
                 </label>)}
             </RadioGroup>
-            <Button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
+            <Button data-slot="clear-filters" disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
           </PopoverContent>
         </Popover>
       </div>
       <TooltipProvider delayDuration={400}>
-        <div className="boardZoom" role="group" aria-label="Zoom controls">
+        <div data-slot="zoom-controls" className="boardZoom" role="group" aria-label="Zoom controls">
           <Tooltip label="Zoom out">
-            <Button aria-label="Zoom out" onClick={() => zoom(.8)}><Minus data-icon="only" aria-hidden="true" /></Button>
+            <Button data-slot="zoom-out" aria-label="Zoom out" onClick={() => zoom(.8)}><Minus data-icon="only" aria-hidden="true" /></Button>
           </Tooltip>
           <Tooltip label="Fit pins to view">
-            <Button aria-label="Fit" onClick={() => zoom(0)}><Scan data-icon="only" aria-hidden="true" /></Button>
+            <Button data-slot="fit-pins" aria-label="Fit" onClick={() => zoom(0)}><Scan data-icon="only" aria-hidden="true" /></Button>
           </Tooltip>
           <Tooltip label="Zoom in">
-            <Button aria-label="Zoom in" onClick={() => zoom(1.25)}><Plus data-icon="only" aria-hidden="true" /></Button>
+            <Button data-slot="zoom-in" aria-label="Zoom in" onClick={() => zoom(1.25)}><Plus data-icon="only" aria-hidden="true" /></Button>
           </Tooltip>
         </div>
-        {board && <div className="boardHistory" role="group" aria-label="Board history">
+        {board && <div data-slot="board-history" className="boardHistory" role="group" aria-label="Board history">
           <Tooltip label="Undo">
-            <Button aria-label="Undo" disabled={!board.history.canUndo} onClick={() => board.restore('undo')}><Undo2 data-icon="only" aria-hidden="true" /></Button>
+            <Button data-slot="board-undo" aria-label="Undo" disabled={!board.history.canUndo} onClick={() => board.restore('undo')}><Undo2 data-icon="only" aria-hidden="true" /></Button>
           </Tooltip>
           <Tooltip label="Redo">
-            <Button aria-label="Redo" disabled={!board.history.canRedo} onClick={() => board.restore('redo')}><Redo2 data-icon="only" aria-hidden="true" /></Button>
+            <Button data-slot="board-redo" aria-label="Redo" disabled={!board.history.canRedo} onClick={() => board.restore('redo')}><Redo2 data-icon="only" aria-hidden="true" /></Button>
           </Tooltip>
         </div>}
       </TooltipProvider>
-      {board && selected > 0 && <div className="boardActions" role="group" aria-label="Board actions">
+      {board && selected > 0 && <div data-slot="board-actions" className="boardActions" role="group" aria-label="Board actions">
         {board.groups.length > 0 && <GroupPicker board={board} />}
-        <Button className="on" onClick={() => board.add(board.groups.length)}>Group selection</Button>
+        <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Group selection</Button>
       </div>}
     </div>
     {board && <>
       <GroupFilmstrip board={board} />
-      <footer id="bar">
+      <footer data-slot="sorting-footer" id="bar">
         <span className="grow">{selected ? selected + ' selected' :
           board.source.filter((_, i) => board.reviewed(i)).length + ' / ' + pins.length + ' reviewed'}</span>
-        {filter === pinFilters.Unreviewed && board.selected.some(i => !board.reviewed(i)) && <Button onClick={() => board.markReviewed()}>Mark reviewed</Button>}
-        <Button className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</Button>
+        {filter === pinFilters.Unreviewed && board.selected.some(i => !board.reviewed(i)) && <Button data-slot="mark-reviewed" onClick={() => board.markReviewed()}>Mark reviewed</Button>}
+        <Button data-slot="sorting-continue" className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</Button>
       </footer>
       {board.dialog && <BoardDialog board={board} />}
       <Notification variant="toast">{board.toast}</Notification>

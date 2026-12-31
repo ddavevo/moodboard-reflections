@@ -65,9 +65,9 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   const simulationQuery = simulation ? '&simulation=true' : ''
 
   return (
-    <main data-completed={completed || undefined} className={cn(styles.board, 'mx-auto max-w-[1600px] px-[5vw] pb-20')}>
+    <main data-slot="weekly-board" data-completed={completed || undefined} className={cn(styles.board, 'mx-auto max-w-[1600px] px-[5vw] pb-20')}>
 
-      <header className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] flex-wrap items-center justify-between gap-4 py-7">
+      <header data-slot="weekly-header" className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] flex-wrap items-center justify-between gap-4 py-7">
         <strong>
           Moodboard Reflections
           {!completed && <span className="ml-3 font-normal text-stone-500">Board</span>}
@@ -79,15 +79,15 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
         </div>
       </header>
 
-      <section className={cn(styles.heading, 'flex flex-wrap items-end justify-between gap-5 pt-12 pb-8')}>
+      <section data-slot="week-heading" className={cn(styles.heading, 'flex flex-wrap items-end justify-between gap-5 pt-12 pb-8')}>
         <div>
-          <nav className={cn(styles.navigation, 'flex items-center gap-4')}>
+          <nav data-slot="week-navigation" className={cn(styles.navigation, 'flex items-center gap-4')}>
             <h1>{weekLabel}</h1>
             <div className="flex gap-2">
-              <a aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}><ChevronLeft data-icon="only" aria-hidden="true" /></a>
+              <a data-slot="previous-week" aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}><ChevronLeft data-icon="only" aria-hidden="true" /></a>
               {weekStart >= monday()
-                ? <Button variant="secondary" aria-label="Next week" disabled><ChevronRight data-icon="only" aria-hidden="true" /></Button>
-                : <a aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + viewQuery}><ChevronRight data-icon="only" aria-hidden="true" /></a>}
+                ? <Button data-slot="next-week-disabled" variant="secondary" aria-label="Next week" disabled><ChevronRight data-icon="only" aria-hidden="true" /></Button>
+                : <a data-slot="next-week" aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + viewQuery}><ChevronRight data-icon="only" aria-hidden="true" /></a>}
             </div>
           </nav>
 
@@ -100,7 +100,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
         </div>
 
         {completed &&
-          <div className={styles.views} role="group" aria-label="Week view">
+          <div data-slot="week-views" className={styles.views} role="group" aria-label="Week view">
             <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=board'}>Board</a>
             <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
           </div>}
@@ -112,10 +112,10 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
           <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="end"
             className="grid w-72 max-w-[90vw] gap-3">
             {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
-            <form action="/" className="grid gap-3">
+            <form data-slot="week-date-form" action="/" className="grid gap-3">
               {selectedView && <input type="hidden" name="view" value={selectedView} />}
               <Input data-slot="week-date" className="cursor-pointer" aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
-              <Button variant="secondary">Show week</Button>
+              <Button data-slot="show-week" variant="secondary">Show week</Button>
             </form>
           </PopoverContent>
         </Popover>
@@ -164,7 +164,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
 
 function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
+    <div data-slot="weekly-pin-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin => {
         const src = pin.image_url
         const href = pin.source_url || (pin.arena_block_id > 0 ? 'https://www.are.na/block/' + pin.arena_block_id : null)
@@ -173,15 +173,15 @@ function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
 
         const card = <>
           <PinPreview key={src} src={src} title={title} />
-          <div className="truncate mt-3" title={title}>
+          <div data-slot="weekly-pin-title" className="truncate mt-3" title={title}>
             {title}
           </div>
           {domain && <p className="mt-1">{domain} ↗ </p>}
         </>
 
         return href
-          ? <a className="min-w-0" key={pin.id} href={href} target="_blank" rel="noreferrer">{card}</a>
-          : <article className="min-w-0" key={pin.id}>{card}</article>
+          ? <a data-slot="weekly-pin-link" className="min-w-0" key={pin.id} href={href} target="_blank" rel="noreferrer">{card}</a>
+          : <article data-slot="weekly-pin" className="min-w-0" key={pin.id}>{card}</article>
       })}
     </div>
   );

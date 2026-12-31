@@ -84,7 +84,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
       <PinImport key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
 
       <form action={startReflection.bind(null, weekStart)}>
-        <Button disabled={!pins.length}>
+        <Button data-slot="open-reflection" disabled={!pins.length}>
           {currentWeek.savedScreen ? "Resume reflection" : "Start reflection"}
         </Button>
       </form>

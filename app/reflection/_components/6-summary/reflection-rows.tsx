@@ -31,9 +31,9 @@ export function ReflectionRows({ sections, pinReflections, binder, concepts, byG
   function groupReflection({ uid, name, icon, collective }: Section) {
     const label = name || 'Unnamed group'
     const concept = collective && names.get(reflectionKey({ kind: 'group', groupUid: uid }))
-    return <div className="summary-collective" key={uid}>
+    return <div data-slot="summary-group-answers" className="summary-collective" key={uid}>
       <h3>{icon !== null && <Mark icon={icon} />}{label}</h3>
-      {concept && concept !== label && <div className="summary-concept">{concept}</div>}
+      {concept && concept !== label && <div data-slot="summary-concept" className="summary-concept">{concept}</div>}
       {collective && <dl>
         <dt>What do you notice when looking at these together?</dt><dd>{collective.draft.observation}</dd>
         <dt>How do these references approach it differently?</dt><dd>{collective.draft.differences}</dd>
@@ -45,7 +45,7 @@ export function ReflectionRows({ sections, pinReflections, binder, concepts, byG
     const title = pin.title?.trim() || pin.type
     const concept = names.get(reflectionKey({ kind: 'pin', pinId: pin.id }))
     const groups = binder.filter(section => section.items.some(item => item.pin.id === pin.id))
-    return <article key={pin.id} className="summary-row">
+    return <article data-slot="summary-pin-row" key={pin.id} className="summary-row">
       <figure>
         <PinPreview src={pin.image_url} title={title} onEnlarge={button => onEnlarge(pin, button)} />
         {pin.source_url && <a href={pin.source_url} rel="noreferrer" target="_blank">
@@ -57,7 +57,7 @@ export function ReflectionRows({ sections, pinReflections, binder, concepts, byG
           <span key={uid} title={name || 'Unnamed group'}><Mark icon={icon} /></span>)}
           <span className="summary-title">{title}</span>
         </h4>
-        {concept && concept !== title && <div className="summary-concept">{concept}</div>}
+        {concept && concept !== title && <div data-slot="summary-concept" className="summary-concept">{concept}</div>}
         {'observation' in draft ? <dl>
           <dt>What stands out to you?</dt><dd>{draft.observation}</dd>
           <dt>What factors contribute to that?</dt><dd>{draft.contributingFactors}</dd>
@@ -71,7 +71,7 @@ export function ReflectionRows({ sections, pinReflections, binder, concepts, byG
     </article>
   }
 
-  return <div className="summary-rows">
+  return <div data-slot="summary-rows" className="summary-rows">
     {byGroup ? sections.map(section => <section key={section.uid}>
       {groupReflection(section)}
       {section.items.map(pinReflection)}

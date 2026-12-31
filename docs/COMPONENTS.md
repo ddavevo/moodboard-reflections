@@ -6,6 +6,10 @@ Search for the name after `<` in the JSX. Each row lists incoming props, then wh
 
 `useState` returns a value and a setter, such as `text` and `setText`. Changing state asks React to render again. A ref holds a value in `.current` without triggering a render. A live query follows changes in stored data.
 
+## Locating rendered parts
+
+Use the [slot lookup table](HOW-IT-WORKS.md#find-a-style) for the weekly board and numbered steps. A feature can supply a descriptive `data-slot` to a shared control. For example, `zoom-in` identifies a Button in SortPins. Repeated pins share `moodboard-pin` and have different `data-pin` indexes.
+
 ## Pages and shared controls
 
 Icon-only buttons render Lucide icons directly. Button centers and sizes children marked `data-icon="only"`. The caller supplies the accessible name with `aria-label`.

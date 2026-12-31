@@ -47,7 +47,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      const tab=await opened
      await expect(tab).toHaveURL('https://example.org/pin')
      await tab.close()
-     await expect(f.locator('.pin.sel')).toHaveCount(0)
+     await expect(f.locator('.pin[data-selected="true"]')).toHaveCount(0)
    }
  }
  const history=f.getByRole('group',{name:'Board history'})
@@ -56,9 +56,9 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  await expect(redo).toBeDisabled()
  for(let i=0;i<2;i++){
    await pin.click()
-   await expect(pin).toHaveClass(/sel/)
+   await expect(pin).toHaveAttribute('data-selected','true')
    await f.getByRole('heading',{name:'What caught your eye?'}).click()
-   await expect(f.locator('.pin.sel')).toHaveCount(0)
+   await expect(f.locator('.pin[data-selected="true"]')).toHaveCount(0)
    await pin.click()
    if(i){
      await expect(pin).toHaveCSS('outline-width','3px')
@@ -66,7 +66,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      await expect(f.locator('.tray')).toBeVisible()
      const clickOutside=()=>f.locator('#board').click({position:{x:3,y:3}})
      await clickOutside()
-     await expect(f.locator('.pin.sel')).toHaveCount(0)
+     await expect(f.locator('.pin[data-selected="true"]')).toHaveCount(0)
      await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','true')
      await expect(f.locator('.tray')).toBeVisible()
      await clickOutside()
@@ -85,7 +85,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      await expect(f.locator('dialog[open]')).toHaveCount(0)
      await p.keyboard.press('Escape')
      await expect(picker).toBeHidden()
-     await expect(pin).toHaveClass(/sel/)
+     await expect(pin).toHaveAttribute('data-selected','true')
      await f.locator('[data-pin]').nth(1).click()
      await btn(actions,'Add to group').click()
      await picker.getByRole('button').click()

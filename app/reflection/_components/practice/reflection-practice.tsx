@@ -106,7 +106,7 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
       : { ...pinGroup, priorityRank: priorityRank(i + 1), prioritizedPinIds: priorityIds.includes(i + 1) ? pinGroup.prioritizedPinIds : [] }))
   }
 
-  if (result) return <main className="mx-auto max-w-[1600px] px-[5vw] py-8">
+  if (result) return <main data-slot="practice-summary" className="mx-auto max-w-[1600px] px-[5vw] py-8">
     <h1>{weekLabel}</h1>
     {result === 'storage-error' && <div role="alert">
       <p>This summary is only available here because browser session storage is unavailable.</p>
@@ -116,8 +116,12 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
     <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={draft} />
   </main>
 
-  return <main className={step === 0 ? 'reflection flex h-dvh flex-col' :
-    entry || currentScreen === 'takeaway' ? 'reflection mx-auto min-h-dvh max-w-[1600px] px-[3vw] py-8' : 'reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8'}>
+  const layout = step === 0 ? 'sorting' : entry || currentScreen === 'takeaway' ? 'wide' : 'standard'
+  return <main data-slot="reflection-practice" data-layout={layout}
+    className="reflection mx-auto flex min-h-dvh flex-col
+      data-[layout=sorting]:mx-0 data-[layout=sorting]:h-dvh
+      data-[layout=wide]:block data-[layout=wide]:max-w-[1600px] data-[layout=wide]:px-[3vw] data-[layout=wide]:py-8
+      data-[layout=standard]:max-w-5xl data-[layout=standard]:px-[6vw] data-[layout=standard]:py-8">
     <div className="flex items-center justify-between gap-4 px-4">
       <div><strong>Simulation · Nothing is saved</strong><p>{weekLabel}</p></div>
       <div className="flex flex-wrap justify-end gap-x-5 gap-y-2 py-3">
@@ -128,13 +132,13 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
     <SortPins pins={pins} hidden={step !== 0} groups={pinGroups}
       onContinue={next => { setPinGroups(next); go('categories') }} />
     {step !== 0 && <>
-      <div className="mt-6 h-1 bg-stone-200" role="progressbar" aria-label="Reflection progress"
+      <div data-slot="practice-progress" className="mt-6 h-1 bg-stone-200" role="progressbar" aria-label="Reflection progress"
         aria-valuenow={step + 1} aria-valuemin={0} aria-valuemax={sections.length}>
         <div className="h-full bg-stone-800" style={{ width: (step + 1) / sections.length * 100 + '%' }} />
       </div>
       {step === 1 ? <PrioritizeGroups groups={pinGroups} pins={pins} onToggleGroupPriority={toggleId} /> :
         step <= 2 ? <PrioritizePins reflectionState={reflectionState} onTogglePinPriority={toggle} /> :
-          entry ? <div className="annotation binder-layout mt-6">
+          entry ? <div data-slot="practice-answers" className="annotation binder-layout mt-6">
             <ReflectionBinder binder={binder} active={currentScreen} disabled={false} onJump={go}
               onRenameGroup={(uid, name) => setPinGroups(groups => groups.map(group => group.uid === uid ? { ...group, name } : group))}/>
             {entry.kind === 'group'
@@ -145,11 +149,11 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
           </div> : <TakeawayFields draft={draft} binder={binder} onEdit={setDraft} />}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-        <Button size="lg" variant="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</Button>
+        <Button data-slot="practice-back" size="lg" variant="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</Button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>
-        {index < path.length - 1 ? <Button size="lg" disabled={blocked} onClick={() => go(nextScreen)}>
+        {index < path.length - 1 ? <Button data-slot="practice-next" size="lg" disabled={blocked} onClick={() => go(nextScreen)}>
           Next
-        </Button> : <Button size="lg" disabled={blocked} onClick={finishSimulation}>Complete week</Button>}
+        </Button> : <Button data-slot="practice-complete" size="lg" disabled={blocked} onClick={finishSimulation}>Complete week</Button>}
       </div>
     </>}
   </main>

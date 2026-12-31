@@ -127,7 +127,7 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
     setLeaving(false)
   }
 
-  return <form id="annotation" onSubmit={navigate} className="annotation binder-layout mt-6">
+  return <form data-slot="reflection-form" id="annotation" onSubmit={navigate} className="annotation binder-layout mt-6">
     <ReflectionBinder binder={binder} active={key} disabled={leaving} onJump={target=>move('jump',target)}
       onRenameGroup={(uid, name)=>{
         groupNamesRef.current.set(uid, name)
@@ -140,10 +140,10 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
         <ReflectFields item={item} number={number} total={total} src={item.pin.image_url} draft={draft}
           onEdit={change=>onEdit({...draft,...change})} leaving={leaving}/>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-      <Button size="lg" variant="secondary" value="back" formNoValidate disabled={leaving}>Back</Button>
+      <Button data-slot="reflection-back" size="lg" variant="secondary" value="back" formNoValidate disabled={leaving}>Back</Button>
       <p role="status">{status}</p>
       {status.startsWith('Save failed') && <Button size="lg" type="button" onClick={()=>persist(draft)}>Retry</Button>}
-      <Button size="lg" value="next" disabled={leaving || !complete}>Next</Button>
+      <Button data-slot="reflection-next" size="lg" value="next" disabled={leaving || !complete}>Next</Button>
     </div>
     </div>
   </form>
@@ -185,14 +185,14 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
   return (
     <div className="py-6">
       <p>Step 4 of 5 · Pin {number} of {total}</p>
-      <h1 className="mt-2 mb-6">{category}</h1>
-      <div className="comparison">
-        <section className="pin-reference" aria-label="Pin reference">
+      <h1 data-slot="pin-reflection-title" className="mt-2 mb-6">{category}</h1>
+      <div data-slot="pin-comparison" className="comparison">
+        <section data-slot="pin-reference" className="pin-reference" aria-label="Pin reference">
           <PinPreview src={src} title={title}/>
           {src && <div className="mt-3 line-clamp-2">{title}</div>}
           {pin.source_url && <a href={pin.source_url} target="_blank" rel="noreferrer" className="text-stone-600 underline">{domain} ↗</a>}
         </section>
-        <fieldset disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
+        <fieldset data-slot="pin-answers" disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
           {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
             <Textarea data-slot="pin-answer" className="mt-1.5" required rows={6} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
           </label>) : <>

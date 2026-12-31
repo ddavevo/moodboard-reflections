@@ -6,9 +6,9 @@
  * No state, refs, callbacks or saves.
  */
 import type { CSSProperties } from 'react'
-import { colors, iconName } from '../_lib/sorting/icons'
+import { colors, forms, iconName } from '../_lib/sorting/icons'
 
 export function Mark({icon}:{icon:number}){
-  return <i className={'mark f'+icon%8} role="img" aria-label={iconName(icon)}
+  return <i data-slot="group-mark" className="mark" data-shape={forms[icon % 8]} role="img" aria-label={iconName(icon)}
     style={{'--tone':colors[icon>>3]} as CSSProperties}/>
 }

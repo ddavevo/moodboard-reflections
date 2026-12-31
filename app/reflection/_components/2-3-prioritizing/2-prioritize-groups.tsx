@@ -32,13 +32,13 @@ export function PrioritizeGroups({ groups, pins, onToggleGroupPriority }: {
 }) {
   const colors = ['#2464cf', '#8645c4', '#d45517', '#398142', '#c9336b', '#00837c', '#ab7507', '#494ba6']
   const hasReachedLimit = groups.filter(pinGroup => pinGroup.priorityRank).length >= 3
-  return <section className="my-auto py-10">
+  return <section data-slot="prioritize-groups" className="my-auto py-10">
     <p>Step 2 of 5</p>
-    <h1 className="my-3 text-[clamp(40px,6vw,76px)] text-balance">Choose {['', 'one group', 'one or two groups', 'three groups'][Math.min(groups.length, 3)]}</h1>
+    <h1 data-slot="group-priority-title" className="my-3 text-[clamp(40px,6vw,76px)] text-balance">Choose {['', 'one group', 'one or two groups', 'three groups'][Math.min(groups.length, 3)]}</h1>
     {onToggleGroupPriority && <p>Select again to undo.</p>}
-    <div className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+    <div data-slot="group-priority-options" className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
       {groups.map((pinGroup, i) => <div key={pinGroup.uid}>
-        <Button size="lg" variant="secondary" className="w-full" aria-pressed={!!pinGroup.priorityRank} disabled={!onToggleGroupPriority || hasReachedLimit && !pinGroup.priorityRank}
+        <Button data-slot="group-priority-choice" size="lg" variant="secondary" className="w-full" aria-pressed={!!pinGroup.priorityRank} disabled={!onToggleGroupPriority || hasReachedLimit && !pinGroup.priorityRank}
           onClick={() => onToggleGroupPriority?.(i + 1)}>
           <span style={{ color: colors[pinGroup.icon >> 3], fontSize: 20 }}>{'■▲◆●✚⬢★◐'[pinGroup.icon % 8]}</span>
           {pinGroup.priorityRank && ' ✓'} {pinGroup.name.trim() && pinGroup.name.trim() + ' ·'} {pinGroup.pinIds.length} {pinGroup.pinIds.length === 1 ? 'pin' : 'pins'}

@@ -42,14 +42,14 @@ export function ReflectionBinder({binder, active, disabled, onJump, onRenameGrou
   }, [active])
   function row(item: Destination) {
     const label = item.kind === 'pin' ? title(item.pin) : 'Reflect on group'
-    return <Button type="button" variant="secondary" key={item.key} title={label}
+    return <Button data-slot="binder-entry" type="button" variant="secondary" key={item.key} title={label}
       aria-current={item.key === active ? 'step' : undefined} disabled={disabled} onClick={()=>onJump(item.key)}>
       {item.kind === 'pin' ? <Thumbnail pin={item.pin}/> : <span aria-hidden>↳</span>}
       <span className="truncate">{label}</span>
       <span aria-label={item.complete ? 'Complete' : 'Incomplete'}>{item.complete ? '✓' : '○'}</span>
     </Button>
   }
-  return <nav ref={nav} className="binder" aria-label="Reflection binder">
+  return <nav data-slot="reflection-binder" ref={nav} className="binder" aria-label="Reflection binder">
     {binder.map(section=><section key={section.uid}>
       <h2 className="mb-2 flex items-center gap-2 font-semibold wrap-anywhere">
         {section.icon != null && <Mark icon={section.icon}/>}
@@ -77,20 +77,20 @@ export function GroupFields({item, draft, disabled, onEdit}: {
   const [expanded, setExpanded] = useState<number | null>(null)
   return <div className="py-6">
     <p>Step 4 of 5 · Collective reflection</p>
-    <h1 className="mt-2 mb-6">{item.name}</h1>
-    <div className="comparison">
+    <h1 data-slot="group-reflection-title" className="mt-2 mb-6">{item.name}</h1>
+    <div data-slot="group-comparison" className="comparison">
       <section aria-label="References and individual reflections">
         {item.items.map(({pin,draft: note})=>{
           const enlarged = expanded === pin.id
-          return <article key={pin.id}>
-            <div className={enlarged ? 'col-span-full' : ''}>
-              <Button type="button" variant="secondary" aria-label={'Resize reference ' + title(pin)}
+          return <article data-slot="group-reference" data-expanded={enlarged} key={pin.id}>
+            <div data-slot="group-reference-preview">
+              <Button data-slot="resize-reference" type="button" variant="secondary" aria-label={'Resize reference ' + title(pin)}
                 aria-expanded={enlarged} onClick={()=>setExpanded(enlarged ? null : pin.id)}>
                 <PinPreview src={pin.image_url} title={title(pin)}/>
               </Button>
               {pin.source_url && <a className="underline" href={pin.source_url} target="_blank" rel="noreferrer">Open source ↗</a>}
             </div>
-            <dl className={enlarged ? 'col-span-full' : ''}>
+            <dl data-slot="group-reference-notes">
               {'observation' in note ? <>
                 <dt>What stands out</dt><dd>{note.observation || 'No note yet'}</dd>
                 <dt>Contributing factors</dt><dd>{note.contributingFactors || 'No note yet'}</dd>
@@ -104,7 +104,7 @@ export function GroupFields({item, draft, disabled, onEdit}: {
           </article>
         })}
       </section>
-      <fieldset disabled={disabled} className="grid min-w-0 gap-5">
+      <fieldset data-slot="group-answers" disabled={disabled} className="grid min-w-0 gap-5">
         <label>What do you notice when looking at these together?
           <Textarea data-slot="group-answer" className="mt-1.5" required rows={6} value={draft.observation} onChange={e=>onEdit({...draft, observation:e.target.value})}/>
         </label>

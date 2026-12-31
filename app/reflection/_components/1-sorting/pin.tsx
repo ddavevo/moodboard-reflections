@@ -28,14 +28,14 @@ import { Mark } from '../mark'
 import { label } from '../../_lib/sorting/icons'
 
 export function Identity({group}:{group:BoardGroup}){
-  return <span className="identity"><Mark icon={group.icon}/>{group.name && <span>{group.name}</span>}</span>
+  return <span data-slot="group-identity" className="identity"><Mark icon={group.icon}/>{group.name && <span>{group.name}</span>}</span>
 }
 
 type PinProps={board:SortingBoard,i:number}
 
 export function SourceLink({board,i,children}:{children:ReactNode} & PinProps){
   const url=board.source[i].url
-  return url ? <a href={url} target="_blank" rel="noreferrer" draggable={false}
+  return url ? <a data-slot="pin-source" href={url} target="_blank" rel="noreferrer" draggable={false}
     title="Open source in a new tab" aria-label={'Open source for '+board.title(i)}>{children}</a> : null
 }
 
@@ -52,7 +52,7 @@ export function PinImage({board,i,group}:PinProps & {group?:number}){
   const [failed,setFailed]=useState(false)
   const {image,title}=board.source[i]
   const src=!failed && image?.startsWith('https://') ? image : fallback(title)
-  return <img draggable={group!==undefined} src={src} alt={group===undefined?'':board.title(i)}
+  return <img data-slot="sorting-pin-image" draggable={group!==undefined} src={src} alt={group===undefined?'':board.title(i)}
     data-id={group===undefined?undefined:i} data-src={group} onError={()=>setFailed(true)}/>
 }
 
@@ -70,15 +70,15 @@ function MembershipTip({board,i,badge,close,hold,leave}:PinProps & {
     tip.style.left=Math.max(8,Math.min(rect.left,innerWidth-tip.offsetWidth-8))+'px'
     tip.style.top=(above>=tip.offsetHeight||above>=below?rect.top-tip.offsetHeight-5:rect.bottom+5)+'px'
   })
-  return <div ref={ref} id="membershipTip" role="group" aria-label={'Groups for '+board.title(i)}
+  return <div data-slot="pin-groups" ref={ref} id="membershipTip" role="group" aria-label={'Groups for '+board.title(i)}
     onPointerEnter={hold} onPointerLeave={e=>{if(e.pointerType!=='touch')leave()}} onFocus={hold}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))leave()}}>
     {groups.map(group=><div key={group.uid}>
       <Identity group={group}/>
-      <Button className="minus" aria-label={'Remove from '+label(group)}
+      <Button data-slot="remove-pin-from-group" className="minus" aria-label={'Remove from '+label(group)}
         onClick={()=>board.removePin(board.groups.indexOf(group),i)}><Minus data-icon="only" aria-hidden="true" /></Button>
     </div>)}
-    <div><span>Add to group</span><Button className="plus" aria-label="Add to group"
+    <div><span>Add to group</span><Button data-slot="share-pin" className="plus" aria-label="Add to group"
       onClick={()=>{close();board.show({kind:'share',pin:i})}}><Plus data-icon="only" aria-hidden="true" /></Button></div>
   </div>
 }
@@ -110,10 +110,11 @@ export function Pins({board}:{board:SortingBoard}){
   return <>
     {visible.map(i=>{
       const groups=board.memberships(i)
-      const classes=['pin',!board.mode&&z<.55&&'tiny',board.active?.members.includes(i)&&'member',
-        board.selected.includes(i)&&'sel'].filter(Boolean).join(' ')
       return <div data-slot="moodboard-pin" key={i} tabIndex={0} role="button" aria-label={board.title(i)} title={board.title(i)}
-        draggable={false} data-pin={i} className={classes}
+        draggable={false} data-pin={i} className="pin"
+        data-selected={board.selected.includes(i)}
+        data-compact={!board.mode && z < .55}
+        data-group-member={board.active?.members.includes(i)}
         style={board.mode?undefined:{left:x+positions[i].x*z,top:y+positions[i].y*z,width:160*z}}
         onFocus={e=>{
           const badge=e.currentTarget.querySelector<HTMLElement>('.membership')
@@ -126,7 +127,7 @@ export function Pins({board}:{board:SortingBoard}){
           if(board.mode) board.pick(i)
         }}>
         <PinImage board={board} i={i}/>
-        {groups.length>0 && <Button type="button" className="membership" aria-label="Show groups" aria-expanded={tip?.i===i}
+        {groups.length>0 && <Button data-slot="pin-membership" type="button" className="membership" aria-label="Show groups" aria-expanded={tip?.i===i}
           onClick={e=>show(i,e.currentTarget)} aria-controls={tip?.i===i?'membershipTip':undefined}
           onPointerEnter={e=>{if(e.pointerType!=='touch'&&!e.buttons)show(i,e.currentTarget)}} onPointerLeave={e=>{if(e.pointerType!=='touch')leave()}}>
           {groups.slice(0,3).map(g=><Mark key={g.uid} icon={g.icon}/>)}
@@ -135,7 +136,7 @@ export function Pins({board}:{board:SortingBoard}){
         <SourceLink board={board} i={i}>↗</SourceLink>
       </div>
     })}
-    {!visible.length && <p style={{padding:24}}>No pins in this view. Clear the filters to show every pin.</p>}
+    {!visible.length && <p data-slot="empty-pin-view" className="p-6">No pins in this view. Clear the filters to show every pin.</p>}
     {tip && <MembershipTip board={board} {...tip} close={close} hold={hold} leave={leave}/>}
   </>
 }

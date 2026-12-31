@@ -35,9 +35,9 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   const capture={...options,capture:true}
   const fingers=new Map<number,Point>()
   let drag:Drag|undefined, space=false, frame=0, safariScale=0
-  const hand=(on:boolean)=>{space=on;board.classList.toggle('hand',on)}
+  const hand=(on:boolean)=>{space=on;board.toggleAttribute('data-pan-ready',on)}
   const dropTarget=(e:PointerEvent)=>document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('#rail [data-j]')
-  const clearDrops=()=>root.querySelectorAll('#rail .over').forEach(el=>el.classList.remove('over'))
+  const clearDrops=()=>root.querySelectorAll('#rail [data-drag-over]').forEach(el=>el.removeAttribute('data-drag-over'))
 
   // Pointer capture can retarget a pin's click to the board.
   let outsideStart:(Point & {hadSelection:boolean})|undefined
@@ -134,11 +134,11 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     const {x,y}=model.state
     drag={id:e.pointerId,pan,pin,pins,start:point(e),origin:{x,y},initial:model.selected,
       scroll:board.scrollTop,extend:e.shiftKey,moved:false,moving:[],bounds:[]}
-    if(pan) board.classList.add('panning')
+    if(pan) board.setAttribute('data-panning', '')
     else if(pin) drag.moving=model.selected.includes(index(pin))?pins.filter(el=>model.selected.includes(index(el))):[pin]
     else{
       drag.box=document.createElement('div')
-      drag.box.className='marquee'
+      drag.box.dataset.slot = 'selection-marquee'
       board.append(drag.box)
     }
     if(!pin||model.mode) drag.bounds=pins.map(el=>el.getBoundingClientRect())
@@ -146,7 +146,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   },options)
 
   function showInsertion(d:Drag,e:PointerEvent){
-    d.marker?.classList.remove('insertBefore','insertAfter')
+    d.marker?.removeAttribute('data-insert')
     d.slot=undefined
     if(!board.contains(document.elementFromPoint(e.clientX,e.clientY))) return
     const y=e.clientY+board.scrollTop-d.scroll
@@ -159,7 +159,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     const after=e.clientX>r.left+r.width/2
     d.slot=nearest+Number(after)
     d.marker=d.pins[nearest]
-    d.marker.classList.add(after?'insertAfter':'insertBefore')
+    d.marker.dataset.insert = after ? 'after' : 'before'
   }
 
   function move(e:PointerEvent){
@@ -173,12 +173,12 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     if(pin){
       clearDrops()
       const target=dropTarget(e)
-      target?.classList.add('over')
+      target?.setAttribute('data-drag-over', '')
       if(model.mode||target){
         if(!drag.ghost){
           drag.ghost=document.createElement('img')
           drag.ghost.src=pin.querySelector('img')!.src
-          drag.ghost.className='dragPreview'
+          drag.ghost.dataset.slot = 'pin-drag-preview'
           root.append(drag.ghost)
         }
         drag.ghost.style.transform=`translate(${e.clientX+8}px,${e.clientY-42}px)`
@@ -198,13 +198,13 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     if(!drag||e&&drag.id!==e.pointerId) return
     if(e) move(e)
     const {id,pan,initial,moving,pin,moved,start,extend,box,ghost,marker,slot,pins}=drag
-    marker?.classList.remove('insertBefore','insertAfter')
+    marker?.removeAttribute('data-insert')
     drag=undefined
     ghost?.remove()
     box?.remove()
     clearDrops()
     for(const el of moving) Object.assign(el.style,{transform:'',zIndex:''})
-    board.classList.remove('panning')
+    board.removeAttribute('data-panning')
     if(board.hasPointerCapture(id)) board.releasePointerCapture(id)
     if(pan){
       if(e?.pointerType==='touch'&&!moved&&!pin){model.selected=[];model.refresh()}

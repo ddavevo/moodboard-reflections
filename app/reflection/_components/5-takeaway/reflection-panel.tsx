@@ -74,7 +74,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
     !choices.some(choice => reflectionKey(choice.reflection) === reflectionKey(reflection)))
   const mention = picker.kind === 'mention'
   const canApply = !busy && (picker.kind === 'update' || selected.length > 0)
-  return <aside className="reflection-panel" aria-label="Choose reflections" onKeyDown={event => {
+  return <aside data-slot="reflection-picker" className="reflection-panel" aria-label="Choose reflections" onKeyDown={event => {
     if (event.key === 'Escape') {
       event.preventDefault()
       onCancel()
@@ -91,7 +91,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
       }} />
     <div className="reflection-list flex flex-col gap-2">
       {unavailable.map(reflection => <Button type="button" key={reflectionKey(reflection)}
-        variant="secondary" className="reflection-choice" disabled={busy} aria-pressed="true"
+        variant="secondary" data-slot="reflection-choice" className="reflection-choice" disabled={busy} aria-pressed="true"
         onClick={() => setSelected(selected.filter(item => item !== reflection))}>
         Unavailable {reflection.kind} reflection · Remove
       </Button>)}
@@ -99,7 +99,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
       {matches.map(item => {
         const key = reflectionKey(item.reflection)
         const checked = selected.some(reflection => reflectionKey(reflection) === key)
-        return <Button key={key} type="button" variant="secondary" className="reflection-choice"
+        return <Button key={key} type="button" variant="secondary" data-slot="reflection-choice" className="reflection-choice"
           disabled={busy} aria-pressed={mention ? undefined : checked}
           onClick={() => {
             if (mention) onInsert(item)
@@ -219,7 +219,7 @@ export function ReflectionPanel({
 
   return <>
     {renderPanel()}
-    {activePhrase && <div ref={popupRef} role="dialog" aria-label="Supporting reflections" className="phrase-popup">
+    {activePhrase && <div data-slot="supporting-reflections" ref={popupRef} role="dialog" aria-label="Supporting reflections" className="phrase-popup">
       {renderPanel(activePhrase)}
     </div>}
   </>
@@ -233,7 +233,7 @@ export function ReflectionPanel({
     // Only reorder the sidebar. The picker and supporting reflections keep binder order.
     if (!activePhrase) reflections.sort((a, b) => Number(b.group) - Number(a.group))
 
-    return <aside className="reflection-panel" aria-label={activePhrase ? 'Linked reflections' : 'Your reflections'}>
+    return <aside data-slot="reflection-panel" className="reflection-panel" aria-label={activePhrase ? 'Linked reflections' : 'Your reflections'}>
       <div className="flex items-center justify-between">
         <h2>{activePhrase ? 'Supporting reflections' : 'Your reflections'}</h2>
         <span className="text-stone-600" aria-live="polite">{reflections.length} {reflections.length === 1 ? 'reflection' : 'reflections'}</span>
@@ -245,12 +245,12 @@ export function ReflectionPanel({
       </div> : <Input data-slot="reflection-search" type="search" aria-label="Search reflections" placeholder="Search reflections"
         className="w-full bg-white" value={query} onChange={event => setQuery(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />}
-      <div className="reflection-list">
+      <div data-slot="reflection-list" className="reflection-list">
         {!reflections.length && <p>{activePhrase ? 'The linked reflection is unavailable.' : search ? 'No matching reflections. Try another search.' : 'No reflections this week.'}</p>}
         {reflections.map(({key, reflection, groups, name, group, context, pins, answers}) => {
           const item = { reflection, wording: getWording(name, answers[0][1]) }
           const canInsert = !readOnly && !busy && !activePhrase && !!item.wording
-          return <div key={key} className="reflection-card">
+          return <div data-slot="reflection-card" key={key} className="reflection-card">
             <details key={activePhrase?.id ?? 'list'} open={activePhrase ? true : undefined}>
               <summary draggable={canInsert}
                 onDragStart={event => {
@@ -258,6 +258,7 @@ export function ReflectionPanel({
                   event.dataTransfer.effectAllowed = 'copy'
                   event.dataTransfer.setData('application/x-reflection', key)
                   const preview = document.createElement('mark')
+                  preview.dataset.slot = 'reflection-drag-preview'
                   preview.className = 'reflection-drag-preview'
                   preview.textContent = item.wording
                   preview.setAttribute('aria-hidden', 'true')
@@ -269,7 +270,7 @@ export function ReflectionPanel({
                   onDrag(item)
                 }}
                 onDragEnd={() => onDrag(null)}>
-                <span className="reflection-previews">
+                <span data-slot="reflection-previews" className="reflection-previews">
                   {pins.map(pin => <span key={pin.id}>
                     <PinPreview src={pin.image_url} title={pin.title || pin.type} />
                   </span>)}
@@ -277,9 +278,9 @@ export function ReflectionPanel({
                 <span>
                   <span className="block text-xs text-stone-600"><GroupMarks groups={groups} />{group ? 'Group' : 'Pin'} · {context}</span>
                   {name && <strong className="mt-1 block">{name}</strong>}
-                  <span className="reflection-excerpt">{answers[0][1]}</span>
+                  <span data-slot="reflection-excerpt" className="reflection-excerpt">{answers[0][1]}</span>
                   {!activePhrase && !readOnly && !name && <Button
-                    type="button" variant="secondary" className="name-concept" disabled={busy}
+                    type="button" variant="secondary" data-slot="name-concept" className="name-concept" disabled={busy}
                     onClick={event => {
                       event.preventDefault()
                       const details = event.currentTarget.closest('details')!
@@ -309,7 +310,7 @@ export function ReflectionPanel({
                 </Fragment>)}
               </dl>
             </details>
-            {!readOnly && !activePhrase && <Button type="button" variant="secondary" className="insert-reflection"
+            {!readOnly && !activePhrase && <Button data-slot="reflection-insert" type="button" variant="secondary" className="insert-reflection"
               disabled={!canInsert} title="Insert into writing" aria-label={'Insert ' + item.wording}
               onClick={() => onInsert(item)}><Plus data-icon="only" aria-hidden="true" /></Button>}
           </div>

@@ -105,7 +105,7 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
   function renderSegment({ text, phrase }: Segment) {
     if (!phrase || !getSummaryReflections(binder, phrase.reflections).pinReflections.length) return text
     const selected = activePhrase?.id === phrase.id
-    return <mark key={phrase.id} role="button" data-opener={'phrase:' + phrase.id} tabIndex={0} aria-pressed={selected} aria-label={text}
+    return <mark data-slot="summary-phrase" key={phrase.id} role="button" data-opener={'phrase:' + phrase.id} tabIndex={0} aria-pressed={selected} aria-label={text}
       ref={block => { if (block) showGroups(block, binder, phrase.reflections) }}
       onMouseEnter={() => setHoveredPhrase(phrase)} onMouseLeave={() => setHoveredPhrase(null)}
       onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocusedPhrase(phrase) }}
@@ -120,11 +120,11 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
   }
 
   function collection(items: PinReflection[]) {
-    return <ul className="summary-pins">
+    return <ul data-slot="summary-pins" className="summary-pins">
       {items.map(({ pin, key }) => {
         const title = pin.title?.trim() || pin.type
         return <li key={pin.id} data-highlighted={highlightedPinIds.size ? highlightedPinIds.has(pin.id) : undefined}>
-          <Button variant="secondary" aria-label={'Open ' + title}
+          <Button data-slot="summary-pin" variant="secondary" aria-label={'Open ' + title}
             data-opener={key}
             onClick={event => openSelection({ kind: 'pin', pinId: pin.id }, event.currentTarget)}>
             <PinPreview key={pin.image_url} src={pin.image_url} title={title} />
@@ -135,13 +135,13 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
     </ul>
   }
 
-  return <section className="reflection-summary" aria-label="Reflection summary">
-    <div className="summary-takeaway" role="region" aria-label="My takeaway" tabIndex={0}>
+  return <section data-slot="reflection-summary" className="reflection-summary" aria-label="Reflection summary">
+    <div data-slot="summary-takeaway" className="summary-takeaway" role="region" aria-label="My takeaway" tabIndex={0}>
       <h2>My takeaway</h2>
       <div className="whitespace-pre-wrap">{getSegments(weeklyTakeaway).map(renderSegment)}</div>
     </div>
     <div className="min-w-0">
-      {enlargedPin && <section className="summary-closeup" aria-label="Pin closeup">
+      {enlargedPin && <section data-slot="summary-closeup" className="summary-closeup" aria-label="Pin closeup">
         <div className="summary-closeup-controls scroll-mt-6">
           <h3>{enlargedPin.title?.trim() || enlargedPin.type}</h3>
           <Button ref={backRef} variant="secondary" onClick={() => setEnlargedPin(null)}>Back to notes</Button>
@@ -152,12 +152,12 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
         </a>}
       </section>}
       <div hidden={!!enlargedPin}>
-        <div ref={answersRef} className="summary-controls scroll-mt-6">
+        <div data-slot="summary-controls" ref={answersRef} className="summary-controls scroll-mt-6">
           {selection && <span aria-live="polite">{pinReflections.length} {pinReflections.length === 1 ? 'pin' : 'pins'}</span>}
           <ToggleGroup label="Reference view" className="gap-1.5 min-[801px]:ml-auto"
             value={byGroup ? 'groups' : 'pins'} onValueChange={value => setByGroup(value === 'groups')}>
-            <ToggleGroupItem value="pins">All pins</ToggleGroupItem>
-            <ToggleGroupItem value="groups">By group</ToggleGroupItem>
+            <ToggleGroupItem data-slot="summary-all-pins" value="pins">All pins</ToggleGroupItem>
+            <ToggleGroupItem data-slot="summary-by-group" value="groups">By group</ToggleGroupItem>
           </ToggleGroup>
           {selection && <Button ref={closeRef} variant="secondary" onClick={closeSelection}>Close</Button>}
         </div>
@@ -172,7 +172,7 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
             sections.map(({ uid, name, icon, items }) => {
               const label = <>{icon !== null && <Mark icon={icon} />}{name || 'Unnamed group'}
                 <small>{items.length}</small></>
-              return <section key={uid} className="summary-group">
+              return <section data-slot="summary-group" key={uid} className="summary-group">
                 <h3>{uid ? <Button variant="secondary" data-opener={'group:' + uid}
                   onClick={event => openSelection({ kind: 'group', groupUid: uid }, event.currentTarget)}>
                   {label}

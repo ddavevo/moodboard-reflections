@@ -113,7 +113,7 @@ export default function Reflection(
     </span>
 
   if (currentScreen === 'sort') return (
-    <main className="reflection flex h-dvh flex-col">
+    <main data-slot="sorting-page" className="reflection flex h-dvh flex-col">
       <header className="flex border-b border-[#deded7] text-[16px] tracking-[-.03em] items-center justify-between gap-4 px-4 py-3">
         <div>
           <strong>
@@ -124,7 +124,7 @@ export default function Reflection(
 
         <div className="flex items-center gap-4">
           {feedback}
-          <Button size="lg" variant="secondary" onClick={exit}> Exit </Button>
+          <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>
         </div>
       </header>
 
@@ -144,9 +144,10 @@ export default function Reflection(
   const noteIndex = pinVisits.findIndex(item => item.key === currentScreen)
 
   return (
-    <main className={'reflection mx-auto flex min-h-dvh flex-col py-8 ' + (destination || currentScreen === 'takeaway' ? 'max-w-[1600px] px-[3vw]' : 'max-w-5xl px-[6vw]')}>
+    <main data-slot="reflection-page" data-wide={!!destination || currentScreen === 'takeaway'}
+      className="reflection mx-auto flex min-h-dvh max-w-5xl flex-col px-[6vw] py-8 data-[wide=true]:max-w-[1600px] data-[wide=true]:px-[3vw]">
 
-      <div className="flex items-center justify-between gap-4">
+      <div data-slot="reflection-header" className="flex items-center justify-between gap-4">
         <div>
           <strong> Moodboard Reflections </strong>
           <p>{weekLabel}</p>
@@ -154,11 +155,11 @@ export default function Reflection(
         {currentScreen === 'takeaway'
           ? <TakeawayExit />
           : destination
-            ? <Button size="lg" variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
-            : <Button size="lg" variant="secondary" onClick={exit}> Exit </Button>}
+            ? <Button data-slot="pin-reflection-exit" size="lg" variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
+            : <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>}
       </div>
 
-      <div role="progressbar" aria-label="Reflection progress" aria-valuenow={index + 1}
+      <div data-slot="reflection-progress" role="progressbar" aria-label="Reflection progress" aria-valuenow={index + 1}
         aria-valuemin={0} aria-valuemax={steps.length} className="mt-6 h-1 bg-stone-200">
         <div className="h-full bg-stone-800 motion-safe:transition-[width]" style={{ width: (index + 1) / steps.length * 100 + '%' }} />
       </div>
@@ -180,12 +181,12 @@ export default function Reflection(
 
               : <PrioritizePins onTogglePinPriority={data => track(() => togglePriority(weekStart, currentScreen, data))} reflectionState={reflectionState} />}
 
-            <form action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-              <Button size="lg" variant="secondary" name="direction" value="back"> Back </Button>
+            <form data-slot="step-navigation" action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
+              <Button data-slot="step-back" size="lg" variant="secondary" name="direction" value="back"> Back </Button>
               <p aria-live="polite" className="text-center">
                 {prioritizedItems.length} of {prioritizationLimit} prioritized · {feedback}
               </p>
-              <Button size="lg" disabled={blocked} name="direction" value="next"> Next </Button>
+              <Button data-slot="step-next" size="lg" disabled={blocked} name="direction" value="next"> Next </Button>
             </form>
           </>}
     </main>

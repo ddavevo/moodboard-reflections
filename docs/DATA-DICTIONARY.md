@@ -8,6 +8,10 @@ DataBackup keeps `pendingAction` in memory. It holds a validated backup for repl
 
 ## Display-only attributes
 
+- The sorting surface exposes `data-view` as `canvas` or `grid`. `data-group-open` is true when a group is active. Each pin exposes selection, compact zoom and active group membership through `data-selected`, `data-compact` and `data-group-member`.
+- During gestures, `data-pan-ready`, `data-panning` and `data-drag-over` are present only while active. `data-insert` indicates `before` or `after` during grid reordering.
+- `data-shape` is the readable shape name derived from the numeric group icon. `data-expanded` identifies an enlarged binder reference. These DOM attributes do not change the saved format.
+
 [Mark](../app/reflection/_components/mark.tsx) renders the existing numeric group `icon` across reflection steps. Its color and shape are derived from that value.
 
 Button exposes its size as `data-size` (`default` or `lg`). This is a styling choice and is never saved.

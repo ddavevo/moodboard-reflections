@@ -23,7 +23,7 @@ import { Button } from '@/app/_components/ui/button'
 import type { ReflectionInsert, ReflectionPickerMode } from './reflection-panel'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../../_lib/history'
-import { colors, iconName } from '../../_lib/sorting/icons'
+import { colors, forms, iconName } from '../../_lib/sorting/icons'
 import { getReflectionGroups, getSegments, getWriting, type Binder, type Segment } from '../../_lib/takeaway'
 
 export type EditorActions = {
@@ -41,13 +41,14 @@ function createBlock(id: string, text: string) {
   block.tabIndex = 0
   block.setAttribute('role', 'button')
   block.title = 'Show supporting reflections'
+  block.dataset.slot = 'editor-phrase'
   block.dataset.phrase = id
   block.textContent = text
   return block
 }
 
 // The browser owns the editable DOM. Keep the same empty, colored shapes as
-// Step 4's Mark so copying and measuring the phrase only includes its wording.
+// the shared Mark component so copying and measuring the phrase only includes its wording.
 export function showGroups(block: HTMLElement, binder: Binder, reflections: ReflectionReference[]) {
   const linkedGroups = reflections.filter(item => item.kind === 'group')
   const hasGroup = linkedGroups.length > 0
@@ -64,7 +65,9 @@ export function showGroups(block: HTMLElement, binder: Binder, reflections: Refl
     block.style.background = ''
     block.prepend(...groups.map(({icon}) => {
       const mark = document.createElement('i')
-      mark.className = 'mark f' + icon % 8
+      mark.className = 'mark'
+      mark.dataset.slot = 'phrase-group-mark'
+      mark.dataset.shape = forms[icon % 8]
       mark.style.setProperty('--tone', colors[icon >> 3])
       mark.setAttribute('role', 'img')
       mark.setAttribute('aria-label', iconName(icon))
@@ -420,6 +423,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
     wording.setAttribute('aria-label', 'Phrase wording')
     wording.textContent = block.textContent
     wording.dataset.original = block.textContent
+    wording.dataset.slot = 'phrase-wording'
     wording.dataset.mode = phrasesRef.current.get(block.dataset.phrase!)?.wordingMode ?? 'custom'
     block.lastChild?.replaceWith(wording)
     block.draggable = false
@@ -430,15 +434,15 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
 
   const words = draft.text.match(/\S+/gu)?.length ?? 0
   return <>
-    {!readOnly && <div className="takeaway-tools flex items-center gap-2">
+    {!readOnly && <div data-slot="takeaway-toolbar" className="takeaway-tools flex items-center gap-2">
       <Button type="button" variant="secondary" disabled={busy || picking}
-        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(true)}>@ Mention</Button>
+        onMouseDown={event => event.preventDefault()} data-slot="mention-reflection" onClick={() => openPicker(true)}>@ Mention</Button>
       <Button type="button" variant="secondary" disabled={busy || picking}
-        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(false)}>Link text</Button>
+        onMouseDown={event => event.preventDefault()} data-slot="link-reflections" onClick={() => openPicker(false)}>Link text</Button>
     </div>}
     {hint && <p role="alert">{hint}</p>}
-    <div ref={dropCaretRef} className="takeaway-drop-caret" aria-hidden="true" hidden />
-    <div ref={editorRef} id="answer" role="textbox" aria-labelledby="takeaway-prompt"
+    <div data-slot="takeaway-drop-caret" ref={dropCaretRef} className="takeaway-drop-caret" aria-hidden="true" hidden />
+    <div data-slot="takeaway-editor" ref={editorRef} id="answer" role="textbox" aria-labelledby="takeaway-prompt"
       aria-multiline="true" aria-required="true" aria-readonly={readOnly} aria-disabled={busy}
       contentEditable={busy || readOnly ? false : 'plaintext-only'} tabIndex={busy ? -1 : 0}
       className="takeaway-editor w-full flex-1 rounded-lg border border-stone-300 bg-white p-5 text-lg"
@@ -568,7 +572,7 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
       }} />
     <div className="flex justify-between gap-3">
       <p>{readOnly ? 'Select a phrase to see its reflections.' : 'Drag a reflection or use + to insert it. Drag a phrase to move it. Double-click a phrase to edit.'}</p>
-      <p className="shrink-0">{words} {words === 1 ? 'word' : 'words'}</p>
+      <p data-slot="takeaway-word-count" className="shrink-0">{words} {words === 1 ? 'word' : 'words'}</p>
     </div>
   </>
 }

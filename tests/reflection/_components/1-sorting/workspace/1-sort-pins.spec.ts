@@ -15,6 +15,7 @@ test('Canvas movement, group actions and undo survive React updates',async({page
   await page.mouse.down()
   await page.mouse.move(box.x+85,box.y+75,{steps:4})
   await page.mouse.up()
+  await expect(pin).toHaveAttribute('data-slot', 'moodboard-pin')
   await expect(pin).toHaveCSS('left','67px')
   await button('Undo').click()
   await expect(pin).toHaveCSS('left','32px')
@@ -25,6 +26,7 @@ test('Canvas movement, group actions and undo survive React updates',async({page
   await button('Purple').click()
   await button('Save icon').click()
   await expect(board.locator('.chip .mark')).toHaveAttribute('aria-label','Purple square')
+  await expect(board.locator('.chip [data-slot="group-mark"]')).toHaveAttribute('data-shape','square')
   await board.locator('.more').click()
   await page.getByRole('menuitem', {name: 'Rename'}).click()
   const input=board.getByLabel('Group name')
@@ -55,20 +57,20 @@ test.describe('phone sorting',()=>{
     await expect(pin).toBeVisible()
     await page.getByRole('button',{name:'Grid',exact:true}).tap()
     await pin.tap()
-    await expect(pin).toHaveClass(/sel/)
+    await expect(pin).toHaveAttribute('data-selected','true')
     await page.getByRole('button',{name:'Group selection',exact:true}).tap()
     for(const mode of ['Grid','Canvas']){
       await page.getByRole('button',{name:mode,exact:true}).tap()
       await pin.locator('.membership').tap()
       await expect(board.locator('#membershipTip')).toBeVisible()
-      await expect(pin).not.toHaveClass(/sel/)
+      await expect(pin).not.toHaveAttribute('data-selected','true')
     }
   })
 
   test('swiping empty canvas pans the pins together',async({page,browserName})=>{
     test.skip(browserName!=='chromium','Touch swipes use CDP')
     await page.goto(origin+'/reflection/simulate')
-    const board=page.locator('#board.free')
+    const board=page.locator('#board[data-view="canvas"]')
     const pins=board.locator('[data-pin]')
     await expect(pins.first()).toBeVisible()
     const rect=(await board.boundingBox())!
@@ -78,7 +80,7 @@ test.describe('phone sorting',()=>{
     await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+45}]})
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
     await expect(pins.first()).toHaveCSS('left','77px')
-    await expect(board.locator('.sel')).toHaveCount(0)
+    await expect(board.locator('.pin[data-selected="true"]')).toHaveCount(0)
   })
 })
 
@@ -96,7 +98,7 @@ test('Grid selects a rectangle and moves the selected pins together',async ({pag
   await mouse.down()
   await mouse.move(second.x+25,second.y+35,{steps:6})
   await mouse.up()
-  await expect(page.locator('#board .sel')).toHaveCount(2)
+  await expect(page.locator('#board .pin[data-selected="true"]')).toHaveCount(2)
   await mouse.move(first.x+30,first.y+40)
   await mouse.down()
   await mouse.move(third.x+third.width-30,third.y+40,{steps:6})

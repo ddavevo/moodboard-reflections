@@ -28,11 +28,11 @@ export function PinPreview({ src, title, onEnlarge }: {
 }) {
   const [failed, setFailed] = useState(false)
 
-  if (!src || failed) return <div className="placeholder grid aspect-[1.15] w-full place-items-center rounded-md bg-[#f0efe9] p-[10%] font-[Georgia,serif] text-[clamp(20px,2vw,30px)] leading-[1.18] tracking-[-.04em] wrap-anywhere opacity-30">{title}</div>
+  if (!src || failed) return <div data-slot="pin-placeholder" className="placeholder grid aspect-[1.15] w-full place-items-center rounded-md bg-[#f0efe9] p-[10%] font-[Georgia,serif] text-[clamp(20px,2vw,30px)] leading-[1.18] tracking-[-.04em] wrap-anywhere opacity-30">{title}</div>
 
-  const image = <img className="block aspect-[1.15] w-full rounded-md bg-[#f0efe9] object-contain" src={src} alt={title} onError={() => setFailed(true)} />
+  const image = <img data-slot="pin-preview" className="block aspect-[1.15] w-full rounded-md bg-[#f0efe9] object-contain" src={src} alt={title} onError={() => setFailed(true)} />
   return onEnlarge
-    ? <Button variant="secondary" className="enlarge-pin" aria-label={'Enlarge ' + title}
+    ? <Button data-slot="enlarge-pin" variant="secondary" className="enlarge-pin" aria-label={'Enlarge ' + title}
         onClick={event => onEnlarge(event.currentTarget)}>{image}</Button>
     : image
 }

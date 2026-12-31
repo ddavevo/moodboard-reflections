@@ -285,6 +285,8 @@ test('link selected writing to multiple reflections and mention at the caret', a
   // Only the directly linked group contributes an icon.
   await expect(block.locator('.mark')).toHaveCount(1)
   await expect(block.locator('.mark')).toHaveAttribute('aria-label','Blue square')
+  await expect(block).toHaveAttribute('data-slot', 'editor-phrase')
+  await expect(block.locator('[data-slot="phrase-group-mark"]')).toHaveAttribute('data-shape', 'square')
   expect(await editor.textContent()).toBe(text)
   await click('Exit')
   await click('Resume reflection')

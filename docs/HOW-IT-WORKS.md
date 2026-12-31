@@ -8,6 +8,20 @@ Start with one question. **When I type a takeaway, where does the text go?** Fol
 
 ## Find a style
 
+Inspect the element in Chrome and copy its `data-slot` value. Search for the value alone in your editor so the search also finds elements created with TypeScript. For example, `editor-phrase` finds `block.dataset.slot` inside the writing editor. Change the element’s layout in its JSX or the matching feature stylesheet. Chrome’s Styles panel shows which rule wins.
+
+| Inspect this part | Search for | Look for these states |
+| --- | --- | --- |
+| Week navigation | `week-navigation` | `data-completed` on the board |
+| Sorting surface | `sorting-board` | `data-view`, `data-group-open` |
+| Pin | `moodboard-pin` | `data-selected`, `data-compact`, `data-group-member` |
+| Group choice | `group-priority-choice` | `aria-pressed` |
+| Pin choice | `pin-priority-choice` | `aria-pressed` |
+| Binder reference | `group-reference` | `data-expanded` |
+| Linked phrase | `editor-phrase` or `summary-phrase` | `data-has-group` |
+| Group symbol | `group-mark` or `phrase-group-mark` | `data-shape` and the `--tone` color |
+| Sorting drag feedback | `selection-marquee` or `pin-drag-preview` | `data-insert` on the destination pin |
+
 | Area | Stylesheet |
 | --- | --- |
 | Week navigation and responsive header | [weekly-board.module.css](../app/_components/weekly-board/weekly-board.module.css) |
@@ -19,7 +33,7 @@ The weekly board uses a CSS Module. The reflection stylesheets retain searchable
 
 To replace an icon, search for the control’s accessible label, such as `Zoom out`, and edit the Lucide element inside it. Shared icon sizing lives in Button.
 
-Inspect a control and search the project for its `data-slot` value. For example, `backup-export` leads to [DataBackup](../app/_components/weekly-board/data-backup.tsx). Edit layout in the caller's `className`, shared variants in [Button](../app/_components/ui/button.tsx) and theme values in [style.css](../app/style.css). For generic `button` slots, search for the visible text or accessible label to find the caller. Check the browser Styles panel for feature rules that override utilities, especially [workspace.css](../app/reflection/_components/1-sorting/workspace/workspace.css) under `#visual-sorting`.
+Edit shared variants in [Button](../app/_components/ui/button.tsx) and theme values in [style.css](../app/style.css). For generic `button` slots, search for the visible text or accessible label to find the caller. Check the browser Styles panel for feature rules that override utilities, especially [workspace.css](../app/reflection/_components/1-sorting/workspace/workspace.css) under `#visual-sorting`.
 
 Edit single-line field styles in [Input](../app/_components/ui/input.tsx) and multiline answers in [Textarea](../app/_components/ui/textarea.tsx). The caller still handles edits and saving. The filmstrip keeps its compact name field styles in the sorting stylesheet.
 

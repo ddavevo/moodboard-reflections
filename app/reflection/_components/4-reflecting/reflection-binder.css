@@ -118,7 +118,11 @@
     border: 0;
   }
 
-  .comparison .col-span-full img {
+  [data-slot="group-reference"][data-expanded="true"] > :is(div, dl) {
+    grid-column: 1 / -1;
+  }
+
+  [data-slot="group-reference"][data-expanded="true"] img {
     max-height: 75dvh;
   }
 }

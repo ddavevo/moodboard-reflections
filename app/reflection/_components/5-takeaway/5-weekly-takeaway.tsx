@@ -43,7 +43,7 @@ import { steps } from '../../_lib/steps'
 export function TakeawayExit() {
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
-  return <Button size="lg" variant="secondary" form="takeaway" value="exit" disabled={!ready} formNoValidate>Exit</Button>
+  return <Button data-slot="takeaway-exit" size="lg" variant="secondary" form="takeaway" value="exit" disabled={!ready} formNoValidate>Exit</Button>
 }
 
 export function WeeklyTakeaway(
@@ -119,15 +119,15 @@ export function WeeklyTakeaway(
   }
 
   return (
-    <form id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
+    <form data-slot="weekly-takeaway" id="takeaway" onSubmit={navigate} className="flex flex-1 flex-col">
       <TakeawayFields draft={draft} binder={binder} busy={busy} onEdit={onEdit} />
 
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-        <Button size="lg" variant="secondary" value="back" disabled={busy} formNoValidate>Back </Button>
+        <Button data-slot="takeaway-back" size="lg" variant="secondary" value="back" disabled={busy} formNoValidate>Back </Button>
         <p role="status">
           {status}
         </p>
-        <Button size="lg" value="finish" disabled={busy || !draft.text.trim()}> Complete week </Button>
+        <Button data-slot="complete-week" size="lg" value="finish" disabled={busy || !draft.text.trim()}> Complete week </Button>
       </div>
     </form>
   );
@@ -147,7 +147,7 @@ export function TakeawayFields({
   const [picker, setPicker] = useState<ReflectionPickerMode | null>(null)
   const activePhrase = draft.linkedPhrases?.find(phrase => phrase.id === activeBlock?.dataset.phrase)
   return (
-    <section className="takeaway-fields flex-1 py-7">
+    <section data-slot="takeaway-fields" className="takeaway-fields flex-1 py-7">
       <ReflectionPanel binder={binder} concepts={draft.concepts} busy={busy}
         readOnly={readOnly} activePhrase={activePhrase} activeBlock={activeBlock}
         picker={picker}
@@ -171,9 +171,9 @@ export function TakeawayFields({
         }}
         onDrag={item => editorRef.current?.setDragged(item)}
         onRenameConcept={(reflection, name, fallback) => onEdit(renameConcept(draft, reflection, name, fallback))} />
-      <div className="takeaway-writing">
+      <div data-slot="takeaway-writing" className="takeaway-writing">
         <p>Step 5 of 5 · Weekly takeaway</p>
-        <h1 id="takeaway-prompt">{steps[4].hint}</h1>
+        <h1 data-slot="takeaway-prompt" id="takeaway-prompt">{steps[4].hint}</h1>
         <TakeawayEditor binder={binder} ref={editorRef} onInspect={block => {
           setPicker(null)
           setActiveBlock(block)

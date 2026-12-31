@@ -40,7 +40,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
   },[active?.uid])
   function clear(){
     carry.current=null
-    rail.current?.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))
+    rail.current?.querySelectorAll('[data-drag-over]').forEach(el=>el.removeAttribute('data-drag-over'))
   }
   function drop(e:DragEvent<HTMLElement>){
     e.preventDefault()
@@ -62,19 +62,19 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
     board.changed()
   }
   return (
-    <section id="rail" ref={rail} onDragStart={e=>{
+    <section data-slot="group-filmstrip" id="rail" ref={rail} onDragStart={e=>{
       const img=(e.target as Element).closest<HTMLImageElement>('img[data-id]')
       if(!img) return
       carry.current={pin:Number(img.dataset.id),from:Number(img.dataset.src)}
       e.dataTransfer.setData('text/plain',String(carry.current.pin))
     }} onDragEnd={clear} onDragOver={e=>{
       const zone=(e.target as Element).closest('[data-j]')
-      if(zone && carry.current){e.preventDefault();zone.classList.add('over')}
-    }} onDragLeave={e=>(e.target as Element).closest('[data-j]')?.classList.remove('over')} onDrop={drop}>
-      {active && <div className="tray" key={active.uid}>
-        <div className="tools">
+      if(zone && carry.current){e.preventDefault();zone.setAttribute('data-drag-over', '')}
+    }} onDragLeave={e=>(e.target as Element).closest('[data-j]')?.removeAttribute('data-drag-over')} onDrop={drop}>
+      {active && <div data-slot="active-group" className="tray" key={active.uid}>
+        <div data-slot="group-tools" className="tools">
           <div className="groupTitle">
-            <Button className="iconEdit" aria-label="Change group icon" title="Change group icon"
+            <Button data-slot="edit-group-icon" className="iconEdit" aria-label="Change group icon" title="Change group icon"
               onClick={()=>board.show({kind:'icon',group:j,icon:active.icon})}><Mark icon={active.icon}/></Button>
             <Input data-slot="filmstrip-group-name" id="rename" ref={input} key={active.name} aria-label="Group name" placeholder="Name group"
               defaultValue={active.name} onBlur={e=>{
@@ -87,12 +87,12 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
           </div>
           <div><Button onClick={()=>{board.selected=active.members.slice();board.filter=0;board.changed()}}>Select pins</Button></div>
         </div>
-        <div className="lane" data-j={j}>
+        <div data-slot="group-pins" className="lane" data-j={j}>
           {active.members.map(i=>{
             const image=<PinImage board={board} i={i} group={j}/>
-            return <div className="stripPin" key={i}>
+            return <div data-slot="filmstrip-pin" className="stripPin" key={i}>
               {board.source[i].url?<SourceLink board={board} i={i}>{image}</SourceLink>:image}
-              <div className="stripActions">
+              <div data-slot="filmstrip-pin-actions" className="stripActions">
                 <Button aria-label={'Add '+board.title(i)+' to another group'} title="Add to another group"
                   onClick={()=>board.show({kind:'share',pin:i})}><Plus data-icon="only" aria-hidden="true" /></Button>
                 <Button aria-label={'Remove '+board.title(i)+' from '+label(active)} title="Remove from this group"
@@ -100,18 +100,18 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
               </div>
             </div>
           })}
-          <span className="target">Drop pins here</span>
+          <span data-slot="group-drop-target" className="target">Drop pins here</span>
         </div>
-        <Button className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}><X data-icon="only" aria-hidden="true" /></Button>
+        <Button data-slot="collapse-filmstrip" className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}><X data-icon="only" aria-hidden="true" /></Button>
       </div>}
-      {board.groups.length>0 && <div className="chips">
+      {board.groups.length>0 && <div data-slot="group-list" className="chips">
         {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
-          <Button className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
-            <Identity group={g}/><span className="total">{g.members.length}</span>
+          <Button data-slot="group-chip" className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
+            <Identity group={g}/><span data-slot="group-count" className="total">{g.members.length}</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button className="more" aria-label={'Actions for '+label(g)} title="Group actions">
+              <Button data-slot="group-actions-trigger" className="more" aria-label={'Actions for '+label(g)} title="Group actions">
                 <Ellipsis data-icon="only" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>

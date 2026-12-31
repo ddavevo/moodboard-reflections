@@ -35,7 +35,7 @@ export function GroupPicker({ board }: { board: SortingBoard }) {
         {board.groups.map((g, j) => {
           const included = board.selected.every(i => g.members.includes(i))
           return (
-            <Button key={g.uid} disabled={included} aria-label={(included ? 'Already in ' : 'Add to ') + label(g)}
+            <Button data-slot="group-option" key={g.uid} disabled={included} aria-label={(included ? 'Already in ' : 'Add to ') + label(g)}
               onClick={() => board.add(j)}>
               <Identity group={g} />
               <span className="symbol" aria-hidden="true">
@@ -128,7 +128,7 @@ function Contents({ board }: { board: SortingBoard }) {
               Cancel
             </Button>
 
-            <Button className="danger" onClick={() => board.removeGroup(dialog.group)}>
+            <Button data-slot="remove-group" className="danger" onClick={() => board.removeGroup(dialog.group)}>
               Remove group
             </Button>
           </div>
@@ -141,9 +141,9 @@ function Contents({ board }: { board: SortingBoard }) {
       const taken = board.groups.some((g, k) => k !== group && g.icon === icon)
 
       const row = (list: string[], value: (i: number) => number) =>
-        <div className="swatches">
+        <div data-slot="group-icon-options" className="swatches">
           {list.map((name, i) =>
-            <Button key={name} aria-label={name} title={name} aria-pressed={icon === value(i)}
+            <Button data-slot="group-icon-option" key={name} aria-label={name} title={name} aria-pressed={icon === value(i)}
               onClick={() =>
                 board.show({ ...dialog, icon: value(i) })
               }>
@@ -181,12 +181,12 @@ export function BoardDialog({ board }: { board: SortingBoard }) {
   }, [])
 
   return (
-    <dialog id="dlg" ref={ref} className={removal ? 'removal' : undefined}
+    <dialog id="dlg" ref={ref} data-slot="sorting-dialog" data-kind={board.dialog?.kind}
       aria-labelledby={removal ? 'removeHeading' : undefined}
       onCancel={() => board.show(null)}>
 
       {!removal &&
-      <div style={{ float: 'right' }}>
+      <div className="float-right">
         <Button onClick={() => board.show(null)}>
           Close
         </Button>
