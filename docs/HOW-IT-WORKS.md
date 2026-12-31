@@ -25,7 +25,7 @@ Changing `--spacing` scales numeric Tailwind sizes as well as gaps. Use a more s
 
 ## Find a style
 
-[PageLayout](../app/_components/page-layout.tsx) places a header and a content container side by side in the DOM, stacked vertically inside `<main>`. WeeklyBoard supplies [Header](../app/_components/weekly-board/header.tsx) for week navigation and profile actions. The weekly heading, notifications, import controls and board or summary render directly inside the content container so its `gap-4` spaces visible sections. Set shared width constraints on the page and individual spacing on each region. Sorting uses `min-h-0` on the content so the canvas fits below the header.
+[PageLayout](../app/_components/page-layout.tsx) places a header and a content container side by side in the DOM, stacked vertically inside `<main>`. WeeklyBoard supplies [Header](../app/_components/weekly-board/header.tsx) for week navigation and profile actions. Next week and Current week use Button to render links for past weeks and disabled buttons otherwise. The weekly heading, notifications, import controls and board or summary render directly inside the content container so its `gap-4` spaces visible sections. Set shared width constraints on the page and individual spacing on each region. Sorting uses `min-h-0` on the content so the canvas fits below the header.
 
 Inspect the element in Chrome and copy its `data-slot` value. Search for the value alone in your editor so the search also finds elements created with TypeScript. For example, `editor-phrase` finds `block.dataset.slot` inside the writing editor. Change the element’s layout in its JSX or the matching feature stylesheet. Chrome’s Styles panel shows which rule wins.
 
@@ -50,13 +50,13 @@ Inspect the element in Chrome and copy its `data-slot` value. Search for the val
 
 The weekly board uses a CSS Module. The reflection stylesheets retain searchable class names used by the editor and browser tests. Linked phrase highlighting and group symbols are shared across steps and live in the global stylesheet.
 
-To replace an icon, search for the control’s accessible label, such as `Zoom out`, and edit the Lucide element inside it. Shared icon sizing lives in Button.
+To replace an icon, search for the control’s accessible label, such as `Zoom out`, and edit the Lucide element inside it. Button centers a 16px SVG in each icon size. Previous week uses a tooltip on the link itself. The design system shows all sizes and variants.
 
 Edit shared variants in [Button](../app/_components/ui/button.tsx) and theme values in [style.css](../app/style.css). For generic `button` slots, search for the visible text or accessible label to find the caller. Check the browser Styles panel for feature rules that override utilities, especially [workspace.css](../app/reflection/_components/1-sorting/workspace/workspace.css) under `#visual-sorting`.
 
 Edit single-line field styles in [Input](../app/_components/ui/input.tsx) and multiline answers in [Textarea](../app/_components/ui/textarea.tsx). The caller still handles edits and saving. The filmstrip keeps its compact name field styles in the sorting stylesheet.
 
-The [backup dialog](../app/_components/ui/dialog.tsx) and [sorting tooltips](../app/_components/ui/tooltip.tsx) render under the document body. Search for `backup-dialog` to edit the panel and `tooltip-content` to style hints. Sorting board prompts still use the native dialog inside the workspace.
+The [backup dialog](../app/_components/ui/dialog.tsx) and [week navigation and sorting tooltips](../app/_components/ui/tooltip.tsx) render under the document body. Search for `backup-dialog` to edit the panel and `tooltip-content` to style hints. Sorting board prompts still use the native dialog inside the workspace.
 
 Search for `week-checkbox` to edit simulation choices, `pin-filter-options` for sorting filters, `group-actions` for the filmstrip menu and `backup-confirmation` for destructive prompts. The group menu opens in a portal. Each menu item acts on its own group.
 
@@ -98,6 +98,7 @@ saved week → getReflectionState → SortPins → PrioritizeGroups → Prioriti
 ReflectionSummary ← completeReflection ← WeeklyTakeaway ← ReflectOnPin
 ```
 
+- **Profile picture.** The menu image requests `/profile?avatar`. The server redirects to the configured account’s HTTPS picture or `/avatar.png`. A failed image load also uses the local picture.
 - **Open profile.** The [profile route](../app/profile/route.ts) looks up the configured account using the server token and redirects to its Are.na profile. If the account is unavailable, it opens the Are.na homepage.
 - **Import.** [Home](../app/page.tsx) gives PinImport two functions. Empty weeks show only Import week. Opening an unfinished week with pins automatically checks for new pins. A positive count shows an Update button above the grid. Only clicking Update starts a reimport. Both ask [arenaPins](../app/_lib/import-pins.ts) for connections in the week. [channelBlocks](../app/_lib/arena.ts) uses the server token. Checking counts missing pins. Importing merges them into this browser's IndexedDB using Dexie.
 - **SortPins.** [SortPins](../app/reflection/_components/1-sorting/workspace/1-sort-pins.tsx) creates a [SortingBoard model](../app/reflection/_lib/sorting/sorting-board.ts) for gestures and group edits. Choose Organize pins to arrange the current view in rows with grouped pins first, reviewed pins without a group next and unreviewed pins last. Read each row from left to right, starting at the top. In filmstrip order, each group shows its exclusive pins first, then pins shared with later groups. Each pin appears once. Undo restores the previous arrangement. Use the floating filter at the top right of either view to show pins matching one selected option. Grouped includes pins in at least one group. Shared requires two or more groups. Unreviewed excludes grouped pins and pins marked reviewed. Choose Clear filters to see every pin. Click the heading above the canvas to clear selected pins. If a filmstrip is open, click again to close it. Drag from empty space to select pins and hold Shift to extend the selection. On the grid, drag a pin or selection to the insertion line to reorder visible pins. Undo and redo include these moves. Canvas coordinates and group membership stay unchanged. `onSaveProgress` saves progress. `onContinue` also advances to group selection. The [homepage WeeklyBoard](../app/_components/weekly-board/weekly-board.tsx) is a separate React component.

@@ -13,6 +13,7 @@
  * - dialogOpen switches from the profile menu to data management.
  *
  * Sends out:
+ * - Loads the Are.na profile image with a local fallback.
  * - Downloads a JSON backup or opens the latest restored week.
  *
  * Saves through:
@@ -100,7 +101,11 @@ export function DataBackup() {
         <DropdownMenuTrigger asChild>
           <Button ref={profile} type="button" data-slot="profile-menu-trigger" variant="secondary" aria-label="Profile"
             className="flex items-center gap-3 rounded-full border-0 px-2 py-0 hover:bg-zinc-100 data-[state=open]:bg-zinc-100">
-            <img src="/avatar.png" alt="" width="48" height="48" className="size-12 rounded-full border-2 border-zinc-900 object-cover" />
+            <img src="/profile?avatar" alt="" width="48" height="48" referrerPolicy="no-referrer"
+              onError={({ currentTarget }) => {
+                if (currentTarget.getAttribute('src') !== '/avatar.png') currentTarget.src = '/avatar.png'
+              }}
+              className="size-12 rounded-full border-zinc-900 object-cover" />
             <ChevronDown className="-mx-0.5 size-5" aria-hidden />
           </Button>
         </DropdownMenuTrigger>

@@ -48,6 +48,13 @@ export function Examples() {
         <Button variant="secondary" size="lg" onClick={() => setMessage('Large button pressed')}>Large</Button>
         <Button variant="choice" aria-pressed={chosen} onClick={() => setChosen(!chosen)}>Choice</Button>
         <Button variant="destructive" onClick={() => setConfirm(true)}>Remove</Button>
+        <Button variant="outline" size="xs" onClick={() => setMessage('Outline pressed')}>Outline</Button>
+        <Button variant="link" size="sm" onClick={() => setMessage('Link pressed')}>Link</Button>
+        {(['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const).map(size => (
+          <Button key={size} variant="ghost" size={size} aria-label={`Info (${size})`} onClick={() => setMessage(size)}>
+            <Info aria-hidden />
+          </Button>
+        ))}
         <Button disabled>Disabled</Button>
       </Example>
       <Example files="input.tsx · textarea.tsx">

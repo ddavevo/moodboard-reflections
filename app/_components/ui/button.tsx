@@ -1,13 +1,15 @@
 /**
  * Button — shared control for the weekly board and reflection screens.
- * Receives a visual variant, size and native button props, including refs and events.
- * Icons marked data-icon="only" are centered. The caller supplies aria-label.
- * Forwards them to the button so forms retain native submit behavior.
+ * Receives a visual variant, size and native button or link props, including refs and events.
+ * Icon sizes center a single SVG. data-icon="only" also works on text sizes. The caller supplies aria-label.
+ * Header supplies href for native links. Buttons retain native form behavior.
  * No local state, internal refs or saves. Callers own their actions.
  */
 import type { ComponentProps } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/app/_lib/utils'
+
+const iconButton = 'inline-flex items-center justify-center p-0 [&>svg]:size-4 [&>svg]:pointer-events-none'
 
 export const buttonVariants = cva(
   'cursor-pointer rounded-md border text-sm leading-body enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-55 ' +
@@ -15,11 +17,19 @@ export const buttonVariants = cva(
   {
     variants: {
       size: {
+        xs: 'inline-flex items-center justify-center gap-1 h-6 px-2 text-xs',
+        sm: 'inline-flex items-center justify-center gap-1.5 h-8 px-3',
+        'icon-xs': [iconButton, 'size-6'],
+        'icon-sm': [iconButton, 'size-8'],
+        icon: [iconButton, 'size-9'],
+        'icon-lg': [iconButton, 'size-10'],
         default: 'px-control-x py-control',
         lg: 'min-w-[90px] px-5 py-3',
       },
       variant: {
         default: 'border-transparent bg-primary text-primary-foreground',
+        outline: 'border-border bg-background text-foreground hover:bg-selection',
+        link: 'border-transparent bg-transparent text-primary underline-offset-4 hover:underline',
         secondary: 'border-border bg-transparent',
         choice: 'min-w-0 border-border bg-transparent text-left wrap-anywhere aria-pressed:border-choice-border aria-pressed:bg-selection aria-pressed:inset-ring aria-pressed:inset-ring-choice-border',
         destructive: 'border-border bg-transparent text-destructive',
@@ -38,14 +48,13 @@ export function Button({
   variant = 'default',
   size = 'default',
   ...props
-}: ComponentProps<'button'> & VariantProps<typeof buttonVariants>) {
-  return (
-    <button
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      className={cn(buttonVariants({ variant, size }), className)}
-      {...props}
-    />
-  )
+}: ((ComponentProps<'button'> & { href?: never }) | (ComponentProps<'a'> & { href: string })) & VariantProps<typeof buttonVariants>) {
+  const shared = {
+    'data-slot': 'button',
+    'data-variant': variant,
+    'data-size': size,
+    className: cn(buttonVariants({ variant, size }), className),
+  }
+  if (props.href !== undefined) return <a {...shared} {...props} />
+  return <button {...shared} {...props} />
 }

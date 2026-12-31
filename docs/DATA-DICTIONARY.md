@@ -4,26 +4,28 @@
 
 ## Temporary backup state
 
-DataBackup uses `dialogOpen` for the backup dialog and the `profile` button ref for focus restoration. DataBackup keeps `pendingAction` in memory. It holds a validated backup for replacement, the string `clear` for deletion, or `null` when there is no confirmation pending. Cancel and Escape discard the request. This state never enters a saved week or export.
+The Are.na account’s `avatar` is optional and never stored in weeks or backups. DataBackup uses `dialogOpen` for the backup dialog and the `profile` button ref for focus restoration. DataBackup keeps `pendingAction` in memory. It holds a validated backup for replacement, the string `clear` for deletion, or `null` when there is no confirmation pending. Cancel and Escape discard the request. This state never enters a saved week or export.
 
 ## Display-only attributes
 
-- PageLayout uses `data-slot="page-header"` and `data-slot="page-content"` by default. WeeklyBoard passes the view and simulation query string to Header as `query` for week links. The board uses `weekly-header` and `weekly-content`, and reflection steps keep `reflection-header`.
+- PageLayout uses `data-slot="page-header"` and `data-slot="page-content"` by default. WeeklyBoard passes the view and simulation query string to Header as `query` for week links. Header includes it in the `href` passed to Button for Next week and Current week. The board uses `weekly-header` and `weekly-content`, and reflection steps keep `reflection-header`.
 - The sorting surface exposes `data-view` as `canvas` or `grid`. `data-group-open` is true when a group is active. Each pin exposes selection, compact zoom and active group membership through `data-selected`, `data-compact` and `data-group-member`.
 - During gestures, `data-pan-ready`, `data-panning` and `data-drag-over` are present only while active. `data-insert` indicates `before` or `after` during grid reordering.
 - `data-shape` is the readable shape name derived from the numeric group icon. `data-expanded` identifies an enlarged binder reference. These DOM attributes do not change the saved format.
 
 [Mark](../app/reflection/_components/mark.tsx) renders the existing numeric group `icon` across reflection steps. Its color and shape are derived from that value. The priority picker and linked phrases read the same palette in [icons.ts](../app/reflection/_lib/sorting/icons.ts). Theme tokens are display settings and do not enter backups.
 
-Button exposes its size as `data-size` (`default` or `lg`). This is a styling choice and is never saved.
+Button exposes its size as `data-size` (`xs`, `sm`, `default`, `lg`, `icon-xs`, `icon-sm`, `icon` or `icon-lg`). This is a styling choice and is never saved.
 
 ToggleGroup uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
 
 Field slots identify where a value is edited. For example, `binder-group-name` and `filmstrip-group-name` both edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
 
+Tooltip accepts an optional `label` for the hint shown on hover or focus. It is never saved.
+
 `data-icon="only"` identifies a decorative icon inside a control with its own accessible name.
 
-`data-slot` labels a rendered part, such as `backup-open` or `moodboard-pin`. Repeated pins share a label. Button exposes its `variant` as `data-variant` (`default`, `secondary`, `choice` or `destructive`). These attributes stay in the browser DOM and never enter saved weeks or backups.
+`data-slot` labels a rendered part, such as `backup-open` or `moodboard-pin`. Repeated pins share a label. Button exposes its `variant` as `data-variant` (`default`, `outline`, `secondary`, `ghost`, `link`, `choice` or `destructive`). These attributes stay in the browser DOM and never enter saved weeks or backups.
 
 ## Which name do I need?
 

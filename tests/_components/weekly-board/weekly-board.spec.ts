@@ -4,7 +4,10 @@ const origin = process.env.TEST_ORIGIN ?? 'http://127.0.0.1:3000'
 
 test('week navigation crosses the year boundary in both directions', async ({ page }) => {
   await page.goto(origin + '/?week=2024-01-01')
-  await page.getByRole('link', { name: 'Previous week' }).click()
+  const previous = page.getByRole('link', { name: 'Previous week' })
+  await previous.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Previous week')
+  await previous.click()
   await expect(page).toHaveURL(/[?&]week=2023-12-25(&|$)/)
   await page.getByRole('link', { name: 'Next week' }).click()
   await expect(page).toHaveURL(/[?&]week=2024-01-01(&|$)/)
@@ -83,7 +86,12 @@ test('empty week offers import and a shortcut back to this week', async ({page})
   await expect(page.getByRole('button', {name: 'Import week'})).toBeEnabled()
   await expect(page.getByRole('button', {name: 'Start reflection'})).toHaveCount(0)
   await page.getByRole('link', {name: 'Current week'}).click()
-  await expect(page.getByRole('button', {name: 'Next week'})).toBeDisabled()
+  const navigation = page.getByRole('navigation', { name: 'Week', exact: true })
+  for (const name of ['Next week', 'Current week']) {
+    const button = navigation.getByRole('button', { name, exact: true })
+    await expect(button).toBeDisabled()
+    await expect(button).toHaveCSS('opacity', '0.55')
+  }
 })
 
 test('profile menu supports keyboard navigation and dismissal', async ({page}) => {
@@ -148,4 +156,12 @@ test('dismiss the import notification without leaving the week', async ({ page }
   await banner.getByRole('button', { name: 'Dismiss notification' }).click()
   await expect(banner).toBeHidden()
   await expect(page).toHaveURL(url)
+})
+
+test('profile image falls back when the picture fails to load', async ({ page }) => {
+  await page.route('**/profile?avatar', route => route.abort())
+  await page.goto(origin + '/')
+  const image = page.getByRole('button', { name: 'Profile' }).locator('img')
+  await expect(image).toHaveAttribute('src', '/avatar.png')
+  await expect.poll(() => image.evaluate(img => img instanceof HTMLImageElement ? img.naturalWidth : 0)).toBeGreaterThan(0)
 })

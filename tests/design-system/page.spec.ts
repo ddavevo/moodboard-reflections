@@ -67,3 +67,14 @@ for (const width of [390, 1280]) {
     await fits()
   })
 }
+
+test('icon buttons center a consistent icon in each square size', async ({ page }) => {
+  await page.goto(origin + '/design-system')
+  for (const [size, pixels] of Object.entries({ 'icon-xs': 24, 'icon-sm': 32, icon: 36, 'icon-lg': 40 })) {
+    const button = page.getByRole('button', { name: `Info (${size})` })
+    await expect(button).toHaveCSS('width', pixels + 'px')
+    await expect(button).toHaveCSS('height', pixels + 'px')
+    await expect(button.locator('svg')).toHaveCSS('width', '16px')
+    await expect(button.locator('svg')).toHaveCSS('height', '16px')
+  }
+})
