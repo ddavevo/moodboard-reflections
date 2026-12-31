@@ -23,6 +23,7 @@ export const buttonVariants = cva(
         secondary: 'border-border bg-transparent',
         choice: 'min-w-0 border-border bg-transparent text-left wrap-anywhere aria-pressed:border-choice-border aria-pressed:bg-selection aria-pressed:inset-ring aria-pressed:inset-ring-choice-border',
         destructive: 'border-border bg-transparent text-destructive',
+        ghost: 'border-transparent bg-transparent',
       },
     },
     compoundVariants: [

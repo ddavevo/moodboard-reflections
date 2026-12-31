@@ -57,7 +57,7 @@ export function PinImport({ weekStart, check, save, empty }: PinImportProps) {
   const form = <form action={save}><ImportButton empty={empty} /></form>
   if (empty) return form
   if (count === null) {
-    return <p role="status" className="mb-6 text-sm text-muted-foreground">Couldn’t check Are.na for new pins. Reload to try again.</p>
+    return <p role="status" className="text-sm text-muted-foreground">Couldn’t check Are.na for new pins. Reload to try again.</p>
   }
   if (!count) return null
 

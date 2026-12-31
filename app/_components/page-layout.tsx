@@ -23,7 +23,7 @@ export function PageLayout({
   return (
     <main {...props} className={cn('flex flex-col', className)}>
       <header data-slot={headerSlot} className={headerClassName}>{header}</header>
-      <div data-slot={contentSlot} className={cn('flex flex-1 flex-col', contentClassName)}>
+      <div data-slot={contentSlot} className={cn('flex flex-1 flex-col mt-4 gap-4', contentClassName)}>
         {children}
       </div>
     </main>
