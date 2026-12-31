@@ -83,6 +83,10 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
           Import complete.
         </Notification>}
 
+      {pins.length > 0 && !completed && pinImport}
+      {!pins.length && !summary &&
+        <EmptyWeek pinImport={pinImport} imported={result === 'saved'} />}
+
       <h1 className="sr-only">{weekLabel}</h1>
       {(pins.length > 0 || completed) &&
         <section data-slot="week-heading" className="flex flex-wrap items-center justify-between gap-4">
@@ -100,10 +104,6 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
               <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
             </div>}
         </section>}
-
-      {pins.length > 0 && !completed && pinImport}
-      {!pins.length && !summary &&
-        <EmptyWeek pinImport={pinImport} imported={result === 'saved'} />}
 
       {summary && reflectionState
         ? <ReflectionSummary key={weekStart} reflectionState={reflectionState} weeklyTakeaway={weeklyTakeaway} />
