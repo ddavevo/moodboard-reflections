@@ -115,3 +115,37 @@ test('week calendar highlights Monday through Sunday across years', async ({page
   await expect(calendar.locator('[aria-current="date"]')).toHaveText('28')
   await expect(calendar.getByRole('link', {name:'January 3, 2027'})).toHaveAttribute('href', '/?week=2026-12-28')
 })
+
+test('loading an imported week checks for new pins and waits for Update', async ({ page }) => {
+  const pins = [1, 2].map(id => ({
+    arena_block_id: id, title: 'Block ' + id, type: 'Image',
+    source_url: null, image_url: null, created_at: '2024-01-02T12:00:00Z',
+  }))
+  let requests = 0
+  await page.route('**/*', async route => {
+    if (!route.request().headers()['next-action']) return route.continue()
+    const incoming = ++requests === 1 ? pins.slice(0, 1) : pins
+    await route.fulfill({
+      contentType: 'text/x-component',
+      body: '0:' + JSON.stringify({ a: incoming, f: '' }) + '\n',
+    })
+  })
+  await page.goto(origin + '/?week=2024-01-01')
+  await page.getByRole('button', { name: 'Import week' }).click()
+  await expect(page.getByText('1 new pin', { exact: true })).toBeVisible()
+  await expect(page.getByText('1 pin from Are.na')).toBeVisible()
+  expect(requests).toBe(2)
+  await page.getByRole('button', { name: 'Update', exact: true }).click()
+  await expect(page.getByText('2 pins from Are.na')).toBeVisible()
+  await expect.poll(() => requests).toBe(4)
+  await expect(page.locator('[data-slot="pin-import"]')).toHaveCount(0)
+})
+
+test('dismiss the import notification without leaving the week', async ({ page }) => {
+  const url = origin + '/?week=2026-12-28&result=saved'
+  await page.goto(url)
+  const banner = page.getByRole('status').filter({ hasText: 'Import complete.' })
+  await banner.getByRole('button', { name: 'Dismiss notification' }).click()
+  await expect(banner).toBeHidden()
+  await expect(page).toHaveURL(url)
+})

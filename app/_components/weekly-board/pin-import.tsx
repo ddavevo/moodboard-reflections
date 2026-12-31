@@ -1,60 +1,78 @@
 /**
- * PinImport — Check and import
+ * PinImport — Check an unfinished week for new pins on load.
  *
- * Keeps the two operations separate so checking leaves the saved week untouched.
- *
- * Receives:
- * - empty: Show only the primary import action when there are no pins.
- * - check: Home binds the week to a function that returns a message.
- * - save: Home binds the week to a function that imports its pins.
+ * Receives from Home through WeeklyBoard:
+ * - weekStart and check for counting missing pins. Empty weeks skip the check.
+ * - save imports the selected week through Home and importWeek in store.ts.
  *
  * Manages:
- * - message and pending describe the check. ImportButton receives empty and reads its own form
- *   status.
+ * - count is local to the keyed week. A failed check leaves saved pins available.
+ * - ImportButton reads the pending form status. No refs.
  *
  * Sends out:
- * - The check form calls run(). The import form calls save().
- *
- * Saves through:
- * - Home calls importWeek() in store.ts after fetching the pins.
- *
- * Used by:
- * - Home supplies these controls to WeeklyBoard
+ * - Only Import week or Update submits the save form.
  */
 'use client'
 
 import { Button } from '@/app/_components/ui/button'
-import { useActionState } from 'react'
+import { useEffect, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 
 function ImportButton({ empty }: { empty: boolean }) {
-  const {pending} = useFormStatus()
+  const { pending } = useFormStatus()
   return (
-    <Button data-slot="import-week" variant={empty ? 'default' : 'secondary'}
-      className={empty ? 'h-10 rounded-lg border-0 bg-zinc-900 px-4 text-zinc-50' : "border-0 px-0 py-0.5 text-note underline underline-offset-[3px]"} disabled={pending}>
-      {pending ? 'Importing…' : 'Import week'}
+    <Button data-slot="import-week" className="h-10 rounded-lg px-4" disabled={pending}>
+      {pending ? 'Importing…' : empty ? 'Import week' : 'Update'}
     </Button>
-  );
+  )
 }
 
-export function PinImport({check, save, empty = false}: {empty?: boolean, check: ()=> Promise<string>, save: ()=>Promise<void>}) {
-  const [message, run, pending] = useActionState(check, '')
+type PinImportProps = {
+  weekStart: string
+  empty: boolean
+  check: (weekStart: string) => Promise<number>
+  save: () => Promise<void>
+}
+
+export function PinImport({ weekStart, check, save, empty }: PinImportProps) {
+  const [count, setCount] = useState<number | null>(0)
+
+  useEffect(() => {
+    if (empty) return
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const missing = await check(weekStart)
+        if (active) setCount(missing)
+      } catch {
+        if (active) setCount(null)
+      }
+    }, 0)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [check, empty, weekStart])
+
+  const form = <form action={save}><ImportButton empty={empty} /></form>
+  if (empty) return form
+  if (count === null) {
+    return <p role="status" className="mb-6 text-sm text-muted-foreground">Couldn’t check Are.na for new pins. Reload to try again.</p>
+  }
+  if (!count) return null
 
   return (
-    <div data-slot="pin-import" className="pin-import flex flex-wrap items-center gap-3">
-      {!empty && <form action={run}>
-        <Button data-slot="check-new-pins" variant="secondary" className="border-0 px-0 py-0.5 text-note underline underline-offset-[3px]" disabled={pending}>
-          {pending ? 'Checking…' : 'Check for new pins'}
-        </Button>
-      </form>}
-
-      <form action={save}>
-        <ImportButton empty={empty} />
-      </form>
-
-      {!empty && <p role="status">
-        {!pending && message}
-      </p>}
+    <div data-slot="pin-import" className="mb-12 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-6 text-sm">
+      <div role="status">
+        <div className="flex flex-wrap items-center gap-2 font-semibold">
+          <span className="rounded-full bg-workspace-active px-3 py-0.5 text-xs text-primary-foreground">
+            {count} new {count === 1 ? 'pin' : 'pins'}
+          </span>
+          Looks like you’ve grown your collection since your last import
+        </div>
+        <p className="mt-2 text-muted-foreground">Let’s add them to make the most of your weekly reflection.</p>
+      </div>
+      {form}
     </div>
-  );
+  )
 }

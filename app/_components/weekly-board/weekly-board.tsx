@@ -102,7 +102,6 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
       {(pins.length > 0 || completed) && <section data-slot="week-heading" className="flex flex-wrap items-center justify-between gap-5 py-8">
         {!summary && <div className="flex flex-wrap items-center gap-3">
           <p>{pins.length} {pins.length === 1 ? 'pin' : 'pins'} from Are.na{completed && ' · Week complete'}</p>
-          {pinImport}
         </div>}
         {!completed && children}
         {completed &&
@@ -123,8 +122,9 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
           Import failed. Check your connection and Are.na settings. Saved pins are still available.
         </Notification>}
 
-      {result === 'saved' && <Notification variant="success">Import complete.</Notification>}
+      {result === 'saved' && <Notification variant="success" dismissible>Import complete.</Notification>}
 
+      {pins.length > 0 && !completed && pinImport}
       {!pins.length && !summary &&
         <EmptyWeek pinImport={pinImport} imported={result === 'saved'} />}
 

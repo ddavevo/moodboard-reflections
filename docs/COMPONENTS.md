@@ -32,7 +32,7 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | [Select](../app/_components/ui/select.tsx) | Labeled trigger, grouped dates and `onValueChange` | SavedWeeks navigates to the chosen Monday. |
 | [Popover](../app/_components/ui/popover.tsx) | Trigger, content, alignment and optional `inline` | Radix positions and dismisses the panel. Sorting uses inline panels so gestures can identify their controls. Browse weeks uses a portal. |
 | [ToggleGroup](../app/_components/ui/toggle-group.tsx) | `label`, `value`, `onValueChange` and ToggleGroupItem children | Maintains one pressed view in SortPins and ReflectionSummary. Selecting the active view keeps it pressed. |
-| [Notification](../app/_components/ui/notification.tsx) | `variant` and message children | WeeklyBoard shows success and error results. SortingBoard controls the duration of the sorting toast. |
+| [Notification](../app/_components/ui/notification.tsx) | `variant`, optional `dismissible` and message children | WeeklyBoard shows success and error results. SortingBoard controls the duration of the sorting toast. |
 | [Mark](../app/reflection/_components/mark.tsx) | `icon` (number) | Displays the same group shape, color and accessible label in sorting, the binder, the takeaway and the summary. |
 | [Layout](../app/layout.tsx) | `children` (ReactNode) from Next.js | Wraps the active page. |
 | [ErrorPage](../app/error.tsx) | `reset` (function) from Next.js | Try again calls `reset()`. |
@@ -64,7 +64,7 @@ WeeklyBoard derives `completed` from the presence of `reflectionState`. The head
 | [PinPreview](../app/_components/pin-preview.tsx) | `src` (URL or null), `title` (string) and optional `onEnlarge` from the calling view | `failed` switches to fallback content on image error. Only available images with a callback get an enlarge button. |
 | [WeekCalendar](../app/_components/weekly-board/week-calendar.tsx) | `weekStart`, `current`, `weeks`, `query` | Shows up to two recent saved weeks excluding the displayed week. Month arrows update the calendar. Date links open the corresponding Monday. |
 | [SavedWeeks](../app/_components/weekly-board/saved-weeks.tsx) | `weeks` (design system sample dates), `view?` (board or summary) | `ready` enables selection after mount. Navigates to the selected date and preserves the explicit week view. |
-| [PinImport](../app/_components/weekly-board/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** receives the optional PinImport flag `empty` as a boolean for the primary action and reads its own form's `pending` via `useFormStatus`. |
+| [PinImport](../app/_components/weekly-board/pin-import.tsx) | Home supplies `weekStart`, `empty`, `check(weekStart)` returning a promised count and `save()` for imports | Checks on mount for populated unfinished weeks. A positive count shows Update. Empty weeks show Import week. ImportButton reads the form’s pending status via `useFormStatus`. |
 | [DataBackup](../app/_components/weekly-board/data-backup.tsx) | None | `message` reports results and `busy` guards operations. The `file` ref opens the import field. `pendingAction` holds the validated backup or a clear request until the user confirms or cancels. Dialog manages focus and visibility. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
 
 ## Reflection steps

@@ -16,7 +16,7 @@ DataBackup uses `dialogOpen` for the backup dialog and the `profile` button ref 
 
 Button exposes its size as `data-size` (`default` or `lg`). This is a styling choice and is never saved.
 
-ToggleGroup uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only.
+ToggleGroup uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
 
 Field slots identify where a value is edited. For example, `binder-group-name` and `filmstrip-group-name` both edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
 
@@ -96,7 +96,8 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
 | `reflections` | Step 5 cards derived from binder destinations in order, excluding repeated pin visits. Each card has a key, group flag, group context, pins and question/answer pairs. The search query and card expansion are temporary. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
-| PinImport `empty` | Derived from zero active pins. Controls the import layout and is never saved. |
+| PinImport `empty` | Derived from zero active pins. Skips the automatic check and shows Import week. |
+| PinImport `count` | Temporary missing pin count. Zero hides the banner and null indicates a failed check. Neither field is saved. |
 | WeeklyBoard `selectedView` | The URL choice `board` or `summary`, otherwise undefined. Without a choice, completed weeks open Summary. Incomplete weeks show Board. This value stays out of saved weeks. |
 | Summary `byGroup`, `selection` | Local boolean for grouped display and either a ReflectionReference, a linked phrase from a Segment or null for open answers. Hovered and focused phrases use the same Segment data. These values reset on week change and stay out of backups. |
 | Summary `enlargedPin` | Pin shown in the closeup or null. The pin, scroll positions and focus targets are temporary navigation state. |

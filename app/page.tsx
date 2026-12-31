@@ -35,15 +35,7 @@ import { startReflection } from './reflection/_lib/actions'
 import { monday, shift } from './_lib/week'
 
 async function check(weekStart: string) {
-  try {
-    const count = await missingPinCount(weekStart, await arenaPins(weekStart))
-    return count
-      ? count + ' new ' + (count === 1 ? 'pin'
-        : 'pins') + ' to import' : 'No new pins'
-
-  } catch {
-    return 'Couldn’t check Are.na. Try again.'
-  }
+  return missingPinCount(weekStart, await arenaPins(weekStart))
 }
 
 async function save(weekStart: string) {
@@ -82,7 +74,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
   return (
     <WeeklyBoard {...props} pins={pins} reflectionState={completed ? getReflectionState(currentWeek) : null} weeklyTakeaway={getTakeawayDraft(weeklyTakeaway)}
       pinImport={!completed &&
-      <PinImport empty={!pins.length} key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
+      <PinImport empty={!pins.length} key={weekStart} weekStart={weekStart} check={check} save={save.bind(null, weekStart)} />}>
 
       <form action={startReflection.bind(null, weekStart)}>
         <Button data-slot="open-reflection" disabled={!pins.length}>

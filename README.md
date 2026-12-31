@@ -20,7 +20,7 @@ The Board keeps the original week status and tracks reflection progress separate
 
 Use Node 25.8 or later. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Use the settings above.
 
-The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or open **Browse weeks** to select a saved week or date. Beside the pin count, **Check for new pins** counts missing Are.na blocks without changing the board. Click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports. Opening a week reads local data. Reimport unfinished weeks to apply new channel settings.
+The grid opens on the current Monday–Sunday week in America/Los_Angeles. Use the arrows or open **Browse weeks** to select a saved week or date. Unfinished weeks with pins automatically check Are.na when opened. If new pins are available, click **Update** to reimport. On an empty week, click **Import week** to fetch blocks you connected to the configured channels during that week. Each block appears once per week, even across channels. Reimporting an unfinished week hides pins outside the current results while preserving their notes. Completed weeks are locked against reimports.
 
 ### Browser storage and backups
 
