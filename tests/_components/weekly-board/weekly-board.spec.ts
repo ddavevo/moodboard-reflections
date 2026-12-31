@@ -10,7 +10,7 @@ test('week navigation crosses the year boundary in both directions', async ({ pa
   await expect(page).toHaveURL(/[?&]week=2024-01-01(&|$)/)
 })
 
-test('backup dialog returns focus and week browsing submits a date', async ({page}) => {
+test('backup dialog returns focus and week browsing opens the selected Monday', async ({page}) => {
   await page.goto(origin + '/?week=2024-01-01')
   const open = page.getByRole('button', {name: 'Profile'})
   const dialog = page.getByRole('dialog', {name: 'Data & backup'})
@@ -24,8 +24,10 @@ test('backup dialog returns focus and week browsing submits a date', async ({pag
   await dialog.getByRole('button', {name: 'Close'}).click()
   await expect(open).toBeFocused()
   await page.getByRole('button', {name: 'Browse weeks'}).click()
-  await page.getByLabel('Choose a date in the week').fill('2024-01-08')
-  await page.getByRole('button', {name: 'Show week'}).click()
+  await page.getByRole('button', {name: 'Previous month'}).click()
+  await expect(page.getByText('December 2023', {exact:true})).toBeVisible()
+  await page.getByRole('button', {name: 'Next month'}).click()
+  await page.getByRole('link', {name: 'January 14, 2024'}).click()
   await expect(page).toHaveURL(/[?&]week=2024-01-08(&|$)/)
 })
 
@@ -102,4 +104,14 @@ test('profile menu supports keyboard navigation and dismissal', async ({page}) =
   await expect(page.getByRole('menuitem', {name: 'Manage data'})).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', {name: 'Data & backup'})).toBeVisible()
+})
+
+test('week calendar highlights Monday through Sunday across years', async ({page}) => {
+  await page.setViewportSize({width:1131, height:699})
+  await page.goto(origin + '/?week=2026-12-28')
+  await page.getByRole('button', {name:'Browse weeks'}).click()
+  const calendar = page.getByRole('dialog', {name:'Browse weeks'})
+  await expect(calendar).toBeInViewport({ratio:1})
+  await expect(calendar.locator('[aria-current="date"]')).toHaveText('28')
+  await expect(calendar.getByRole('link', {name:'January 3, 2027'})).toHaveAttribute('href', '/?week=2026-12-28')
 })

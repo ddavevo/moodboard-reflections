@@ -5,7 +5,7 @@
  *
  * Receives:
  * - weekStart: Monday used for links. weekLabel: The label shown to the user.
- * - weeks: Saved weekLabel and labels for the week picker.
+ * - weeks: Saved Monday dates and labels for the week picker.
  * - result: Optional action feedback. view: Optional Board or Summary choice. Completed weeks default to Summary.
  * - pins: Active previews before matching content. reflectionState: ReflectionSummary data or null.
  * - weeklyTakeaway: Writing, linked phrases and concepts. simulation: Whether links stay in practice mode.
@@ -24,14 +24,13 @@
 import styles from './weekly-board.module.css'
 import { cn } from '@/app/_lib/utils'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react'
-import { Input } from '@/app/_components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
 import { Notification } from '@/app/_components/ui/notification'
 import { Button } from '@/app/_components/ui/button'
 import { getBoardPins } from '../../_lib/board-pins'
 import { DataBackup } from './data-backup'
 import { ReflectionSummary } from '../../reflection/_components/6-summary/6-reflection-summary'
-import { SavedWeeks } from './saved-weeks'
+import { WeekCalendar, type WeekCalendarProps } from './week-calendar'
 import { PinPreview } from '../pin-preview'
 import type { ComponentProps, ReactNode } from 'react'
 import type { getActivePins, getReflectionState } from '../../_lib/store'
@@ -40,7 +39,7 @@ import { monday, shift } from '../../_lib/week'
 export type WeeklyBoardProps = {
   weekStart: string,
   weekLabel: string,
-  weeks: ComponentProps<typeof SavedWeeks>['weeks'],
+  weeks: WeekCalendarProps['weeks'],
   result?: string,
   view?: string;
 }
@@ -83,13 +82,8 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
                 </Button>
               </PopoverTrigger>
               <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="start"
-                className="grid w-72 max-w-[90vw] gap-3">
-                {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
-                <form data-slot="week-date-form" action="/" className="grid gap-3">
-                  {selectedView && <input type="hidden" name="view" value={selectedView} />}
-                  <Input data-slot="week-date" className="cursor-pointer" aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
-                  <Button data-slot="show-week" variant="secondary">Show week</Button>
-                </form>
+                className="block w-[312px] max-w-[90vw] rounded-lg px-0 py-1 text-sm">
+                <WeekCalendar weekStart={weekStart} current={current} weeks={weeks} query={query} />
               </PopoverContent>
             </Popover>
             {weekStart < current ? <>

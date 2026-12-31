@@ -28,6 +28,7 @@ Field slots identify where a value is edited. For example, `binder-group-name` a
 
 | Name | Meaning |
 | --- | --- |
+| `monthStart` | First day of the month displayed in WeekCalendar. Local to the open popover. |
 | `weekStart` | Monday date used to load a week. The database key is still `start`. |
 | `currentWeek` | The record loaded by Home or Reflection. |
 | `currentScreen` | Which step to display. Actions check `expectedScreen` to avoid saving a stale form. |

@@ -58,7 +58,7 @@ The [backup dialog](../app/_components/ui/dialog.tsx) and [sorting tooltips](../
 
 Search for `week-checkbox` to edit simulation choices, `pin-filter-options` for sorting filters, `group-actions` for the filmstrip menu and `backup-confirmation` for destructive prompts. The group menu opens in a portal. Each menu item acts on its own group.
 
-Search for `week-browser` to edit the Browse weeks panel and `saved-week-trigger` for the list of saved dates. Choosing a week preserves the explicit Board or Summary view. The sorting filter and group picker use inline popovers so clicks inside them stay within the workspace.
+Search for `week-browser` to edit the Browse weeks panel and WeekCalendar for saved shortcuts and month navigation. The grid starts on Sunday and highlights the selected Monday through Sunday. Dates beyond the current week are disabled. Choosing a week preserves the explicit Board or Summary view. The sorting filter and group picker use inline popovers so clicks inside them stay within the workspace.
 
 [ToggleGroup](../app/_components/ui/toggle-group.tsx) styles view choices. The sorting workspace also styles its compact tabs in `workspace.css`. [Notification](../app/_components/ui/notification.tsx) styles weekly results and sorting messages. The board clears its temporary message after 2.3 seconds.
 
