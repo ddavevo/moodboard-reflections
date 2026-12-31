@@ -8,10 +8,13 @@ Search for the name after `<` in the JSX. Each row lists incoming props, then wh
 
 ## Pages and shared controls
 
+Icon-only buttons render Lucide icons directly. Button centers and sizes children marked `data-icon="only"`. The caller supplies the accessible name with `aria-label`.
+
 Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` to read the URL fields below. Each field is an optional string unless noted.
 
 | Component | Props and source | What happens here |
 | --- | --- | --- |
+| [Button](../app/_components/ui/button.tsx) | Native button props, optional `variant`, `className` and `data-slot` | Forwards refs, events and form attributes. Defaults to `variant="default"`. No local state or saves. |
 | [Layout](../app/layout.tsx) | `children` (ReactNode) from Next.js | Wraps the active page. |
 | [ErrorPage](../app/error.tsx) | `reset` (function) from Next.js | Try again calls `reset()`. |
 | [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `currentWeek`, binds `weekStart` to check, save and startReflection, and passes shared `props` to WeeklyBoard or SimulationBoard. |
@@ -48,7 +51,7 @@ WeeklyBoard derives `completed` from the presence of `reflectionState`. Complete
 
 Reflection supplies the live versions. ReflectionPractice reuses controls with local values and callbacks. See [the dictionary](DATA-DICTIONARY.md) for the fields inside `Group`, `Layout` and `Annotation`.
 
-### 1. [SortPins](../app/reflection/_components/1-sort-pins.tsx)
+### 1. [SortPins](../app/reflection/_components/sorting/workspace/1-sort-pins.tsx)
 
 | Prop | Meaning |
 | --- | --- |

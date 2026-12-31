@@ -1,7 +1,18 @@
 @import "tailwindcss";
+@theme {
+    --color-background: #fcfbf8;
+    --color-foreground: #252620;
+    --color-muted-foreground: #686961;
+    --color-primary: #282b24;
+    --color-primary-foreground: white;
+    --color-border: #d9dad2;
+    --color-destructive: var(--color-red-800);
+    --radius-md: 7px;
+}
+
 body {
-    background:#fcfbf8;
-    color:#252620;
+    background:var(--color-background);
+    color:var(--color-foreground);
     font:14px/1.4 Arial,sans-serif;
 }
 
@@ -22,11 +33,11 @@ h1 {
 }
 
 p { 
-    color:#686961;
+    color:var(--color-muted-foreground);
     font-size:13px; 
 }
 
-button, input, .week-navigation a {
+input, .week-navigation a {
     border: 1px solid #d9dad2;
     border-radius: 7px;
     padding: 10px 14px;
@@ -34,15 +45,9 @@ button, input, .week-navigation a {
     cursor: pointer;
 }
 
-button:not(.secondary) {
-    background: #282b24;
-    color: white;
-    border-color: transparent;
-}
-
-.week-navigation a,.week-navigation button {border-radius:50%;width:32px;height:32px;text-align:center;padding:0;font:24px/28px Arial}
-button:disabled {opacity:.55;cursor:not-allowed}
-button:enabled:hover,.week-navigation a:hover {opacity:.7}
+.week-navigation a,.week-navigation button {border-radius:50%;width:32px;height:32px;display:grid;place-items:center;padding:0}
+.week-navigation a svg {width:16px;height:16px}
+.week-navigation a:hover {opacity:.7}
 img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;background:#f0efe9;border-radius:6px}
 .placeholder {display:grid;place-items:center;padding:10%;font-size:clamp(20px,2vw,30px);line-height:1.18;overflow-wrap:anywhere}
 .reflection h1 {font-size:clamp(40px,6vw,76px);text-wrap:balance}
@@ -153,7 +158,7 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-card summary[draggable=true] {cursor:grab}
 .reflection-card summary img {pointer-events:none}
 .reflection-panel button {min-width:0;padding:8px 12px}
-.reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;font-size:21px;line-height:1;background:white}
+.reflection-card .insert-reflection {position:absolute;top:15px;right:10px;width:32px;height:32px;padding:0;background:white}
 .summary-takeaway mark, .takeaway-editor mark {cursor:pointer}
 .summary-takeaway mark {line-height:1.55}
 .reflection-summary :is(button,a):focus-visible {outline:2px solid #465936;outline-offset:3px}

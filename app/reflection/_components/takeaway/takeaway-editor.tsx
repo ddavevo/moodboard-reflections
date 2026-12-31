@@ -19,6 +19,7 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import type { ReflectionInsert, ReflectionPickerMode } from './reflection-panel'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { reflectionKey, type LinkedPhrase, type ReflectionReference, type TakeawayDraft } from '../../../_lib/history'
@@ -430,10 +431,10 @@ export function TakeawayEditor({ ref, binder, draft, busy, readOnly, onEdit, onI
   const words = draft.text.match(/\S+/gu)?.length ?? 0
   return <>
     {!readOnly && <div className="takeaway-tools flex items-center gap-2">
-      <button type="button" className="secondary" disabled={busy || picking}
-        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(true)}>@ Mention</button>
-      <button type="button" className="secondary" disabled={busy || picking}
-        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(false)}>Link text</button>
+      <Button type="button" variant="secondary" disabled={busy || picking}
+        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(true)}>@ Mention</Button>
+      <Button type="button" variant="secondary" disabled={busy || picking}
+        onMouseDown={event => event.preventDefault()} onClick={() => openPicker(false)}>Link text</Button>
     </div>}
     {hint && <p role="alert">{hint}</p>}
     <div ref={dropCaretRef} className="takeaway-drop-caret" aria-hidden="true" hidden />

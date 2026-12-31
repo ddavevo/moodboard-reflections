@@ -2,6 +2,12 @@
 
 [How it works](HOW-IT-WORKS.md) · [Component props, state and refs](COMPONENTS.md)
 
+## Display-only attributes
+
+`data-icon="only"` identifies a decorative icon inside a control with its own accessible name.
+
+`data-slot` labels a rendered part, such as `backup-open` or `moodboard-pin`. Repeated pins share a label. Button exposes its `variant` as `data-variant` (`default`, `secondary` or `destructive`). These attributes stay in the browser DOM and never enter saved weeks or backups.
+
 ## Which name do I need?
 
 | Name | Meaning |

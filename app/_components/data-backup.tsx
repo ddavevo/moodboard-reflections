@@ -19,6 +19,7 @@
  * Used by:
  * - WeeklyBoard
  */
+import { Button } from '@/app/_components/ui/button'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { backup } from '../_lib/history'
@@ -78,26 +79,26 @@ export function DataBackup() {
 
   return (
     <>
-      <button className="secondary"
+      <Button data-slot="backup-open" variant="secondary"
         onClick={() =>
           dialog.current?.showModal()
         }>
         Data &amp; backup
-      </button>
+      </Button>
 
-      <dialog ref={dialog} aria-labelledby="backup-title" className="m-auto w-[min(92vw,440px)] rounded-xl bg-[#fcfbf8] p-6 tracking-normal shadow-xl backdrop:bg-black/30">
+      <dialog data-slot="backup-dialog" ref={dialog} aria-labelledby="backup-title" className="m-auto w-[min(92vw,440px)] rounded-xl bg-background p-6 tracking-normal shadow-xl backdrop:bg-black/30">
 
         <div className="flex items-center justify-between">
           <h2 id="backup-title" className="font-serif text-2xl">
             Data &amp; backup
           </h2>
 
-          <button className="secondary"
+          <Button data-slot="backup-close" variant="secondary"
             onClick={() =>
               dialog.current?.close()
             }>
             Close
-          </button>
+          </Button>
         </div>
 
         <p className="my-4">
@@ -114,19 +115,19 @@ export function DataBackup() {
         </p>
 
         <fieldset disabled={busy} className="my-5 flex flex-wrap gap-3">
-          <button
+          <Button data-slot="backup-export"
             onClick={() =>
               run(download)
             }>
             Export JSON
-          </button>
+          </Button>
 
-          <button className="secondary"
+          <Button data-slot="backup-import" variant="secondary"
             onClick={() =>
               file.current?.click()
             }>
             Import JSON
-          </button>
+          </Button>
 
           <input hidden type="file" accept=".json,application/json" ref={file}
             onChange={e => {
@@ -136,12 +137,12 @@ export function DataBackup() {
             }} />
         </fieldset>
 
-        <button disabled={busy} className="secondary text-red-800"
+        <Button data-slot="backup-clear" disabled={busy} variant="destructive"
           onClick={() =>
             run(clear)
           }>
           Clear local data
-        </button>
+        </Button>
         {message && <p className="mt-3" role="alert">{message}</p>}
       </dialog>
     </>

@@ -23,8 +23,9 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import type { Group, TakeawayDraft } from '../../../_lib/history'
-import { SortPins } from '../1-sort-pins'
+import { SortPins } from '../sorting/workspace/1-sort-pins'
 import { PrioritizeGroups } from '../2-prioritize-groups'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -109,7 +110,7 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
     <h1>{weekLabel}</h1>
     {result === 'storage-error' && <div role="alert">
       <p>This summary is only available here because browser session storage is unavailable.</p>
-      <button onClick={finishSimulation}>Retry opening on board</button>
+      <Button onClick={finishSimulation}>Retry opening on board</Button>
       <a className="ml-4" href={boardUrl}>Back to Board</a>
     </div>}
     <ReflectionSummary reflectionState={reflectionState} weeklyTakeaway={draft} />
@@ -144,11 +145,11 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
                   onEdit={change => setDrafts({ ...drafts, [entry.pin.id]: { ...entry.draft, ...change } })} />}
           </div> : <TakeawayFields draft={draft} binder={binder} onEdit={setDraft} />}
       <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-        <button className="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</button>
+        <Button variant="secondary" disabled={!index} onClick={() => go(path[index - 1])}>Back</Button>
         <p role="status">{step === 1 || step === 2 ? prioritizedItems.length + ' of ' + prioritizationLimit + ' prioritized' : 'Step ' + (step + 1) + ' of 5'}</p>
-        {index < path.length - 1 ? <button disabled={blocked} onClick={() => go(nextScreen)}>
+        {index < path.length - 1 ? <Button disabled={blocked} onClick={() => go(nextScreen)}>
           Next
-        </button> : <button disabled={blocked} onClick={finishSimulation}>Complete week</button>}
+        </Button> : <Button disabled={blocked} onClick={finishSimulation}>Complete week</Button>}
       </div>
     </>}
   </main>

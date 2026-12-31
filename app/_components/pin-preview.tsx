@@ -18,6 +18,7 @@
  * - WeeklyBoard, PrioritizeGroups, PrioritizePins, ReflectFields, ReflectionPanel, ReflectionSummary and ReflectionRows
  */
 'use client'
+import { Button } from '@/app/_components/ui/button'
 import { useState } from 'react'
 
 export function PinPreview({ src, title, onEnlarge }: {
@@ -31,7 +32,7 @@ export function PinPreview({ src, title, onEnlarge }: {
 
   const image = <img src={src} alt={title} onError={() => setFailed(true)} />
   return onEnlarge
-    ? <button className="secondary enlarge-pin" aria-label={'Enlarge ' + title}
-        onClick={event => onEnlarge(event.currentTarget)}>{image}</button>
+    ? <Button variant="secondary" className="enlarge-pin" aria-label={'Enlarge ' + title}
+        onClick={event => onEnlarge(event.currentTarget)}>{image}</Button>
     : image
 }

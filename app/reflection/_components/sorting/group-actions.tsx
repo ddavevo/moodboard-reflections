@@ -16,6 +16,8 @@
  * Used by:
  * - SortPins
  */
+import { Check, Plus } from 'lucide-react'
+import { Button } from '@/app/_components/ui/button'
 import { useLayoutEffect, useRef } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { forms, hues, iconName, label } from '../../_lib/sorting/icons'
@@ -25,7 +27,7 @@ export function GroupPicker({ board }: { board: SortingBoard }) {
   const picker = useRef<HTMLDivElement>(null)
   return (
     <>
-      <button popoverTarget="groupPicker"
+      <Button popoverTarget="groupPicker"
         onClick={e => {
           const rect = e.currentTarget.getBoundingClientRect()
           const el = picker.current!
@@ -35,19 +37,19 @@ export function GroupPicker({ board }: { board: SortingBoard }) {
           el.scrollTop = 0
         }}>
         Add to group
-      </button>
+      </Button>
 
       <div id="groupPicker" ref={picker} popover="auto" role="group" aria-label="Choose a group">
         {board.groups.map((g, j) => {
           const included = board.selected.every(i => g.members.includes(i))
           return (
-            <button key={g.uid} disabled={included} aria-label={(included ? 'Already in ' : 'Add to ') + label(g)}
+            <Button key={g.uid} disabled={included} aria-label={(included ? 'Already in ' : 'Add to ') + label(g)}
               onClick={() => board.add(j)}>
               <Identity group={g} />
-              <span className="symbol">
-                {included ? '✓' : '+'}
+              <span className="symbol" aria-hidden="true">
+                {included ? <Check data-icon="inline-end" /> : <Plus data-icon="inline-end" />}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -81,13 +83,13 @@ function Contents({ board }: { board: SortingBoard }) {
           Only pins you prioritize in a group will appear in reflection.
         </p>
 
-        <button onClick={() => board.show(null)}>
+        <Button onClick={() => board.show(null)}>
           Keep sorting
-        </button>{' '}
+        </Button>{' '}
 
-        <button className="on" onClick={() => board.finish()}>
+        <Button className="on" onClick={() => board.finish()}>
           Continue anyway
-        </button>
+        </Button>
       </>
     );
 
@@ -101,21 +103,21 @@ function Contents({ board }: { board: SortingBoard }) {
         {board.groups.map((g, j) =>
           !g.members.includes(dialog.pin) &&
           <p key={g.uid}>
-            <button onClick={() => board.add(j, [dialog.pin])}>
+            <Button onClick={() => board.add(j, [dialog.pin])}>
               <Identity group={g} />
               <span className="examples">{g.members.slice(0, 3).map(i =>
                 <PinImage key={i} board={board} i={i} />)}
               </span>
-            </button>
+            </Button>
           </p>
         )}
 
-        <button className="on"
+        <Button className="on"
           onClick={() =>
             board.add(board.groups.length, [dialog.pin])
           }>
           + New group
-        </button>
+        </Button>
       </>
     );
 
@@ -130,13 +132,13 @@ function Contents({ board }: { board: SortingBoard }) {
           </p>
 
           <div>
-            <button onClick={() => board.show(null)}>
+            <Button onClick={() => board.show(null)}>
               Cancel
-            </button>
+            </Button>
 
-            <button className="danger" onClick={() => board.removeGroup(dialog.group)}>
+            <Button className="danger" onClick={() => board.removeGroup(dialog.group)}>
               Remove group
-            </button>
+            </Button>
           </div>
         </>
       );
@@ -149,12 +151,12 @@ function Contents({ board }: { board: SortingBoard }) {
       const row = (list: string[], value: (i: number) => number) =>
         <div className="swatches">
           {list.map((name, i) =>
-            <button key={name} aria-label={name} title={name} aria-pressed={icon === value(i)}
+            <Button key={name} aria-label={name} title={name} aria-pressed={icon === value(i)}
               onClick={() =>
                 board.show({ ...dialog, icon: value(i) })
               }>
               <Mark icon={value(i)} />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -165,11 +167,11 @@ function Contents({ board }: { board: SortingBoard }) {
           <p>Color</p>{row(hues, k => k * 8 + icon % 8)}
           <p>{iconName(icon)}{taken ? ' · Already in use' : ''}</p>
 
-          <button className="on"
+          <Button className="on"
             onClick={() =>
             board.change(() => { board.groups[group].icon = icon })}>
               Save icon
-          </button>
+          </Button>
         </>
       );
     }
@@ -193,9 +195,9 @@ export function BoardDialog({ board }: { board: SortingBoard }) {
 
       {!removal &&
       <div style={{ float: 'right' }}>
-        <button onClick={() => board.show(null)}>
+        <Button onClick={() => board.show(null)}>
           Close
-        </button>
+        </Button>
       </div>}
 
       <Contents board={board} />

@@ -20,6 +20,8 @@
  * Used by:
  * - Home and SimulationBoard
  */
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Button } from '@/app/_components/ui/button'
 import { getBoardPins } from '../_lib/board-pins'
 import { DataBackup } from './data-backup'
 import { ReflectionSummary } from '../reflection/_components/6-reflection-summary'
@@ -77,10 +79,10 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
           <nav className="week-navigation flex items-center gap-4">
             <h1>{weekLabel}</h1>
             <div className="flex gap-2">
-              <a aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}> ‹ </a>
+              <a aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}><ChevronLeft data-icon="only" aria-hidden="true" /></a>
               {weekStart >= monday()
-                ? <button className="secondary" aria-label="Next week" disabled>›</button>
-                : <a aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + viewQuery}> › </a>}
+                ? <Button variant="secondary" aria-label="Next week" disabled><ChevronRight data-icon="only" aria-hidden="true" /></Button>
+                : <a aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + viewQuery}><ChevronRight data-icon="only" aria-hidden="true" /></a>}
             </div>
           </nav>
 
@@ -108,7 +110,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
             <form action="/" className="grid gap-3">
               {selectedView && <input type="hidden" name="view" value={selectedView} />}
               <input aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
-              <button className="secondary">Show week</button>
+              <Button variant="secondary">Show week</Button>
             </form>
           </div>
         </details>

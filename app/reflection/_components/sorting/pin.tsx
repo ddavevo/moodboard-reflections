@@ -19,6 +19,8 @@
  * Used by:
  * - SortPins, GroupFilmstrip, the group controls and ReflectionBinder
  */
+import { Minus, Plus } from 'lucide-react'
+import { Button } from '@/app/_components/ui/button'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import type { BoardGroup } from '../../_lib/sorting/types'
@@ -77,11 +79,11 @@ function MembershipTip({board,i,badge,close,hold,leave}:PinProps & {
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))leave()}}>
     {groups.map(group=><div key={group.uid}>
       <Identity group={group}/>
-      <button className="minus" aria-label={'Remove from '+label(group)}
-        onClick={()=>board.removePin(board.groups.indexOf(group),i)}>−</button>
+      <Button className="minus" aria-label={'Remove from '+label(group)}
+        onClick={()=>board.removePin(board.groups.indexOf(group),i)}><Minus data-icon="only" aria-hidden="true" /></Button>
     </div>)}
-    <div><span>Add to group</span><button className="plus" aria-label="Add to group"
-      onClick={()=>{close();board.show({kind:'share',pin:i})}}>+</button></div>
+    <div><span>Add to group</span><Button className="plus" aria-label="Add to group"
+      onClick={()=>{close();board.show({kind:'share',pin:i})}}><Plus data-icon="only" aria-hidden="true" /></Button></div>
   </div>
 }
 
@@ -114,7 +116,7 @@ export function Pins({board}:{board:SortingBoard}){
       const groups=board.memberships(i)
       const classes=['pin',!board.mode&&z<.55&&'tiny',board.active?.members.includes(i)&&'member',
         board.selected.includes(i)&&'sel'].filter(Boolean).join(' ')
-      return <div key={i} tabIndex={0} role="button" aria-label={board.title(i)} title={board.title(i)}
+      return <div data-slot="moodboard-pin" key={i} tabIndex={0} role="button" aria-label={board.title(i)} title={board.title(i)}
         draggable={false} data-pin={i} className={classes}
         style={board.mode?undefined:{left:x+positions[i].x*z,top:y+positions[i].y*z,width:160*z}}
         onFocus={e=>{
@@ -128,12 +130,12 @@ export function Pins({board}:{board:SortingBoard}){
           if(board.mode) board.pick(i)
         }}>
         <PinImage board={board} i={i}/>
-        {groups.length>0 && <button type="button" className="membership" aria-label="Show groups" aria-expanded={tip?.i===i}
+        {groups.length>0 && <Button type="button" className="membership" aria-label="Show groups" aria-expanded={tip?.i===i}
           onClick={e=>show(i,e.currentTarget)} aria-controls={tip?.i===i?'membershipTip':undefined}
           onPointerEnter={e=>{if(e.pointerType!=='touch'&&!e.buttons)show(i,e.currentTarget)}} onPointerLeave={e=>{if(e.pointerType!=='touch')leave()}}>
           {groups.slice(0,3).map(g=><Mark key={g.uid} icon={g.icon}/>)}
           {groups.length>3 && '+'+(groups.length-3)}
-        </button>}
+        </Button>}
         <SourceLink board={board} i={i}>↗</SourceLink>
       </div>
     })}

@@ -16,6 +16,8 @@
  * Used by:
  * - SortPins
  */
+import { Ellipsis, Minus, Plus, X } from 'lucide-react'
+import { Button } from '@/app/_components/ui/button'
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { label } from '../../_lib/sorting/icons'
@@ -68,8 +70,8 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
       {active && <div className="tray" key={active.uid}>
         <div className="tools">
           <div className="groupTitle">
-            <button className="iconEdit" aria-label="Change group icon" title="Change group icon"
-              onClick={()=>board.show({kind:'icon',group:j,icon:active.icon})}><Mark icon={active.icon}/></button>
+            <Button className="iconEdit" aria-label="Change group icon" title="Change group icon"
+              onClick={()=>board.show({kind:'icon',group:j,icon:active.icon})}><Mark icon={active.icon}/></Button>
             <input id="rename" ref={input} key={active.name} aria-label="Group name" placeholder="Name group"
               defaultValue={active.name} onBlur={e=>{
                 const value=e.currentTarget.value.trim()
@@ -79,7 +81,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
                 if(e.key==='Escape'||e.key==='Enter') e.currentTarget.blur()
               }}/>
           </div>
-          <div><button onClick={()=>{board.selected=active.members.slice();board.filter=0;board.changed()}}>Select pins</button></div>
+          <div><Button onClick={()=>{board.selected=active.members.slice();board.filter=0;board.changed()}}>Select pins</Button></div>
         </div>
         <div className="lane" data-j={j}>
           {active.members.map(i=>{
@@ -87,40 +89,40 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
             return <div className="stripPin" key={i}>
               {board.source[i].url?<SourceLink board={board} i={i}>{image}</SourceLink>:image}
               <div className="stripActions">
-                <button aria-label={'Add '+board.title(i)+' to another group'} title="Add to another group"
-                  onClick={()=>board.show({kind:'share',pin:i})}>+</button>
-                <button aria-label={'Remove '+board.title(i)+' from '+label(active)} title="Remove from this group"
-                  onClick={()=>board.removePin(j,i)}>−</button>
+                <Button aria-label={'Add '+board.title(i)+' to another group'} title="Add to another group"
+                  onClick={()=>board.show({kind:'share',pin:i})}><Plus data-icon="only" aria-hidden="true" /></Button>
+                <Button aria-label={'Remove '+board.title(i)+' from '+label(active)} title="Remove from this group"
+                  onClick={()=>board.removePin(j,i)}><Minus data-icon="only" aria-hidden="true" /></Button>
               </div>
             </div>
           })}
           <span className="target">Drop pins here</span>
         </div>
-        <button className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}>×</button>
+        <Button className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}><X data-icon="only" aria-hidden="true" /></Button>
       </div>}
       {board.groups.length>0 && <div className="chips">
         {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
-          <button className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
+          <Button className="chip" data-j={k} aria-pressed={j===k} onClick={()=>activate(k)}>
             <Identity group={g}/><span className="total">{g.members.length}</span>
-          </button>
-          <button className="more" aria-label={'Actions for '+label(g)} title="Group actions"
+          </Button>
+          <Button className="more" aria-label={'Actions for '+label(g)} title="Group actions"
             popoverTarget="groupActions" onClick={e=>{
               setMenu(k)
               const r=e.currentTarget.getBoundingClientRect()
               Object.assign(actions.current!.style,{left:Math.max(6,Math.min(innerWidth-196,r.right-190))+'px',
                 bottom:innerHeight-r.top+6+'px'})
-            }}>•••</button>
+            }}><Ellipsis data-icon="only" aria-hidden="true" /></Button>
         </div>)}
       </div>}
     </section>
     <div id="groupActions" ref={actions} popover="auto" onClick={()=>actions.current?.hidePopover()}>
       {current && <>
-        <button onClick={()=>{
+        <Button onClick={()=>{
           if(j!==menu) activate(menu)
           requestAnimationFrame(()=>input.current?.select())
-        }}>Rename</button>
-        <button onClick={()=>board.show({kind:'icon',group:menu,icon:current.icon})}>Change icon</button>
-        <button onClick={()=>board.show({kind:'remove',group:menu})}>Remove group…</button>
+        }}>Rename</Button>
+        <Button onClick={()=>board.show({kind:'icon',group:menu,icon:current.icon})}>Change icon</Button>
+        <Button onClick={()=>board.show({kind:'remove',group:menu})}>Remove group…</Button>
       </>}
     </div>
   </>

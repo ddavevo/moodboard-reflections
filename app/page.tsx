@@ -21,6 +21,7 @@
  * - Next.js at /
  */
 'use client'
+import { Button } from '@/app/_components/ui/button'
 import { getTakeawayDraft } from './_lib/history'
 
 import { use } from 'react'
@@ -83,9 +84,9 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
       <PinImport key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
 
       <form action={startReflection.bind(null, weekStart)}>
-        <button disabled={!pins.length}>
+        <Button disabled={!pins.length}>
           {currentWeek.savedScreen ? "Resume reflection" : "Start reflection"}
-        </button>
+        </Button>
       </form>
     </WeeklyBoard>
   );

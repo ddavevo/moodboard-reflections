@@ -58,6 +58,12 @@ Use `pinId` for a stable identifier within a week and `pinIndex` for a position 
 
 Short names work when their meaning is local and familiar. Keep `e` for events and `x` and `y` for coordinates. Prefer `pin` or `group` in nested callbacks where a single letter would be hard to follow.
 
+## Component folders and styling
+
+Keep single-file components in their feature folder. When a component owns supporting files, group them in a descriptive subfolder such as `sorting/workspace/`. Preserve numbered step filenames and mirror the path in tests. Shared shadcn controls live in `app/_components/ui/`.
+
+Use literal kebab-case `data-slot` labels for meaningful UI parts. Keep Tailwind utilities visible in JSX and use data attributes for state. Prefer CSS Modules for new complex local styles. Keep shared tokens in `app/style.css`.
+
 ## When a name changes
 
 Follow a value from its source to its callers. A new name can signal a change in role. In [WeeklyTakeaway](../app/reflection/_components/5-weekly-takeaway.tsx), the saved `weeklyTakeaway` arrives as `initialDraft`. The editor's `draft` can then change before autosave finishes.

@@ -1,0 +1,40 @@
+/**
+ * Button — shared control for the weekly board and reflection screens.
+ * Receives a visual variant and native button props, including refs and events.
+ * Icons marked data-icon="only" are centered. The caller supplies aria-label.
+ * Forwards them to the button so forms retain native submit behavior.
+ * No local state, internal refs or saves. Callers own their actions.
+ */
+import type { ComponentProps } from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/app/_lib/utils'
+
+export const buttonVariants = cva(
+  'cursor-pointer rounded-md border px-3.5 py-2.5 text-sm leading-[1.4] enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-55 ' +
+  '[&>[data-icon=only]]:mx-auto [&>[data-icon=only]]:size-4 [&>[data-icon=only]]:pointer-events-none',
+  {
+    variants: {
+      variant: {
+        default: 'border-transparent bg-primary text-primary-foreground',
+        secondary: 'border-border bg-transparent',
+        destructive: 'border-border bg-transparent text-destructive',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  }
+)
+
+export function Button({
+  className,
+  variant = 'default',
+  ...props
+}: ComponentProps<'button'> & VariantProps<typeof buttonVariants>) {
+  return (
+    <button
+      data-slot="button"
+      data-variant={variant}
+      className={cn(buttonVariants({ variant }), className)}
+      {...props}
+    />
+  )
+}

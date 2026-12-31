@@ -22,15 +22,17 @@
  * Used by:
  * - Reflection and ReflectionPractice
  */
-import { pinFilters, SortingBoard } from '../_lib/sorting/sorting-board'
-import { attachGestures } from '../_lib/sorting/gestures'
-import { GroupFilmstrip } from './sorting/group-filmstrip'
-import { BoardDialog, GroupPicker } from './sorting/group-actions'
-import { Pins } from './sorting/pin'
-import './sorting/workspace.css'
+import { Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
+import { Button } from '@/app/_components/ui/button'
+import { pinFilters, SortingBoard } from '@/app/reflection/_lib/sorting/sorting-board'
+import { attachGestures } from '@/app/reflection/_lib/sorting/gestures'
+import { GroupFilmstrip } from '../group-filmstrip'
+import { BoardDialog, GroupPicker } from '../group-actions'
+import { Pins } from '../pin'
+import './workspace.css'
 import { useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useReducer, type CSSProperties } from 'react'
-import type { getReflectionState } from '../../_lib/store'
-import type { Group, Layout } from '../../_lib/history'
+import type { getReflectionState } from '@/app/_lib/store'
+import type { Group, Layout } from '@/app/_lib/history'
 type Pins = ReturnType<typeof getReflectionState>['pins']
 
 type Props = {
@@ -95,15 +97,15 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
   const style = {
     '--w': Math.round(164 * (board?.state.gridZoom ?? 1)) + 'px'
   } as CSSProperties
-  return <section id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
+  return <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
     <nav aria-label="Sorting controls">
       <h1 className="grow">What caught your eye?</h1>
       <div className="tabs">
         {['Canvas', 'Grid'].map((name, index) =>
-          <button key={name} className={board?.mode === index ? 'on' : ''}
-            onClick={() => { if (board) { board.mode = index; board.changed() } }}>{name}</button>)}
+          <Button key={name} className={board?.mode === index ? 'on' : ''}
+            onClick={() => { if (board) { board.mode = index; board.changed() } }}>{name}</Button>)}
       </div>
-      <button onClick={() => board?.show({ kind: 'guide' })}>Guide</button>
+      <Button onClick={() => board?.show({ kind: 'guide' })}>Guide</Button>
     </nav>
     <div className="boardFrame">
       <div id="board" ref={canvas} style={style}
@@ -112,9 +114,9 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         {board && <Pins board={board} />}
       </div>
       <div className="boardFilter">
-        <button title="Keep each group together in filmstrip order, with unreviewed pins last"
-          onClick={() => board?.organizePins(canvas.current!)}>Organize pins</button>
-        <button id="filter" popoverTarget="pinFilters" className={filter ? 'on' : ''}
+        <Button title="Keep each group together in filmstrip order, with unreviewed pins last"
+          onClick={() => board?.organizePins(canvas.current!)}>Organize pins</Button>
+        <Button id="filter" popoverTarget="pinFilters" className={filter ? 'on' : ''}
           aria-label={`Filter ${filter ? ", " + filterLabel : ""}`} title={filterLabel}
           onClick={e => {
             const rect = e.currentTarget.getBoundingClientRect()
@@ -126,7 +128,7 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
             <path d="M1 3h14M4 8h8M6 13h4" />
           </svg>
           <span>{filterLabel}</span>
-        </button>
+        </Button>
         <div id="pinFilters" popover="auto" role="group" aria-label="Show pins">
           {filters.map(([name, value]) =>
             <label key={name}>
@@ -134,21 +136,21 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
                 onChange={() => board?.setFilter(value)} />
               {name}
             </label>)}
-          <button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</button>
+          <Button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
         </div>
       </div>
       <div className="boardZoom" role="group" aria-label="Zoom controls">
-        <button aria-label="Zoom out" onClick={() => zoom(.8)}>−</button>
-        <button onClick={() => zoom(0)}>Fit</button>
-        <button aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
+        <Button aria-label="Zoom out" onClick={() => zoom(.8)}><Minus data-icon="only" aria-hidden="true" /></Button>
+        <Button aria-label="Fit" title="Fit pins to view" onClick={() => zoom(0)}><Scan data-icon="only" aria-hidden="true" /></Button>
+        <Button aria-label="Zoom in" onClick={() => zoom(1.25)}><Plus data-icon="only" aria-hidden="true" /></Button>
       </div>
       {board && <div className="boardHistory" role="group" aria-label="Board history">
-        <button aria-label="Undo" disabled={!board.history.canUndo} onClick={() => board.restore('undo')}>↶</button>
-        <button aria-label="Redo" disabled={!board.history.canRedo} onClick={() => board.restore('redo')}>↷</button>
+        <Button aria-label="Undo" disabled={!board.history.canUndo} onClick={() => board.restore('undo')}><Undo2 data-icon="only" aria-hidden="true" /></Button>
+        <Button aria-label="Redo" disabled={!board.history.canRedo} onClick={() => board.restore('redo')}><Redo2 data-icon="only" aria-hidden="true" /></Button>
       </div>}
       {board && selected > 0 && <div className="boardActions" role="group" aria-label="Board actions">
         {board.groups.length > 0 && <GroupPicker board={board} />}
-        <button className="on" onClick={() => board.add(board.groups.length)}>Group selection</button>
+        <Button className="on" onClick={() => board.add(board.groups.length)}>Group selection</Button>
       </div>}
     </div>
     {board && <>
@@ -156,8 +158,8 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
       <footer id="bar">
         <span className="grow">{selected ? selected + ' selected' :
           board.source.filter((_, i) => board.reviewed(i)).length + ' / ' + pins.length + ' reviewed'}</span>
-        {filter === pinFilters.Unreviewed && board.selected.some(i => !board.reviewed(i)) && <button onClick={() => board.markReviewed()}>Mark reviewed</button>}
-        <button className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</button>
+        {filter === pinFilters.Unreviewed && board.selected.some(i => !board.reviewed(i)) && <Button onClick={() => board.markReviewed()}>Mark reviewed</Button>}
+        <Button className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</Button>
       </footer>
       {board.dialog && <BoardDialog board={board} />}
       <div id="toast" role="status" hidden={!board.toast}>{board.toast}</div>

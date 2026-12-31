@@ -20,6 +20,7 @@
  * Used by:
  * - Reflection and ReflectionPractice
  */
+import { Button } from '@/app/_components/ui/button'
 import type { getReflectionState } from '../../_lib/store'
 import { PinPreview } from '../../_components/pin-preview'
 
@@ -49,17 +50,17 @@ export function PrioritizePins({ reflectionState, onTogglePinPriority, readOnly 
       {currentGroup ? currentGroup.pins.map(pin => {
         const src = pin.image_url
         const title = pin.title || (pin.source_url && new URL(pin.source_url).hostname) || pin.type
-        return <button key={pin.id} className="secondary" name="pick" value={pin.id}
+        return <Button key={pin.id} variant="secondary" name="pick" value={pin.id}
           aria-pressed={!!pin.priorityRank} disabled={readOnly || hasReachedLimit && !pin.priorityRank}>
           <PinPreview src={src} title={title}/>
           <span className="mt-2 block truncate">{pin.priorityRank && '✓ '}{src && title}</span>
-        </button>
+        </Button>
       }) : groups.map(c =>
-        <button key={c.id} className="secondary" name="pick" value={c.id}
+        <Button key={c.id} variant="secondary" name="pick" value={c.id}
           aria-pressed={!!c.priorityRank} disabled={readOnly || hasReachedLimit && !c.priorityRank}>
           <span className="block text-lg">{c.priorityRank && '✓ '}{c.name}</span>
           {c.pins.length} {c.pins.length===1?'pin':'pins'}
-        </button>)}
+        </Button>)}
     </form>
   </section>
 }

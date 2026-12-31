@@ -24,6 +24,7 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import { use, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getTakeawayDraft } from '../_lib/history'
@@ -31,7 +32,7 @@ import { WeeklyTakeaway, TakeawayExit } from './_components/5-weekly-takeaway'
 import { ReflectOnPin } from './_components/4-reflect-on-pin'
 import { PrioritizePins } from './_components/3-prioritize-pins'
 import { redirect } from 'next/navigation'
-import { SortPins } from './_components/1-sort-pins'
+import { SortPins } from './_components/sorting/workspace/1-sort-pins'
 import { PrioritizeGroups } from './_components/2-prioritize-groups'
 import type { Group, Layout } from '../_lib/history'
 import { getReflectionState, updateWeek, db, emptyWeek } from '../_lib/store'
@@ -106,9 +107,9 @@ export default function Reflection(
   const feedback =
     <span role="status">{status}
       {status.startsWith('Save failed') &&
-        <button type="button" onClick={() => retry.current?.()}>
+        <Button type="button" onClick={() => retry.current?.()}>
           Retry
-        </button>}
+        </Button>}
     </span>
 
   if (currentScreen === 'sort') return (
@@ -123,7 +124,7 @@ export default function Reflection(
 
         <div className="flex items-center gap-4">
           {feedback}
-          <button className="secondary" onClick={exit}> Exit </button>
+          <Button variant="secondary" onClick={exit}> Exit </Button>
         </div>
       </header>
 
@@ -153,8 +154,8 @@ export default function Reflection(
         {currentScreen === 'takeaway'
           ? <TakeawayExit />
           : destination
-            ? <button className="secondary" form="annotation" value="exit" formNoValidate> Exit </button>
-            : <button className="secondary" onClick={exit}> Exit </button>}
+            ? <Button variant="secondary" form="annotation" value="exit" formNoValidate> Exit </Button>
+            : <Button variant="secondary" onClick={exit}> Exit </Button>}
       </div>
 
       <div role="progressbar" aria-label="Reflection progress" aria-valuenow={index + 1}
@@ -180,11 +181,11 @@ export default function Reflection(
               : <PrioritizePins onTogglePinPriority={data => track(() => togglePriority(weekStart, currentScreen, data))} reflectionState={reflectionState} />}
 
             <form action={navigateReflection.bind(null, weekStart, currentScreen)} className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-              <button className="secondary" name="direction" value="back"> Back </button>
+              <Button variant="secondary" name="direction" value="back"> Back </Button>
               <p aria-live="polite" className="text-center">
                 {prioritizedItems.length} of {prioritizationLimit} prioritized · {feedback}
               </p>
-              <button disabled={blocked} name="direction" value="next"> Next </button>
+              <Button disabled={blocked} name="direction" value="next"> Next </Button>
             </form>
           </>}
     </main>

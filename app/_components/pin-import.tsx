@@ -22,15 +22,16 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
 
 function ImportButton() {
   const {pending} = useFormStatus()
   return (
-    <button className="secondary" disabled={pending}>
+    <Button variant="secondary" disabled={pending}>
       {pending ? 'Importing…' : 'Import week'}
-    </button>
+    </Button>
   );
 }
 
@@ -40,9 +41,9 @@ export function PinImport({check, save}: {check: ()=> Promise<string>, save: ()=
   return (
     <div className="pin-import flex flex-wrap items-center gap-3">
       <form action={run}>
-        <button className="secondary" disabled={pending}>
+        <Button variant="secondary" disabled={pending}>
           {pending ? 'Checking…' : 'Check for new pins'}
-        </button>
+        </Button>
       </form>
 
       <form action={save}>

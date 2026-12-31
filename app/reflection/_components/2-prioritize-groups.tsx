@@ -19,6 +19,7 @@
  * Used by:
  * - Reflection and ReflectionPractice
  */
+import { Button } from '@/app/_components/ui/button'
 import { PinPreview } from '../../_components/pin-preview'
 import type { Group } from '../../_lib/history'
 import type { getReflectionState } from '../../_lib/store'
@@ -37,7 +38,7 @@ export function PrioritizeGroups({ groups, pins, onToggleGroupPriority }: {
     {onToggleGroupPriority && <p>Select again to undo.</p>}
     <div className="mt-7 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
       {groups.map((pinGroup, i) => <div key={pinGroup.uid}>
-        <button className="secondary w-full" aria-pressed={!!pinGroup.priorityRank} disabled={!onToggleGroupPriority || hasReachedLimit && !pinGroup.priorityRank}
+        <Button variant="secondary" className="w-full" aria-pressed={!!pinGroup.priorityRank} disabled={!onToggleGroupPriority || hasReachedLimit && !pinGroup.priorityRank}
           onClick={() => onToggleGroupPriority?.(i + 1)}>
           <span style={{ color: colors[pinGroup.icon >> 3], fontSize: 20 }}>{'■▲◆●✚⬢★◐'[pinGroup.icon % 8]}</span>
           {pinGroup.priorityRank && ' ✓'} {pinGroup.name.trim() && pinGroup.name.trim() + ' ·'} {pinGroup.pinIds.length} {pinGroup.pinIds.length === 1 ? 'pin' : 'pins'}
@@ -47,7 +48,7 @@ export function PrioritizeGroups({ groups, pins, onToggleGroupPriority }: {
               return <span className="truncate" key={id}><PinPreview src={pin.image_url} title={pin.title || pin.type} /></span>
             })}
           </span>
-        </button>
+        </Button>
       </div>)}
     </div>
   </section>

@@ -17,6 +17,7 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import { useState } from 'react'
 
 export function WeekPicker({weeks}:{weeks:{start:string,label:string}[]}) {
@@ -38,7 +39,7 @@ export function WeekPicker({weeks}:{weeks:{start:string,label:string}[]}) {
     </fieldset>
     <div className="flex items-center justify-between gap-4">
       <p aria-live="polite">{selected.length} {selected.length===1 ? 'week' : 'weeks'} selected</p>
-      <button disabled={!selected.length}>Start simulation</button>
+      <Button disabled={!selected.length}>Start simulation</Button>
     </div>
   </form>
 }

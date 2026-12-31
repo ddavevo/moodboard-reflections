@@ -13,6 +13,7 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReflectionReference, TakeawayDraft } from '../../_lib/history'
 import { PinPreview } from '../../_components/pin-preview'
@@ -121,12 +122,12 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
       {items.map(({ pin, key }) => {
         const title = pin.title?.trim() || pin.type
         return <li key={pin.id} data-highlighted={highlightedPinIds.size ? highlightedPinIds.has(pin.id) : undefined}>
-          <button className="secondary" aria-label={'Open ' + title}
+          <Button variant="secondary" aria-label={'Open ' + title}
             data-opener={key}
             onClick={event => openSelection({ kind: 'pin', pinId: pin.id }, event.currentTarget)}>
             <PinPreview key={pin.image_url} src={pin.image_url} title={title} />
             {pin.image_url && <span className="block truncate mt-2">{title}</span>}
-          </button>
+          </Button>
         </li>
       })}
     </ul>
@@ -141,7 +142,7 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
       {enlargedPin && <section className="summary-closeup" aria-label="Pin closeup">
         <div className="summary-closeup-controls scroll-mt-6">
           <h3>{enlargedPin.title?.trim() || enlargedPin.type}</h3>
-          <button ref={backRef} className="secondary" onClick={() => setEnlargedPin(null)}>Back to notes</button>
+          <Button ref={backRef} variant="secondary" onClick={() => setEnlargedPin(null)}>Back to notes</Button>
         </div>
         <PinPreview src={enlargedPin.image_url} title={enlargedPin.title?.trim() || enlargedPin.type} />
         {enlargedPin.source_url && <a href={enlargedPin.source_url} target="_blank" rel="noreferrer">
@@ -152,10 +153,10 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
         <div ref={answersRef} className="summary-controls scroll-mt-6">
           {selection && <span aria-live="polite">{pinReflections.length} {pinReflections.length === 1 ? 'pin' : 'pins'}</span>}
           <div role="group" aria-label="Reference view" className="summary-views">
-            <button className="secondary" aria-pressed={!byGroup} onClick={() => setByGroup(false)}>All pins</button>
-            <button className="secondary" aria-pressed={byGroup} onClick={() => setByGroup(true)}>By group</button>
+            <Button variant="secondary" aria-pressed={!byGroup} onClick={() => setByGroup(false)}>All pins</Button>
+            <Button variant="secondary" aria-pressed={byGroup} onClick={() => setByGroup(true)}>By group</Button>
           </div>
-          {selection && <button ref={closeRef} className="secondary" onClick={closeSelection}>Close</button>}
+          {selection && <Button ref={closeRef} variant="secondary" onClick={closeSelection}>Close</Button>}
         </div>
         {selection ? <ReflectionRows sections={sections} pinReflections={pinReflections}
           binder={binder} concepts={weeklyTakeaway.concepts} byGroup={byGroup}
@@ -169,10 +170,10 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
               const label = <>{icon !== null && <Mark icon={icon} />}{name || 'Unnamed group'}
                 <small>{items.length}</small></>
               return <section key={uid} className="summary-group">
-                <h3>{uid ? <button className="secondary" data-opener={'group:' + uid}
+                <h3>{uid ? <Button variant="secondary" data-opener={'group:' + uid}
                   onClick={event => openSelection({ kind: 'group', groupUid: uid }, event.currentTarget)}>
                   {label}
-                </button> : label}</h3>
+                </Button> : label}</h3>
                 {collection(items)}
               </section>
             })}

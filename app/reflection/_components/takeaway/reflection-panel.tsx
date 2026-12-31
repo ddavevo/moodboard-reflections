@@ -23,6 +23,8 @@
  * Used by:
  * - Reflection and ReflectionPractice through TakeawayFields.
  */
+import { Plus } from 'lucide-react'
+import { Button } from '@/app/_components/ui/button'
 import { showGroups } from './takeaway-editor'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { PinPreview } from '../../../_components/pin-preview'
@@ -87,16 +89,16 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
         if (mention && matches.length && !busy) onInsert(matches[0])
       }} />
     <div className="reflection-list flex flex-col gap-2">
-      {unavailable.map(reflection => <button type="button" key={reflectionKey(reflection)}
-        className="secondary reflection-choice" disabled={busy} aria-pressed="true"
+      {unavailable.map(reflection => <Button type="button" key={reflectionKey(reflection)}
+        variant="secondary" className="reflection-choice" disabled={busy} aria-pressed="true"
         onClick={() => setSelected(selected.filter(item => item !== reflection))}>
         Unavailable {reflection.kind} reflection · Remove
-      </button>)}
+      </Button>)}
       {!matches.length && <p>No matching reflections.</p>}
       {matches.map(item => {
         const key = reflectionKey(item.reflection)
         const checked = selected.some(reflection => reflectionKey(reflection) === key)
-        return <button key={key} type="button" className="secondary reflection-choice"
+        return <Button key={key} type="button" variant="secondary" className="reflection-choice"
           disabled={busy} aria-pressed={mention ? undefined : checked}
           onClick={() => {
             if (mention) onInsert(item)
@@ -106,15 +108,15 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
           <span className="block text-xs text-stone-600"><GroupMarks groups={item.groups} />{item.reflection.kind === 'pin' ? 'Pin' : 'Group'} · {item.context}</span>
           <strong>{checked && '✓ '}{item.wording}</strong>
           {item.answers[0][1] !== item.wording && <span className="block text-sm">{item.answers[0][1]}</span>}
-        </button>
+        </Button>
       })}
     </div>
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
+      <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
       {!mention && <>
-        <button type="button" disabled={!canApply} onClick={() => onApply(selected)}>
+        <Button type="button" disabled={!canApply} onClick={() => onApply(selected)}>
           {picker.kind === 'link' ? 'Link selection' : selected.length ? 'Update link' : 'Unlink'}
-        </button>
+        </Button>
         <span aria-live="polite">{selected.length} selected</span>
       </>}
     </div>
@@ -236,9 +238,9 @@ export function ReflectionPanel({
         <span className="text-stone-600" aria-live="polite">{reflections.length} {reflections.length === 1 ? 'reflection' : 'reflections'}</span>
       </div>
       {activePhrase ? <div className="flex flex-wrap gap-2">
-        <button type="button" className="secondary" onClick={onClose}>Close</button>
-        {!readOnly && <button type="button" className="secondary" disabled={busy} onClick={onEditLink}>Edit link</button>}
-        {!readOnly && <button type="button" disabled={busy} onClick={onUnlink}>Unlink</button>}
+        <Button type="button" variant="secondary" onClick={onClose}>Close</Button>
+        {!readOnly && <Button type="button" variant="secondary" disabled={busy} onClick={onEditLink}>Edit link</Button>}
+        {!readOnly && <Button type="button" disabled={busy} onClick={onUnlink}>Unlink</Button>}
       </div> : <input type="search" aria-label="Search reflections" placeholder="Search reflections"
         className="w-full bg-white" value={query} onChange={event => setQuery(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />}
@@ -275,14 +277,14 @@ export function ReflectionPanel({
                   <span className="block text-xs text-stone-600"><GroupMarks groups={groups} />{group ? 'Group' : 'Pin'} · {context}</span>
                   {name && <strong className="mt-1 block">{name}</strong>}
                   <span className="reflection-excerpt">{answers[0][1]}</span>
-                  {!activePhrase && !readOnly && !name && <button
-                    type="button" className="secondary name-concept" disabled={busy}
+                  {!activePhrase && !readOnly && !name && <Button
+                    type="button" variant="secondary" className="name-concept" disabled={busy}
                     onClick={event => {
                       event.preventDefault()
                       const details = event.currentTarget.closest('details')!
                       details.open = true
                       details.querySelector('input')?.focus()
-                    }}>+ Name concept</button>}
+                    }}>+ Name concept</Button>}
                 </span>
               </summary>
               {!activePhrase && !readOnly && <label className="block px-4 pt-4 text-xs text-stone-600">
@@ -306,9 +308,9 @@ export function ReflectionPanel({
                 </Fragment>)}
               </dl>
             </details>
-            {!readOnly && !activePhrase && <button type="button" className="secondary insert-reflection"
+            {!readOnly && !activePhrase && <Button type="button" variant="secondary" className="insert-reflection"
               disabled={!canInsert} title="Insert into writing" aria-label={'Insert ' + item.wording}
-              onClick={() => onInsert(item)}>+</button>}
+              onClick={() => onInsert(item)}><Plus data-icon="only" aria-hidden="true" /></Button>}
           </div>
         })}
       </div>

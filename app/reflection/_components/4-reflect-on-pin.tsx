@@ -24,6 +24,7 @@
  */
 'use client'
 
+import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
 import { getWeekGroups, updateWeek, type getReflectionState } from '../../_lib/store'
@@ -137,10 +138,10 @@ export function ReflectOnPin({weekStart,item,number,total,binder}: Omit<Props,'i
         <ReflectFields item={item} number={number} total={total} src={item.pin.image_url} draft={draft}
           onEdit={change=>onEdit({...draft,...change})} leaving={leaving}/>}
     <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-6">
-      <button className="secondary" value="back" formNoValidate disabled={leaving}>Back</button>
+      <Button variant="secondary" value="back" formNoValidate disabled={leaving}>Back</Button>
       <p role="status">{status}</p>
-      {status.startsWith('Save failed') && <button type="button" onClick={()=>persist(draft)}>Retry</button>}
-      <button value="next" disabled={leaving || !complete}>Next</button>
+      {status.startsWith('Save failed') && <Button type="button" onClick={()=>persist(draft)}>Retry</Button>}
+      <Button value="next" disabled={leaving || !complete}>Next</Button>
     </div>
     </div>
   </form>
