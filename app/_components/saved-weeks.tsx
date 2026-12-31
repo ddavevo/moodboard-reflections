@@ -18,6 +18,7 @@
  */
 'use client'
 
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { useEffect, useState } from 'react'
 
 export function SavedWeeks({weeks, view}: {weeks: {start: string, label: string}[], view?: 'board' | 'summary'}) {
@@ -27,21 +28,21 @@ export function SavedWeeks({weeks, view}: {weeks: {start: string, label: string}
 
   useEffect(() => setReady(true), [])
   return (
-    <select disabled={!ready} aria-label="Jump to a saved week" defaultValue=""
-      className="max-w-full cursor-pointer rounded-lg border border-stone-300 px-3 py-2.5"
-      onChange= {event => {
-        window.location.assign('/?week='+event.target.value+(view ? '&view=' + view : ''))
-      }}>
-
-      <option value="" disabled>
-        Saved weeks
-      </option>
-
-      {weeks.map(week =>
-        <option key={week.start} value={week.start}>
-          {week.label}
-        </option>
-      )}
-    </select>
-  );
+    <Select disabled={!ready} onValueChange={start => {
+      window.location.assign('/?week=' + start + (view ? '&view=' + view : ''))
+    }}>
+      <SelectTrigger data-slot="saved-week-trigger" aria-label="Jump to a saved week">
+        <SelectValue placeholder="Saved weeks" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {weeks.map(week =>
+            <SelectItem key={week.start} value={week.start} data-week={week.start}>
+              {week.label}
+            </SelectItem>
+          )}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
 }

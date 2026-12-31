@@ -8,7 +8,7 @@
  * - persistent: Contents tells Guide whether edits survive a reload.
  *
  * Manages:
- * - picker points to the chooser. ref points to the native dialog.
+ * - Popover positions the group chooser. ref points to the native dialog.
  *
  * Sends out:
  * - Calls the board methods for the selected action or dismisses the prompt.
@@ -17,6 +17,7 @@
  * - SortPins
  */
 import { Check, Plus } from 'lucide-react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
 import { Button } from '@/app/_components/ui/button'
 import { useLayoutEffect, useRef } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
@@ -24,22 +25,12 @@ import { forms, hues, iconName, label } from '../../_lib/sorting/icons'
 import { Identity, Mark, PinImage } from './pin'
 
 export function GroupPicker({ board }: { board: SortingBoard }) {
-  const picker = useRef<HTMLDivElement>(null)
   return (
-    <>
-      <Button popoverTarget="groupPicker"
-        onClick={e => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          const el = picker.current!
-          el.style.left = Math.max(8, Math.min(rect.left, innerWidth - 228)) + 'px'
-          el.style.bottom = innerHeight - rect.top + 8 + 'px'
-          el.style.maxHeight = Math.max(0, rect.top - 16) + 'px'
-          el.scrollTop = 0
-        }}>
-        Add to group
-      </Button>
-
-      <div id="groupPicker" ref={picker} popover="auto" role="group" aria-label="Choose a group">
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button data-slot="add-to-group">Add to group</Button>
+      </PopoverTrigger>
+      <PopoverContent inline id="groupPicker" side="top" align="start" role="group" aria-label="Choose a group">
         {board.groups.map((g, j) => {
           const included = board.selected.every(i => g.members.includes(i))
           return (
@@ -52,8 +43,8 @@ export function GroupPicker({ board }: { board: SortingBoard }) {
             </Button>
           );
         })}
-      </div>
-    </>
+      </PopoverContent>
+    </Popover>
   );
 }
 

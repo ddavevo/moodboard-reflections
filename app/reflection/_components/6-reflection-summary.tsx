@@ -13,6 +13,7 @@
  */
 'use client'
 
+import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReflectionReference, TakeawayDraft } from '../../_lib/history'
@@ -152,10 +153,11 @@ export function ReflectionSummary({ reflectionState, weeklyTakeaway }: {
       <div hidden={!!enlargedPin}>
         <div ref={answersRef} className="summary-controls scroll-mt-6">
           {selection && <span aria-live="polite">{pinReflections.length} {pinReflections.length === 1 ? 'pin' : 'pins'}</span>}
-          <div role="group" aria-label="Reference view" className="summary-views">
-            <Button variant="secondary" aria-pressed={!byGroup} onClick={() => setByGroup(false)}>All pins</Button>
-            <Button variant="secondary" aria-pressed={byGroup} onClick={() => setByGroup(true)}>By group</Button>
-          </div>
+          <ToggleGroup label="Reference view" className="gap-1.5 min-[801px]:ml-auto"
+            value={byGroup ? 'groups' : 'pins'} onValueChange={value => setByGroup(value === 'groups')}>
+            <ToggleGroupItem value="pins">All pins</ToggleGroupItem>
+            <ToggleGroupItem value="groups">By group</ToggleGroupItem>
+          </ToggleGroup>
           {selection && <Button ref={closeRef} variant="secondary" onClick={closeSelection}>Close</Button>}
         </div>
         {selection ? <ReflectionRows sections={sections} pinReflections={pinReflections}

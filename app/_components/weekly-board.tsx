@@ -22,6 +22,8 @@
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Input } from '@/app/_components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
+import { Notification } from '@/app/_components/ui/notification'
 import { Button } from '@/app/_components/ui/button'
 import { getBoardPins } from '../_lib/board-pins'
 import { DataBackup } from './data-backup'
@@ -101,36 +103,33 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
             <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
           </div>}
 
-        <details className="relative ml-auto">
-          <summary className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2">
-            Browse weeks
-          </summary>
-
-          <div className="absolute right-0 z-10 mt-2 grid w-72 max-w-[90vw] gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-lg">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button data-slot="browse-weeks" variant="secondary" className="ml-auto">Browse weeks</Button>
+          </PopoverTrigger>
+          <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="end"
+            className="grid w-72 max-w-[90vw] gap-3">
             {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
             <form action="/" className="grid gap-3">
               {selectedView && <input type="hidden" name="view" value={selectedView} />}
               <Input data-slot="week-date" className="cursor-pointer" aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
               <Button variant="secondary">Show week</Button>
             </form>
-          </div>
-        </details>
+          </PopoverContent>
+        </Popover>
       </section>
 
       {completed && result === 'completed' &&
-        <p role="status" className="mb-5 rounded-lg bg-[#e8efe4] px-4 py-3 text-sm text-[#31442b]">
+        <Notification variant="success">
           <strong>{simulation ? 'Simulation complete.' : 'Reflection saved.'}</strong>
-        </p>}
+        </Notification>}
 
       {result === 'error' &&
-        <p role="alert">
+        <Notification variant="error">
           Import failed. Check your connection and Are.na settings. Saved pins are still available.
-        </p>}
+        </Notification>}
 
-      {result === 'saved' &&
-        <p role="status" className="mb-5">
-          Import complete.
-        </p>}
+      {result === 'saved' && <Notification variant="success">Import complete.</Notification>}
 
       {!pins.length &&
         <p className="py-24 text-center">

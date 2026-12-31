@@ -1,7 +1,7 @@
 /**
  * Step 1 — SortPins
  *
- * Connects React to the board where the user groups pins. The floating filter uses a native popover and board.filter.
+ * Connects React to the board where the user groups pins. The floating filter uses the shared Popover and board.filter.
  *
  * Receives:
  * - pins: Active items. groups: Their saved memberships and choices.
@@ -22,9 +22,12 @@
  * Used by:
  * - Reflection and ReflectionPractice
  */
-import { Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
+import { ListFilter, Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
 import { Tooltip, TooltipProvider } from '@/app/_components/ui/tooltip'
 import { RadioGroup, RadioGroupItem } from '@/app/_components/ui/radio-group'
+import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
+import { Notification } from '@/app/_components/ui/notification'
+import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
 import { Button } from '@/app/_components/ui/button'
 import { pinFilters, SortingBoard } from '@/app/reflection/_lib/sorting/sorting-board'
 import { attachGestures } from '@/app/reflection/_lib/sorting/gestures'
@@ -102,11 +105,15 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
   return <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
     <nav aria-label="Sorting controls">
       <h1 className="grow">What caught your eye?</h1>
-      <div className="tabs">
-        {['Canvas', 'Grid'].map((name, index) =>
-          <Button key={name} className={board?.mode === index ? 'on' : ''}
-            onClick={() => { if (board) { board.mode = index; board.changed() } }}>{name}</Button>)}
-      </div>
+      <ToggleGroup label="Sorting view" className="tabs" value={board?.mode ? 'grid' : 'canvas'}
+        onValueChange={value => {
+          if (!board) return
+          board.mode = value === 'grid' ? 1 : 0
+          board.changed()
+        }}>
+        <ToggleGroupItem value="canvas">Canvas</ToggleGroupItem>
+        <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+      </ToggleGroup>
       <Button onClick={() => board?.show({ kind: 'guide' })}>Guide</Button>
     </nav>
     <div className="boardFrame">
@@ -118,33 +125,29 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
       <div className="boardFilter">
         <Button title="Keep each group together in filmstrip order, with unreviewed pins last"
           onClick={() => board?.organizePins(canvas.current!)}>Organize pins</Button>
-        <Button id="filter" popoverTarget="pinFilters" className={filter ? 'on' : ''}
-          aria-label={`Filter ${filter ? ", " + filterLabel : ""}`} title={filterLabel}
-          onClick={e => {
-            const rect = e.currentTarget.getBoundingClientRect()
-            const menu = e.currentTarget.popoverTargetElement as HTMLElement
-            menu.style.left = rect.right + 'px'
-            menu.style.top = rect.bottom + 9 + 'px'
-          }}>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M1 3h14M4 8h8M6 13h4" />
-          </svg>
-          <span>{filterLabel}</span>
-        </Button>
-        <div id="pinFilters" popover="auto">
-          <RadioGroup data-slot="pin-filter-options" aria-label="Show pins" name="pinFilter"
-            value={String(filter)} onValueChange={next => {
-              const match = filters.find(([, value]) => String(value) === next)
-              if (match) board?.setFilter(match[1])
-            }}>
-            {filters.map(([name, value]) =>
-              <label key={name}>
-                <RadioGroupItem value={String(value)} />
-                {name}
-              </label>)}
-          </RadioGroup>
-          <Button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
-        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button id="filter" data-slot="pin-filter-trigger" data-active={!!filter}
+              aria-label={filter ? 'Filter, ' + filterLabel : 'Filter'} title={filterLabel}>
+              <ListFilter data-icon="inline-start" aria-hidden="true" />
+              <span>{filterLabel}</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent inline id="pinFilters" aria-label="Pin filters" align="end">
+            <RadioGroup data-slot="pin-filter-options" aria-label="Show pins" name="pinFilter"
+              value={String(filter)} onValueChange={next => {
+                const match = filters.find(([, value]) => String(value) === next)
+                if (match) board?.setFilter(match[1])
+              }}>
+              {filters.map(([name, value]) =>
+                <label key={name}>
+                  <RadioGroupItem value={String(value)} />
+                  {name}
+                </label>)}
+            </RadioGroup>
+            <Button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
+          </PopoverContent>
+        </Popover>
       </div>
       <TooltipProvider delayDuration={400}>
         <div className="boardZoom" role="group" aria-label="Zoom controls">
@@ -181,7 +184,7 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         <Button className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</Button>
       </footer>
       {board.dialog && <BoardDialog board={board} />}
-      <div id="toast" role="status" hidden={!board.toast}>{board.toast}</div>
+      <Notification variant="toast">{board.toast}</Notification>
     </>}
   </section>
 }

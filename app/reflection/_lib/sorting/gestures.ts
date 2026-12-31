@@ -239,7 +239,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
   window.addEventListener('keydown',e=>{
     const target=e.target
     if(root.hidden||!(target instanceof HTMLElement)||(target!==document.body&&!root.contains(target))) return
-    if(model.dialog||root.querySelector(':popover-open')||target.closest('input,select,textarea,button,a')) return
+    if(model.dialog||root.querySelector('[data-slot="popover-content"]')||target.closest('input,select,textarea,button,a')) return
     if(drag){if(e.key==='Escape') finish();return}
     if(e.metaKey||e.ctrlKey){
       if(e.key.toLowerCase()==='z'){e.preventDefault();model.restore(e.shiftKey?'redo':'undo')}

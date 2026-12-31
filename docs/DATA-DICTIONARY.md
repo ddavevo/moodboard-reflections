@@ -8,6 +8,8 @@ DataBackup keeps `pendingAction` in memory. It holds a validated backup for repl
 
 ## Display-only attributes
 
+ToggleGroup uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only.
+
 Field slots identify where a value is edited. For example, `binder-group-name` and `filmstrip-group-name` both edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
 
 `data-icon="only"` identifies a decorative icon inside a control with its own accessible name.

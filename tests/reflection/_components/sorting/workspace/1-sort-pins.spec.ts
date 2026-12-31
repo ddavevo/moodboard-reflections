@@ -20,6 +20,7 @@ test('Canvas movement, group actions and undo survive React updates',async({page
   await expect(pin).toHaveCSS('left','32px')
   await pin.click()
   await page.keyboard.press('g')
+  await expect(board.getByRole('status')).toContainText('Added to')
   await button('Change group icon').click()
   await button('Purple').click()
   await button('Save icon').click()

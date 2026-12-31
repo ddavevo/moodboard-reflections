@@ -23,6 +23,10 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | [RadioGroup](../app/_components/ui/radio-group.tsx) | `value`, `onValueChange` and RadioGroupItem children | SortPins maps the selected string to a numeric pin filter. |
 | [DropdownMenu](../app/_components/ui/dropdown-menu.tsx) | Trigger, content and grouped items with `onSelect` | Positions group actions and handles keyboard navigation. |
 | [AlertDialog](../app/_components/ui/alert-dialog.tsx) | `open`, `onOpenChange`, title, description, Cancel and action | Focuses Cancel when DataBackup asks to replace or clear weeks. |
+| [Select](../app/_components/ui/select.tsx) | Labeled trigger, grouped dates and `onValueChange` | SavedWeeks navigates to the chosen Monday. |
+| [Popover](../app/_components/ui/popover.tsx) | Trigger, content, alignment and optional `inline` | Radix positions and dismisses the panel. Sorting uses inline panels so gestures can identify their controls. Browse weeks uses a portal. |
+| [ToggleGroup](../app/_components/ui/toggle-group.tsx) | `label`, `value`, `onValueChange` and ToggleGroupItem children | Maintains one pressed view in SortPins and ReflectionSummary. Selecting the active view keeps it pressed. |
+| [Notification](../app/_components/ui/notification.tsx) | `variant` and message children | WeeklyBoard shows success and error results. SortingBoard controls the duration of the sorting toast. |
 | [Layout](../app/layout.tsx) | `children` (ReactNode) from Next.js | Wraps the active page. |
 | [ErrorPage](../app/error.tsx) | `reset` (function) from Next.js | Try again calls `reset()`. |
 | [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `currentWeek`, binds `weekStart` to check, save and startReflection, and passes shared `props` to WeeklyBoard or SimulationBoard. |
@@ -103,12 +107,12 @@ Reflection supplies the live versions. ReflectionPractice reuses controls with l
 
 ## Sorting controls
 
-Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model. Both views place history at bottom left, zoom at bottom right and the filter at top right. Organize pins calls `organizePins` for the current view, including hidden pins. It fills rows left to right, preserving order within each group’s exclusive and shared pins separately. The filter opens a right-aligned native popover. Radio buttons allow one active filter. Changing or clearing filters clears the pin selection and saves the view. Grid gestures call `reorderGrid` with visible pin indexes, moving indexes and the insertion slot. Clicking outside the canvas clears selection even when the filmstrip is closed. Group and filter controls remain usable. Dragging from empty space updates the temporary selection.
+Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sorting/sorting-board.ts) owned by SortPins. `i` is a zero-based pin index. Controls call methods on the same model. Both views place history at bottom left, zoom at bottom right and the filter at top right. Organize pins calls `organizePins` for the current view, including hidden pins. It fills rows left to right, preserving order within each group’s exclusive and shared pins separately. The filter opens a right-aligned shared Popover. Radio buttons allow one active filter. Changing or clearing filters clears the pin selection and saves the view. Grid gestures call `reorderGrid` with visible pin indexes, moving indexes and the insertion slot. Clicking outside the canvas clears selection even when the filmstrip is closed. Group and filter controls remain usable. Dragging from empty space updates the temporary selection.
 
 | Component | Props | Local behavior |
 | --- | --- | --- |
 | [GroupFilmstrip](../app/reflection/_components/sorting/group-filmstrip.tsx) | `board` | Each group owns a dropdown for renaming, changing icons and removal. Refs `input` and `rail` point to the name field and filmstrip. `renameRef` requests name selection when the menu closes. `carry` remembers the dragged pin and source group for a drop. |
-| [GroupPicker](../app/reflection/_components/sorting/group-actions.tsx) | `board` | `picker` references the group chooser. Applies the selection to a group. |
+| [GroupPicker](../app/reflection/_components/sorting/group-actions.tsx) | `board` | An inline Popover lists groups and applies the selection to a group. |
 | BoardDialog | `board` | `ref` points to the native dialog. Renders Contents for the model's prompt. |
 | Contents | `board` | Chooses controls based on `board.dialog` and sends decisions back. |
 | Guide | `persistent` (boolean) | Explains whether progress survives reload. |

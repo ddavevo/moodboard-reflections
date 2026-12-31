@@ -53,7 +53,7 @@ p {
 img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;background:#f0efe9;border-radius:6px}
 .placeholder {display:grid;place-items:center;padding:10%;font-size:clamp(20px,2vw,30px);line-height:1.18;overflow-wrap:anywhere}
 .reflection h1 {font-size:clamp(40px,6vw,76px);text-wrap:balance}
-.reflection button:where(:not([role=radio])) {min-width:90px;padding:12px 20px}
+.reflection button:where(:not([role=radio], [data-slot=toggle-group-item])) {min-width:90px;padding:12px 20px}
 .reflection .narrow h1 {font-size:clamp(36px,4vw,54px);overflow-wrap:anywhere}
 .reflection .narrow button {min-width:0;text-align:left;padding:14px;overflow-wrap:anywhere}
 .narrow button[aria-pressed=true] {border-color:#343c2d;box-shadow:inset 0 0 0 1px #343c2d;background:#eff1e9}
@@ -90,9 +90,6 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .summary-controls {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
 .summary-controls > span {font-size:12px;color:#686961;letter-spacing:.08em;text-transform:uppercase}
 .summary-controls > button {padding:8px 12px}
-.summary-views {display:flex;gap:6px;margin-left:auto}
-.summary-views button {border-radius:99px;padding:8px 16px}
-.summary-views button[aria-pressed=true] {background:#282b24;border-color:#282b24;color:white}
 .summary-pins {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
 .summary-pins button {display:block;width:100%;text-align:left;border:0;padding:0;font-size:13px}
 .summary-pins img,.summary-pins .placeholder {aspect-ratio:1;object-fit:cover;border-radius:10px}
@@ -106,7 +103,6 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 @media (max-width: 800px) {
   .reflection-summary {grid-template-columns:minmax(0,1fr);gap:24px}
   .summary-takeaway {position:static;max-height:none;overflow:visible}
-  .summary-views {margin-left:0}
   .summary-controls > button {margin-left:auto}
 }
 @media (max-width: 540px) {
@@ -136,7 +132,6 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
   .summary-row {grid-template-columns:minmax(0,1fr);gap:14px}
   .summary-row :is(img,.placeholder) {aspect-ratio:1.5}
   .summary-controls {gap:6px}
-  .summary-views button {padding:8px 11px}
 }
 
 /* Step 5 keeps the prompt in place while the reflections scroll. */
@@ -209,7 +204,7 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 }
 main[data-completed] > header {padding-block:16px}
 main[data-completed] .week-heading {padding-block:26px;align-items:center}
-main[data-completed] .week-heading > details {margin-left:0}
+main[data-completed] .week-heading > [data-slot="browse-weeks"] {margin-left:0}
 .week-views {display:inline-flex;gap:3px;padding:4px;margin-left:auto;background:#eeede8;border-radius:9px}
 .week-views a {padding:8px 17px;color:#575950;border-radius:6px}
 .week-views a[aria-current] {background:white;color:#252620;box-shadow:0 1px 3px #0002}
@@ -226,7 +221,7 @@ main[data-completed] .week-heading > details {margin-left:0}
 @media (max-width:400px) {
   main[data-completed] > header {font-size:14px;gap:6px;padding-block:12px}
   main[data-completed] > header > div > button,
-  main[data-completed] .week-heading summary {font-size:13px;padding:9px}
+  main[data-completed] .week-heading [data-slot="browse-weeks"] {font-size:13px;padding:9px}
   .week-views a {padding-inline:9px}
   .summary-takeaway {font-size:22px}
 }
