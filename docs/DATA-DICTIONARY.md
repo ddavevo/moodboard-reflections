@@ -127,3 +127,5 @@ The arrows show where values are copied or transformed. Editing `text` changes t
 ## Development theme preview
 
 `tokens` contains CSS property names and declared values from `app/style.css`. `edits` maps changed names to temporary CSS values. Both exist only for the design system page and never enter saved weeks or backups.
+
+The application previews use fixed sample dates, pins and groups from `app/design-system/_components/application/samples.ts`. The selected week, group priorities and pin answers live only in component state. Preview callbacks never read or update stored weeks.

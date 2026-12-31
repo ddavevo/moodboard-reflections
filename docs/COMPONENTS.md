@@ -62,7 +62,7 @@ WeeklyBoard derives `completed` from the presence of `reflectionState`. Complete
 | Component | Props and source | State, refs and actions |
 | --- | --- | --- |
 | [PinPreview](../app/_components/pin-preview.tsx) | `src` (URL or null), `title` (string) and optional `onEnlarge` from the calling view | `failed` switches to fallback content on image error. Only available images with a callback get an enlarge button. |
-| [SavedWeeks](../app/_components/weekly-board/saved-weeks.tsx) | `weeks` (WeeklyBoard options), `view?` (board or summary) | `ready` enables selection after mount. Navigates to the selected date and preserves the explicit week view. |
+| [SavedWeeks](../app/_components/weekly-board/saved-weeks.tsx) | `weeks` (WeeklyBoard options), `view?` (board or summary), `onSelectWeek?` (local date handler) | `ready` enables selection after mount. Calls the supplied handler or navigates to the selected date and preserves the explicit week view. |
 | [PinImport](../app/_components/weekly-board/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** takes no props and reads its own form's `pending` via `useFormStatus`. |
 | [DataBackup](../app/_components/weekly-board/data-backup.tsx) | None | `message` reports results and `busy` guards operations. The `file` ref opens the import field. `pendingAction` holds the validated backup or a clear request until the user confirms or cancels. Dialog manages focus and visibility. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
 
@@ -148,3 +148,5 @@ SimulationBoard calls `useSimulation(boardUrl)`. Its `simulation` state starts a
 ## Design system playground
 
 In development, `app/design-system/page.tsx` reads theme declarations and passes them to `_components/playground.tsx`. Playground owns search, view selection and preview edits. Its sibling `examples.tsx` shows the shared controls with their filenames and handles sample actions locally. Edit the controls in `app/_components/ui/`.
+
+[ApplicationExamples](../app/design-system/_components/application/application-examples.tsx) mounts on the Application Components tab. It owns the selected example, sample week, group priorities and reflection draft. SavedWeeks passes the date back locally. WeeklyBoard and the preview share PinGrid (`pins`) and EmptyWeek (`imported`). SortPins passes groups to PrioritizeGroups on Continue. ReflectFields edits an independent sample pin.

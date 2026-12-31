@@ -40,3 +40,5 @@ Check that the filter matched the intended cases. Omit the title filter to run t
 ## Design system playground
 
 Run `npm run test:browser -- tests/design-system/page.spec.ts` for changes to the development preview, token search or theme reset. It checks phone and desktop widths and keyboard dismissal of the sample dialog.
+
+The same file exercises application previews at both widths, including local week selection, group membership display, priority changes, reflection completion and reset. For changes to SavedWeeks navigation, also run `tests/e2e/completed-week-navigation.spec.ts`.

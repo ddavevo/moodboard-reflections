@@ -130,4 +130,6 @@ Run `node scripts/archive-reflections.mjs path/to/export.json` with a JSON expor
 
 ## Previewing shared styles
 
-Run `npm run dev` and open [/design-system](http://127.0.0.1:3000/design-system). Try controls under Components or search Theme tokens by name or value. Live theme temporarily overrides CSS variables on the document so menus and dialogs share the preview. Reset theme, reload or leave the page to clear overrides. Make lasting theme edits in the static theme block in `app/style.css`. The route calls `notFound()` outside development.
+Run `npm run dev` and open [/design-system](http://127.0.0.1:3000/design-system). Try controls under UI Components or search Theme tokens by name or value. Live theme temporarily overrides CSS variables on the document so menus and dialogs share the preview. Reset theme, reload or leave the page to clear overrides. Make lasting theme edits in the static theme block in `app/style.css`. The route calls `notFound()` outside development.
+
+Open Application Components for weekly pins, sorting, group choices and reflection questions. Each example lists its source, searchable `data-slot` labels and style locations. Choose the empty sample week, open a group, or fill and clear the answers to inspect different states. Continue in Sorting sends sample groups to Group choices. Reopening Sorting starts fresh. Leaving Application Components resets all sample data.

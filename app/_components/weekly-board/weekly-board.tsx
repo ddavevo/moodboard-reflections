@@ -18,7 +18,8 @@
  * - Passes the binder, pinReflections and the takeaway to ReflectionSummary when requested.
  *
  * Used by:
- * - Home and SimulationBoard
+ * - Home and SimulationBoard. ApplicationExamples also uses PinGrid (pins) and
+ *   EmptyWeek (imported). Both only render their props without state, refs or saves.
  */
 import styles from './weekly-board.module.css'
 import { cn } from '@/app/_lib/utils'
@@ -134,11 +135,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
       {result === 'saved' && <Notification variant="success">Import complete.</Notification>}
 
       {!pins.length &&
-        <p className="py-24 text-center">
-          {result === 'saved'
-            ? 'No pins were saved this week.'
-            : 'No saved pins for this week. Select Import week to fetch them from Are.na.'}
-        </p>}
+        <EmptyWeek imported={result === 'saved'} />}
 
       {summary && reflectionState
         ? <ReflectionSummary key={weekStart} reflectionState={reflectionState} weeklyTakeaway={weeklyTakeaway} />
@@ -162,7 +159,15 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   );
 }
 
-function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
+export function EmptyWeek({ imported }: { imported: boolean }) {
+  return <p data-slot="empty-week" className="py-24 text-center">
+    {imported
+      ? 'No pins were saved this week.'
+      : 'No saved pins for this week. Select Import week to fetch them from Are.na.'}
+  </p>
+}
+
+export function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {
   return (
     <div data-slot="weekly-pin-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
       {pins.map(pin => {

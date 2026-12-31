@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/app/_components/ui/button'
 import { Input } from '@/app/_components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
+import { ApplicationExamples } from './application/application-examples'
 import { Examples } from './examples'
 
 export function Playground({ tokens }: { tokens: { name: string, value: string }[] }) {
@@ -33,8 +34,9 @@ export function Playground({ tokens }: { tokens: { name: string, value: string }
       <header className="grid gap-3">
         <p>Development / UI reference</p>
         <h1>Design system</h1>
-        <ToggleGroup label="Reference view" value={view} onValueChange={setView} className="gap-2">
-          <ToggleGroupItem value="components">Components</ToggleGroupItem>
+        <ToggleGroup label="Reference view" value={view} onValueChange={setView} className="flex-wrap gap-2">
+          <ToggleGroupItem value="components">UI Components</ToggleGroupItem>
+          <ToggleGroupItem value="application">Application Components</ToggleGroupItem>
           <ToggleGroupItem value="tokens">Theme tokens ({tokens.length})</ToggleGroupItem>
         </ToggleGroup>
       </header>
@@ -64,6 +66,7 @@ export function Playground({ tokens }: { tokens: { name: string, value: string }
           <p>Find these files in <code>app/_components/ui/</code></p>
           <Examples />
         </section>
+        {view === 'application' && <ApplicationExamples />}
         <section hidden={view !== 'tokens'} className="min-w-0">
           <Input type="search" aria-label="Search tokens" placeholder="Search by name or value"
             value={search} onChange={event => setSearch(event.target.value)} />
