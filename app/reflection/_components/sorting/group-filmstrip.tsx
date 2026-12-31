@@ -17,6 +17,7 @@
  * - SortPins
  */
 import { Ellipsis, Minus, Plus, X } from 'lucide-react'
+import { Input } from '@/app/_components/ui/input'
 import { Button } from '@/app/_components/ui/button'
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
@@ -72,7 +73,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
           <div className="groupTitle">
             <Button className="iconEdit" aria-label="Change group icon" title="Change group icon"
               onClick={()=>board.show({kind:'icon',group:j,icon:active.icon})}><Mark icon={active.icon}/></Button>
-            <input id="rename" ref={input} key={active.name} aria-label="Group name" placeholder="Name group"
+            <Input data-slot="filmstrip-group-name" id="rename" ref={input} key={active.name} aria-label="Group name" placeholder="Name group"
               defaultValue={active.name} onBlur={e=>{
                 const value=e.currentTarget.value.trim()
                 if(value!==active.name) board.change(()=>{active.name=value},false)

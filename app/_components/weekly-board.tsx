@@ -21,6 +21,7 @@
  * - Home and SimulationBoard
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Input } from '@/app/_components/ui/input'
 import { Button } from '@/app/_components/ui/button'
 import { getBoardPins } from '../_lib/board-pins'
 import { DataBackup } from './data-backup'
@@ -109,7 +110,7 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
             {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
             <form action="/" className="grid gap-3">
               {selectedView && <input type="hidden" name="view" value={selectedView} />}
-              <input aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
+              <Input data-slot="week-date" className="cursor-pointer" aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
               <Button variant="secondary">Show week</Button>
             </form>
           </div>

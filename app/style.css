@@ -6,6 +6,7 @@
     --color-primary: #282b24;
     --color-primary-foreground: white;
     --color-border: #d9dad2;
+    --color-answer: #cfcec6;
     --color-destructive: var(--color-red-800);
     --radius-md: 7px;
 }
@@ -37,7 +38,7 @@ p {
     font-size:13px; 
 }
 
-input, .week-navigation a {
+.week-navigation a {
     border: 1px solid #d9dad2;
     border-radius: 7px;
     padding: 10px 14px;
@@ -58,7 +59,6 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .narrow .placeholder {font-size:19px}
 .reflection .annotation h1 {font-size:clamp(34px,4vw,52px);overflow-wrap:anywhere}
 .annotation img {max-height:43dvh}
-.annotation textarea {display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #cfcec6;border-radius:6px;resize:vertical;background:white;font:inherit}
 .annotation input {accent-color:#282b24}
 .reflection-summary {
   display:grid;
@@ -148,7 +148,6 @@ img,.placeholder {display:block;width:100%;aspect-ratio:1.15;object-fit:contain;
 .reflection-panel .reflection-choice {text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
 .reflection-choice[aria-pressed=true] {border-color:#647953;background:#eff1e9}
 .reflection-panel h2 {font:26px/1.2 Georgia,serif;letter-spacing:-.035em}
-.reflection-panel input {cursor:text}
 .reflection-list {overflow-y:auto;max-height:max(280px,calc(100dvh - 360px));padding:2px;overflow-wrap:anywhere}
 .reflection-list details {background:white;border:1px solid #deded7;border-radius:10px}
 .reflection-card {position:relative}

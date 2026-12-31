@@ -24,6 +24,7 @@
  * - Reflection and ReflectionPractice through TakeawayFields.
  */
 import { Plus } from 'lucide-react'
+import { Input } from '@/app/_components/ui/input'
 import { Button } from '@/app/_components/ui/button'
 import { showGroups } from './takeaway-editor'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
@@ -81,7 +82,7 @@ function ReflectionPicker({ picker, busy, choices, onCancel, onApply, onInsert }
   }}>
     <h2>{mention ? 'Mention a reflection' : 'Link reflections'}</h2>
     {!mention && <p className="line-clamp-2 wrap-anywhere">“{picker.text}”</p>}
-    <input autoFocus type="search" aria-label="Search reflections" placeholder="Search reflections"
+    <Input data-slot="picker-search" autoFocus type="search" aria-label="Search reflections" placeholder="Search reflections"
       className="bg-white" value={query} onChange={event => setQuery(event.target.value)}
       onKeyDown={event => {
         if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
@@ -241,7 +242,7 @@ export function ReflectionPanel({
         <Button type="button" variant="secondary" onClick={onClose}>Close</Button>
         {!readOnly && <Button type="button" variant="secondary" disabled={busy} onClick={onEditLink}>Edit link</Button>}
         {!readOnly && <Button type="button" disabled={busy} onClick={onUnlink}>Unlink</Button>}
-      </div> : <input type="search" aria-label="Search reflections" placeholder="Search reflections"
+      </div> : <Input data-slot="reflection-search" type="search" aria-label="Search reflections" placeholder="Search reflections"
         className="w-full bg-white" value={query} onChange={event => setQuery(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />}
       <div className="reflection-list">
@@ -289,7 +290,7 @@ export function ReflectionPanel({
               </summary>
               {!activePhrase && !readOnly && <label className="block px-4 pt-4 text-xs text-stone-600">
                 Concept name (optional)
-                <input className="mt-1 block w-full bg-white text-stone-900" autoComplete="off"
+                <Input data-slot="concept-name" className="mt-1 block w-full bg-white text-stone-900" autoComplete="off"
                   value={name} disabled={busy} placeholder="Name this concept"
                   onFocus={() => setEditingKey(key)}
                   onBlur={() => setEditingKey(null)}

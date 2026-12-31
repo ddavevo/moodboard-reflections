@@ -8,6 +8,10 @@ To replace an icon, search for the control’s accessible label, such as `Zoom o
 
 Inspect a control and search the project for its `data-slot` value. For example, `backup-export` leads to [DataBackup](../app/_components/data-backup.tsx). Edit layout in the caller's `className`, shared variants in [Button](../app/_components/ui/button.tsx) and theme values in [style.css](../app/style.css). For generic `button` slots, search for the visible text or accessible label to find the caller. Check the browser Styles panel for feature rules that override utilities, especially [workspace.css](../app/reflection/_components/sorting/workspace/workspace.css) under `#visual-sorting`.
 
+Edit single-line field styles in [Input](../app/_components/ui/input.tsx) and multiline answers in [Textarea](../app/_components/ui/textarea.tsx). The caller still handles edits and saving. The filmstrip keeps its compact name field styles in the sorting stylesheet.
+
+The [backup dialog](../app/_components/ui/dialog.tsx) and [sorting tooltips](../app/_components/ui/tooltip.tsx) render under the document body. Search for `backup-dialog` to edit the panel and `tooltip-content` to style hints. Sorting board prompts still use the native dialog inside the workspace.
+
 ## Follow one edit
 
 1. [Reflection](../app/reflection/page.tsx) reads the URL. For `/reflection?week=2026-12-23`, `monday(week)` gives `2026-12-21`. That string, called `weekStart`, identifies the record to load.

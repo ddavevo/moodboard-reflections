@@ -24,6 +24,7 @@
  */
 'use client'
 
+import { Textarea } from '@/app/_components/ui/textarea'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { isGroupReflectionComplete, isReflectionComplete, type Annotation, type GroupReflectionDraft } from '../../_lib/annotation'
@@ -192,10 +193,10 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
         </section>
         <fieldset disabled={leaving} onKeyDown={'observation' in draft ? undefined : navigateFields} className="grid min-w-0 gap-5">
           {'observation' in draft ? questions.map(([field,label])=><label key={field}>{label}
-            <textarea required rows={6} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
+            <Textarea data-slot="pin-answer" className="mt-1.5" required rows={6} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
           </label>) : <>
           {legacyQuestions.map(([field,label])=><label key={field}>{label}
-            <textarea required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
+            <Textarea data-slot="pin-answer" className="mt-1.5" required rows={2} value={draft[field]} onChange={e=>onEdit({[field]:e.target.value})}/>
           </label>)}
           <fieldset>
             <legend>Do I want to integrate this into my own work?</legend>
@@ -206,7 +207,7 @@ export function ReflectFields({item,number,total,src,draft,onEdit,leaving}:Omit<
             </label>)}
           </fieldset>
           {draft.integrate===1 && <label>What specifically? (required)
-            <textarea required rows={2} value={draft.integrate_specifics}
+            <Textarea data-slot="pin-answer" className="mt-1.5" required rows={2} value={draft.integrate_specifics}
               onChange={e=>onEdit({integrate_specifics:e.target.value})}/>
           </label>}
           </>}

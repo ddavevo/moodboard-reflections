@@ -4,6 +4,8 @@
 
 ## Display-only attributes
 
+Field slots identify where a value is edited. For example, `binder-group-name` and `filmstrip-group-name` both edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
+
 `data-icon="only"` identifies a decorative icon inside a control with its own accessible name.
 
 `data-slot` labels a rendered part, such as `backup-open` or `moodboard-pin`. Repeated pins share a label. Button exposes its `variant` as `data-variant` (`default`, `secondary` or `destructive`). These attributes stay in the browser DOM and never enter saved weeks or backups.

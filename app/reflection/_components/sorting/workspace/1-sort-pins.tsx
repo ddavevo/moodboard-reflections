@@ -23,6 +23,7 @@
  * - Reflection and ReflectionPractice
  */
 import { Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
+import { Tooltip, TooltipProvider } from '@/app/_components/ui/tooltip'
 import { Button } from '@/app/_components/ui/button'
 import { pinFilters, SortingBoard } from '@/app/reflection/_lib/sorting/sorting-board'
 import { attachGestures } from '@/app/reflection/_lib/sorting/gestures'
@@ -139,15 +140,27 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
           <Button disabled={!filter} onClick={() => board?.setFilter(0)}>Clear filters</Button>
         </div>
       </div>
-      <div className="boardZoom" role="group" aria-label="Zoom controls">
-        <Button aria-label="Zoom out" onClick={() => zoom(.8)}><Minus data-icon="only" aria-hidden="true" /></Button>
-        <Button aria-label="Fit" title="Fit pins to view" onClick={() => zoom(0)}><Scan data-icon="only" aria-hidden="true" /></Button>
-        <Button aria-label="Zoom in" onClick={() => zoom(1.25)}><Plus data-icon="only" aria-hidden="true" /></Button>
-      </div>
-      {board && <div className="boardHistory" role="group" aria-label="Board history">
-        <Button aria-label="Undo" disabled={!board.history.canUndo} onClick={() => board.restore('undo')}><Undo2 data-icon="only" aria-hidden="true" /></Button>
-        <Button aria-label="Redo" disabled={!board.history.canRedo} onClick={() => board.restore('redo')}><Redo2 data-icon="only" aria-hidden="true" /></Button>
-      </div>}
+      <TooltipProvider delayDuration={400}>
+        <div className="boardZoom" role="group" aria-label="Zoom controls">
+          <Tooltip label="Zoom out">
+            <Button aria-label="Zoom out" onClick={() => zoom(.8)}><Minus data-icon="only" aria-hidden="true" /></Button>
+          </Tooltip>
+          <Tooltip label="Fit pins to view">
+            <Button aria-label="Fit" onClick={() => zoom(0)}><Scan data-icon="only" aria-hidden="true" /></Button>
+          </Tooltip>
+          <Tooltip label="Zoom in">
+            <Button aria-label="Zoom in" onClick={() => zoom(1.25)}><Plus data-icon="only" aria-hidden="true" /></Button>
+          </Tooltip>
+        </div>
+        {board && <div className="boardHistory" role="group" aria-label="Board history">
+          <Tooltip label="Undo">
+            <Button aria-label="Undo" disabled={!board.history.canUndo} onClick={() => board.restore('undo')}><Undo2 data-icon="only" aria-hidden="true" /></Button>
+          </Tooltip>
+          <Tooltip label="Redo">
+            <Button aria-label="Redo" disabled={!board.history.canRedo} onClick={() => board.restore('redo')}><Redo2 data-icon="only" aria-hidden="true" /></Button>
+          </Tooltip>
+        </div>}
+      </TooltipProvider>
       {board && selected > 0 && <div className="boardActions" role="group" aria-label="Board actions">
         {board.groups.length > 0 && <GroupPicker board={board} />}
         <Button className="on" onClick={() => board.add(board.groups.length)}>Group selection</Button>

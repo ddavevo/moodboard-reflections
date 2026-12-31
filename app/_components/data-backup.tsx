@@ -8,7 +8,7 @@
  *
  * Manages:
  * - busy and message track progress and feedback.
- * - dialog and file point to the confirmation dialog and file input.
+ * - file points to the hidden import field. Dialog handles focus and visibility.
  *
  * Sends out:
  * - Downloads a JSON backup or opens the latest restored week.
@@ -19,6 +19,7 @@
  * Used by:
  * - WeeklyBoard
  */
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog'
 import { Button } from '@/app/_components/ui/button'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -26,7 +27,6 @@ import { backup } from '../_lib/history'
 import { db, restore } from '../_lib/store'
 
 export function DataBackup() {
-  const dialog = useRef<HTMLDialogElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -78,32 +78,22 @@ export function DataBackup() {
   }
 
   return (
-    <>
-      <Button data-slot="backup-open" variant="secondary"
-        onClick={() =>
-          dialog.current?.showModal()
-        }>
-        Data &amp; backup
-      </Button>
-
-      <dialog data-slot="backup-dialog" ref={dialog} aria-labelledby="backup-title" className="m-auto w-[min(92vw,440px)] rounded-xl bg-background p-6 tracking-normal shadow-xl backdrop:bg-black/30">
-
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button type="button" data-slot="backup-open" variant="secondary">Data &amp; backup</Button>
+      </DialogTrigger>
+      <DialogContent data-slot="backup-dialog" className="max-w-[440px]"
+        onPointerDownOutside={event => event.preventDefault()}>
         <div className="flex items-center justify-between">
-          <h2 id="backup-title" className="font-serif text-2xl">
-            Data &amp; backup
-          </h2>
-
-          <Button data-slot="backup-close" variant="secondary"
-            onClick={() =>
-              dialog.current?.close()
-            }>
-            Close
-          </Button>
+          <DialogTitle className="font-serif text-2xl">Data &amp; backup</DialogTitle>
+          <DialogClose asChild>
+            <Button type="button" data-slot="backup-close" variant="secondary">Close</Button>
+          </DialogClose>
         </div>
 
-        <p className="my-4">
+        <DialogDescription className="my-4">
           Your reflections live in this browser on this site. Export a private copy before switching browsers or clearing site data. Backups include image links only.
-        </p>
+        </DialogDescription>
 
         {usage &&
         <p>
@@ -144,7 +134,7 @@ export function DataBackup() {
           Clear local data
         </Button>
         {message && <p className="mt-3" role="alert">{message}</p>}
-      </dialog>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

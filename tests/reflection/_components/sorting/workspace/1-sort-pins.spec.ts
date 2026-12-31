@@ -105,3 +105,13 @@ test('Grid selects a rectangle and moves the selected pins together',async ({pag
   await page.getByRole('button',{name:'Undo',exact:true}).click()
   await expect.poll(order).toEqual(['0','1','2'])
 })
+
+test('Fit shows a keyboard hint that Escape dismisses', async ({page}) => {
+  await page.goto(origin + '/reflection/simulate')
+  const fit = page.getByRole('button', {name: 'Fit', exact: true})
+  await fit.focus()
+  await expect(page.getByRole('tooltip')).toHaveText('Fit pins to view')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await expect(fit).toBeFocused()
+})

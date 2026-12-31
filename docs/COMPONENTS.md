@@ -15,6 +15,10 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | Component | Props and source | What happens here |
 | --- | --- | --- |
 | [Button](../app/_components/ui/button.tsx) | Native button props, optional `variant`, `className` and `data-slot` | Forwards refs, events and form attributes. Defaults to `variant="default"`. No local state or saves. |
+| [Input](../app/_components/ui/input.tsx) | Native input props and ref | Renders the date picker, group names, concept names and reflection searches. Callers keep their own values and event handlers. |
+| [Textarea](../app/_components/ui/textarea.tsx) | Native textarea props and ref | Renders pin and group answers. Callers set row counts, required fields and edit callbacks. |
+| [Tooltip](../app/_components/ui/tooltip.tsx) | `label` and a focusable child | Radix shows the sorting hint on hover or keyboard focus. TooltipProvider sets the hover delay. |
+| [Dialog](../app/_components/ui/dialog.tsx) | Trigger, content, title, description and close control | Radix renders the backup panel in a portal and restores focus on dismissal. |
 | [Layout](../app/layout.tsx) | `children` (ReactNode) from Next.js | Wraps the active page. |
 | [ErrorPage](../app/error.tsx) | `reset` (function) from Next.js | Try again calls `reset()`. |
 | [Home](../app/page.tsx) | `searchParams` with `week`, `result`, `view`, `simulation` | Live `data` contains weeks newest first. Picks `currentWeek`, binds `weekStart` to check, save and startReflection, and passes shared `props` to WeeklyBoard or SimulationBoard. |
@@ -45,7 +49,7 @@ WeeklyBoard derives `completed` from the presence of `reflectionState`. Complete
 | [PinPreview](../app/_components/pin-preview.tsx) | `src` (URL or null), `title` (string) and optional `onEnlarge` from the calling view | `failed` switches to fallback content on image error. Only available images with a callback get an enlarge button. |
 | [SavedWeeks](../app/_components/saved-weeks.tsx) | `weeks` (WeeklyBoard options), `view?` (board or summary) | `ready` enables selection after mount. Navigates to the selected date and preserves the explicit week view. |
 | [PinImport](../app/_components/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** takes no props and reads its own form's `pending` via `useFormStatus`. |
-| [DataBackup](../app/_components/data-backup.tsx) | None | `message` reports results and `busy` guards operations. Refs `dialog` and `file` point to controls. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
+| [DataBackup](../app/_components/data-backup.tsx) | None | `message` reports results and `busy` guards operations. The `file` ref opens the import field. Dialog manages focus and visibility. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
 
 ## Reflection steps
 

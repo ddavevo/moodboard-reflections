@@ -6,6 +6,8 @@
  * Outputs: Destination keys, group names and group answers. The parent owns autosave or practice state.
  * Used by: ReflectOnPin and ReflectionPractice.
  */
+import { Input } from '@/app/_components/ui/input'
+import { Textarea } from '@/app/_components/ui/textarea'
 import { Button } from '@/app/_components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import { Mark } from '../sorting/pin'
@@ -52,7 +54,7 @@ export function ReflectionBinder({binder, active, disabled, onJump, onRenameGrou
       <h2 className="mb-2 flex items-center gap-2 font-semibold wrap-anywhere">
         {section.icon != null && <Mark icon={section.icon}/>}
         {section.icon == null ? <span>{section.name}</span> :
-          <input className="min-w-0 flex-1 border-b border-stone-300 py-1 focus:border-stone-700"
+          <Input data-slot="binder-group-name" className="flex-1"
             aria-label="Group name" placeholder="Name this group" defaultValue={section.groupName}
             disabled={disabled} onChange={e=>onRenameGroup(section.uid, e.target.value)}
             onKeyDown={e=>{
@@ -104,10 +106,10 @@ export function GroupFields({item, draft, disabled, onEdit}: {
       </section>
       <fieldset disabled={disabled} className="grid min-w-0 gap-5">
         <label>What do you notice when looking at these together?
-          <textarea required rows={6} value={draft.observation} onChange={e=>onEdit({...draft, observation:e.target.value})}/>
+          <Textarea data-slot="group-answer" className="mt-1.5" required rows={6} value={draft.observation} onChange={e=>onEdit({...draft, observation:e.target.value})}/>
         </label>
         <label>How do these references approach it differently?
-          <textarea required rows={6} value={draft.differences} onChange={e=>onEdit({...draft, differences:e.target.value})}/>
+          <Textarea data-slot="group-answer" className="mt-1.5" required rows={6} value={draft.differences} onChange={e=>onEdit({...draft, differences:e.target.value})}/>
         </label>
       </fieldset>
     </div>

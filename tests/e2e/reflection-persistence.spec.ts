@@ -24,7 +24,7 @@ test('a saved reflection survives a browser restart and backup restore', async (
   async function restore(data: unknown) {
     await click('Data & backup')
     await page.locator('input[type=file]').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
-    await page.locator('dialog').waitFor({state:'hidden'})
+    await page.getByRole('dialog', {name:'Data & backup'}).waitFor({state:'hidden'})
   }
   try {
     page = await openBoard()
