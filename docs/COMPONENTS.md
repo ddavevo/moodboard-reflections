@@ -27,7 +27,7 @@ Next.js provides `searchParams` as a promise. The pages use `use(searchParams)` 
 | [Dialog](../app/_components/ui/dialog.tsx) | Trigger, content, title, description and close control | Radix renders the backup panel in a portal and restores focus on dismissal. |
 | [Checkbox](../app/_components/ui/checkbox.tsx) | `checked`, `onCheckedChange`, form name and value | WeekPicker submits one date for every selected week. |
 | [RadioGroup](../app/_components/ui/radio-group.tsx) | `value`, `onValueChange` and RadioGroupItem children | SortPins maps the selected string to a numeric pin filter. |
-| [DropdownMenu](../app/_components/ui/dropdown-menu.tsx) | Trigger, content and grouped items with `onSelect` | Positions group actions and handles keyboard navigation. |
+| [DropdownMenu](../app/_components/ui/dropdown-menu.tsx) | Trigger, content and grouped items with `onSelect` | Positions profile and group actions and handles keyboard navigation. |
 | [AlertDialog](../app/_components/ui/alert-dialog.tsx) | `open`, `onOpenChange`, title, description, Cancel and action | Focuses Cancel when DataBackup asks to replace or clear weeks. |
 | [Select](../app/_components/ui/select.tsx) | Labeled trigger, grouped dates and `onValueChange` | SavedWeeks navigates to the chosen Monday. |
 | [Popover](../app/_components/ui/popover.tsx) | Trigger, content, alignment and optional `inline` | Radix positions and dismisses the panel. Sorting uses inline panels so gestures can identify their controls. Browse weeks uses a portal. |
@@ -57,13 +57,13 @@ Home or SimulationBoard supplies these props. `WeeklyBoardProps` covers the firs
 | `pinImport?` | ReactNode | Import controls supplied by Home |
 | `children?` | ReactNode | Start or resume form supplied by Home |
 
-WeeklyBoard derives `completed` from the presence of `reflectionState`. Completed weeks place the Board and Summary links beside the date and week picker, wrapping below the date on smaller screens. It calls `getBoardPins` before counting previews. A prioritized copy takes precedence at the first matching position. It splits the resulting `pins` into `prioritizedPins` and `otherPins` using `prioritizedPinIdSet`, a set of unique pin IDs from all the reflections. Its **PinGrid** takes `pins` (a subset of that array) and renders one WeeklyPin per entry.
+WeeklyBoard derives `completed` from the presence of `reflectionState`. The header date opens SavedWeeks and the date form. The avatar opens a profile menu. Open profile links to [/profile](../app/profile/route.ts) in a new tab. Manage data opens DataBackup’s dialog and returns focus to the avatar on close. Completed weeks show Board and Summary below the header. EmptyWeek receives imported and optional pinImport controls. It calls `getBoardPins` before counting previews. A prioritized copy takes precedence at the first matching position. It splits the resulting `pins` into `prioritizedPins` and `otherPins` using `prioritizedPinIdSet`, a set of unique pin IDs from all the reflections. Its **PinGrid** takes `pins` (a subset of that array) and renders one WeeklyPin per entry.
 
 | Component | Props and source | State, refs and actions |
 | --- | --- | --- |
 | [PinPreview](../app/_components/pin-preview.tsx) | `src` (URL or null), `title` (string) and optional `onEnlarge` from the calling view | `failed` switches to fallback content on image error. Only available images with a callback get an enlarge button. |
 | [SavedWeeks](../app/_components/weekly-board/saved-weeks.tsx) | `weeks` (WeeklyBoard options), `view?` (board or summary) | `ready` enables selection after mount. Navigates to the selected date and preserves the explicit week view. |
-| [PinImport](../app/_components/weekly-board/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** takes no props and reads its own form's `pending` via `useFormStatus`. |
+| [PinImport](../app/_components/weekly-board/pin-import.tsx) | Home's `check` returns a promise of a message, `save` returns a promise of completion | `useActionState` supplies `message`, `run` and `pending` for checks. **ImportButton** receives the optional PinImport flag `empty` as a boolean for the primary action and reads its own form's `pending` via `useFormStatus`. |
 | [DataBackup](../app/_components/weekly-board/data-backup.tsx) | None | `message` reports results and `busy` guards operations. The `file` ref opens the import field. `pendingAction` holds the validated backup or a clear request until the user confirms or cancels. Dialog manages focus and visibility. Live `last` tracks export metadata and `usage` counts weeks and estimates KB. Downloads, restores or clears data. |
 
 ## Reflection steps

@@ -57,8 +57,9 @@ async function save(weekStart: string) {
 }
 
 function label(weekStart: string) {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-    .formatRange(new Date(weekStart), new Date(shift(weekStart, 6)))
+  const format = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  const end = new Date(shift(weekStart, 6))
+  return `${format.format(new Date(weekStart))} - ${format.format(end)}, ${end.getUTCFullYear()}`
 }
 
 export default function Home({ searchParams }: { searchParams: Promise<{ week?: string, result?: string, view?: string, simulation?: string }> }) {
@@ -81,7 +82,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
   return (
     <WeeklyBoard {...props} pins={pins} reflectionState={completed ? getReflectionState(currentWeek) : null} weeklyTakeaway={getTakeawayDraft(weeklyTakeaway)}
       pinImport={!completed &&
-      <PinImport key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
+      <PinImport empty={!pins.length} key={weekStart} check={check.bind(null, weekStart)} save={save.bind(null, weekStart)} />}>
 
       <form action={startReflection.bind(null, weekStart)}>
         <Button data-slot="open-reflection" disabled={!pins.length}>

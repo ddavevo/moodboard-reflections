@@ -19,11 +19,11 @@
  *
  * Used by:
  * - Home and SimulationBoard. ApplicationExamples also uses WeeklyPin (pin) and
- *   EmptyWeek (imported). Both only render their props without state, refs or saves.
+ *   EmptyWeek (imported and optional import controls). Both only render their props without state, refs or saves.
  */
 import styles from './weekly-board.module.css'
 import { cn } from '@/app/_lib/utils'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react'
 import { Input } from '@/app/_components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
 import { Notification } from '@/app/_components/ui/notification'
@@ -65,62 +65,59 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   const viewQuery = selectedView ? '&view=' + selectedView : ''
   const simulationQuery = simulation ? '&simulation=true' : ''
 
+  const current = monday()
+  const query = simulationQuery + viewQuery
+
   return (
-    <main data-slot="weekly-board" data-completed={completed || undefined} className={cn(styles.board, 'mx-auto max-w-[1600px] px-[5vw] pb-20')}>
-
-      <header data-slot="weekly-header" className="flex border-b border-divider text-header tracking-header flex-wrap items-center justify-between gap-4 py-7">
-        <strong>
-          Moodboard Reflections
-          {!completed && <span className="ml-3 font-normal text-subtle">Board</span>}
-        </strong>
-
-        <div className="flex flex-wrap gap-3">
-          {!simulation && <DataBackup />}
-          {!completed && children}
+    <main data-slot="weekly-board" className="flex min-h-dvh flex-col px-4 sm:px-12">
+      <header data-slot="weekly-header" className="-mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-6 text-header sm:-mx-12 sm:px-12">
+        <div className="flex items-center gap-4 max-sm:contents">
+          <img src="/paper.png" alt="Moodboard Reflections" width="64" height="42" className="h-[42px] w-16 object-cover" />
+          <nav data-slot="week-navigation" aria-label="Week" className={cn(styles.navigation, 'flex items-center gap-1 max-sm:order-last max-sm:w-full max-sm:justify-center')}>
+            <a data-slot="previous-week" aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + query}><ChevronLeft className="size-4" aria-hidden /></a>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button data-slot="browse-weeks" variant="secondary" aria-label={`Browse weeks, ${weekLabel}`}
+                  className="flex h-10 items-center gap-2 rounded-lg border-zinc-200 px-3 font-medium text-zinc-950 hover:bg-zinc-100">
+                  {weekLabel}<ChevronDown className="size-4" aria-hidden />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="start"
+                className="grid w-72 max-w-[90vw] gap-3">
+                {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
+                <form data-slot="week-date-form" action="/" className="grid gap-3">
+                  {selectedView && <input type="hidden" name="view" value={selectedView} />}
+                  <Input data-slot="week-date" className="cursor-pointer" aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
+                  <Button data-slot="show-week" variant="secondary">Show week</Button>
+                </form>
+              </PopoverContent>
+            </Popover>
+            {weekStart < current ? <>
+              <a data-slot="next-week" aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + query}><ChevronRight className="size-4" aria-hidden /></a>
+              <a data-slot="current-week" aria-label="Current week" href={'/?week=' + current + query}><ChevronsRight className="size-5" aria-hidden /></a>
+            </> : <>
+              <button data-slot="next-week-disabled" aria-label="Next week" disabled><ChevronRight className="size-4" aria-hidden /></button>
+              <button aria-label="Current week" disabled><ChevronsRight className="size-5" aria-hidden /></button>
+            </>}
+          </nav>
         </div>
+        {!simulation && <DataBackup />}
       </header>
 
-      <section data-slot="week-heading" className={cn(styles.heading, 'flex flex-wrap items-end justify-between gap-5 pt-12 pb-8')}>
-        <div>
-          <nav data-slot="week-navigation" className={cn(styles.navigation, 'flex items-center gap-4')}>
-            <h1>{weekLabel}</h1>
-            <div className="flex gap-2">
-              <a data-slot="previous-week" aria-label="Previous week" href={'/?week=' + shift(weekStart, -7) + viewQuery}><ChevronLeft data-icon="only" aria-hidden="true" /></a>
-              {weekStart >= monday()
-                ? <Button data-slot="next-week-disabled" variant="secondary" aria-label="Next week" disabled><ChevronRight data-icon="only" aria-hidden="true" /></Button>
-                : <a data-slot="next-week" aria-label="Next week" href={'/?week=' + shift(weekStart, 7) + viewQuery}><ChevronRight data-icon="only" aria-hidden="true" /></a>}
-            </div>
-          </nav>
-
-          {!summary && <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p>
-              {pins.length} {pins.length === 1 ? 'pin' : 'pins'} from Are.na{completed && ' · Week complete'}
-            </p>
-            {pinImport}
-          </div>}
-        </div>
-
+      <h1 className="sr-only">{weekLabel}</h1>
+      {(pins.length > 0 || completed) && <section data-slot="week-heading" className="flex flex-wrap items-center justify-between gap-5 py-8">
+        {!summary && <div className="flex flex-wrap items-center gap-3">
+          <p>{pins.length} {pins.length === 1 ? 'pin' : 'pins'} from Are.na{completed && ' · Week complete'}</p>
+          {pinImport}
+        </div>}
+        {!completed && children}
         {completed &&
           <div data-slot="week-views" className={styles.views} role="group" aria-label="Week view">
             <a aria-current={!summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=board'}>Board</a>
             <a aria-current={summary ? 'page' : undefined} href={'/?week=' + weekStart + simulationQuery + '&view=summary'}>Summary</a>
           </div>}
 
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button data-slot="browse-weeks" variant="secondary" className="ml-auto">Browse weeks</Button>
-          </PopoverTrigger>
-          <PopoverContent data-slot="week-browser" aria-label="Browse weeks" align="end"
-            className="grid w-72 max-w-[90vw] gap-3">
-            {weeks.length > 0 && <SavedWeeks weeks={weeks} view={selectedView} />}
-            <form data-slot="week-date-form" action="/" className="grid gap-3">
-              {selectedView && <input type="hidden" name="view" value={selectedView} />}
-              <Input data-slot="week-date" className="cursor-pointer" aria-label="Choose a date in the week" type="date" max={shift(monday(), 6)} name="week" defaultValue={weekStart} required />
-              <Button data-slot="show-week" variant="secondary">Show week</Button>
-            </form>
-          </PopoverContent>
-        </Popover>
-      </section>
+      </section>}
 
       {completed && result === 'completed' &&
         <Notification variant="success">
@@ -134,8 +131,8 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
 
       {result === 'saved' && <Notification variant="success">Import complete.</Notification>}
 
-      {!pins.length &&
-        <EmptyWeek imported={result === 'saved'} />}
+      {!pins.length && !summary &&
+        <EmptyWeek pinImport={pinImport} imported={result === 'saved'} />}
 
       {summary && reflectionState
         ? <ReflectionSummary key={weekStart} reflectionState={reflectionState} weeklyTakeaway={weeklyTakeaway} />
@@ -159,12 +156,18 @@ export function WeeklyBoard({ weekStart, weekLabel, weeks, result, view, pins: a
   );
 }
 
-export function EmptyWeek({ imported }: { imported: boolean }) {
-  return <p data-slot="empty-week" className="py-24 text-center">
-    {imported
-      ? 'No pins were saved this week.'
-      : 'No saved pins for this week. Select Import week to fetch them from Are.na.'}
-  </p>
+export function EmptyWeek({ imported, pinImport }: { imported: boolean, pinImport?: ReactNode }) {
+  return (
+    <section data-slot="empty-week" className="flex flex-1 flex-col items-center justify-center gap-8 py-12 text-center">
+      <div className="grid gap-4 leading-[18.2px]">
+        <h2 className="text-2xl leading-[18.2px] font-bold tracking-[-0.03em] text-black">Let’s put a pin in it.</h2>
+        <p className="text-base leading-[18.2px] text-[#686961]">
+          {imported ? 'No pins were saved this week.' : 'Let’s check out what inspired you this week.'}
+        </p>
+      </div>
+      {pinImport}
+    </section>
+  )
 }
 
 function PinGrid({ pins }: { pins: ReturnType<typeof getActivePins> }) {

@@ -4,7 +4,7 @@
 
 ## Temporary backup state
 
-DataBackup keeps `pendingAction` in memory. It holds a validated backup for replacement, the string `clear` for deletion, or `null` when there is no confirmation pending. Cancel and Escape discard the request. This state never enters a saved week or export.
+DataBackup uses `dialogOpen` for the backup dialog and the `profile` button ref for focus restoration. DataBackup keeps `pendingAction` in memory. It holds a validated backup for replacement, the string `clear` for deletion, or `null` when there is no confirmation pending. Cancel and Escape discard the request. This state never enters a saved week or export.
 
 ## Display-only attributes
 
@@ -95,6 +95,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
 | `reflections` | Step 5 cards derived from binder destinations in order, excluding repeated pin visits. Each card has a key, group flag, group context, pins and question/answer pairs. The search query and card expansion are temporary. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |
+| PinImport `empty` | Derived from zero active pins. Controls the import layout and is never saved. |
 | WeeklyBoard `selectedView` | The URL choice `board` or `summary`, otherwise undefined. Without a choice, completed weeks open Summary. Incomplete weeks show Board. This value stays out of saved weeks. |
 | Summary `byGroup`, `selection` | Local boolean for grouped display and either a ReflectionReference, a linked phrase from a Segment or null for open answers. Hovered and focused phrases use the same Segment data. These values reset on week change and stay out of backups. |
 | Summary `enlargedPin` | Pin shown in the closeup or null. The pin, scroll positions and focus targets are temporary navigation state. |

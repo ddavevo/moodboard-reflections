@@ -9,7 +9,8 @@
  * Manages:
  * - pendingAction holds a validated backup or a clear request until confirmation.
  * - busy and message track progress and feedback.
- * - file points to the hidden import field. Dialog handles focus and visibility.
+ * - file points to the hidden import field. profile returns focus after the dialog closes.
+ * - dialogOpen switches from the profile menu to data management.
  *
  * Sends out:
  * - Downloads a JSON backup or opens the latest restored week.
@@ -23,7 +24,9 @@
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle
 } from '../ui/alert-dialog'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
+import { ArrowUpRight, ChevronDown, Database } from 'lucide-react'
 import { Button } from '@/app/_components/ui/button'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -31,6 +34,8 @@ import { backup } from '../../_lib/history'
 import { db, restore } from '../../_lib/store'
 
 export function DataBackup() {
+  const profile = useRef<HTMLButtonElement>(null)
+  const [dialogOpen, setDialogOpen] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
   const [pendingAction, setPendingAction] = useState<ReturnType<typeof backup.parse> | 'clear' | null>(null)
@@ -87,11 +92,41 @@ export function DataBackup() {
   }
 
   return (
-    <Dialog onOpenChange={open => { if (!open) setPendingAction(null) }}>
-      <DialogTrigger asChild>
-        <Button type="button" data-slot="backup-open" variant="secondary">Data &amp; backup</Button>
-      </DialogTrigger>
+    <Dialog open={dialogOpen} onOpenChange={open => {
+      setDialogOpen(open)
+      if (!open) setPendingAction(null)
+    }}>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button ref={profile} type="button" data-slot="profile-menu-trigger" variant="secondary" aria-label="Profile"
+            className="flex items-center gap-3 rounded-full border-0 px-2 py-0 hover:bg-zinc-100 data-[state=open]:bg-zinc-100">
+            <img src="/avatar.png" alt="" width="48" height="48" className="size-12 rounded-full border-2 border-zinc-900 object-cover" />
+            <ChevronDown className="-mx-0.5 size-5" aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" data-slot="profile-menu"
+          onCloseAutoFocus={event => { if (dialogOpen) event.preventDefault() }}
+          className="z-50 w-[220px] rounded-lg border-zinc-200 bg-white text-zinc-900 shadow-md">
+          <DropdownMenuItem asChild className="flex items-center gap-2 rounded-sm px-2 py-1.5 leading-5 data-highlighted:bg-zinc-100">
+            <a href="/profile" target="_blank" rel="noopener noreferrer">
+              <img src="/arena.png" alt="" width="16" height="16" className="size-4 rounded-full object-contain" />
+              Open profile
+              <ArrowUpRight className="ml-auto size-4" aria-hidden />
+            </a>
+          </DropdownMenuItem>
+          <div role="separator" className="-mx-1 my-1 h-px bg-zinc-200" />
+          <DropdownMenuItem data-slot="backup-open" onSelect={() => setDialogOpen(true)}
+            className="flex items-center gap-2 rounded-sm px-2 py-1.5 leading-5 data-highlighted:bg-zinc-100">
+            <Database className="size-4" aria-hidden />
+            Manage data
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <DialogContent data-slot="backup-dialog" className="max-w-[440px]"
+        onCloseAutoFocus={event => {
+          event.preventDefault()
+          profile.current?.focus()
+        }}
         onPointerDownOutside={event => event.preventDefault()}>
         <div className="flex items-center justify-between">
           <DialogTitle className="font-serif text-2xl">Data &amp; backup</DialogTitle>

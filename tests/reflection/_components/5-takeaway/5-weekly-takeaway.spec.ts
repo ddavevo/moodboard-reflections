@@ -16,7 +16,8 @@ test('weekly writing keeps blank lines, selection, undo and phrase offsets acros
   ] }
   await page.goto(origin+'/?week='+week.start)
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
-  await click('Data & backup')
+  await click('Profile')
+  await page.getByRole('menuitem', {name: 'Manage data'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
   await page.getByRole('button', {name: 'Replace all weeks'}).click()
@@ -74,7 +75,8 @@ test('insert, edit, inspect and unlink independent phrases', async ({page, brows
   week.savedScreen = 'takeaway'
   await page.goto(origin+'/?week='+week.start)
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
-  await click('Data & backup')
+  await click('Profile')
+  await page.getByRole('menuitem', {name: 'Manage data'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
   await page.getByRole('button', {name: 'Replace all weeks'}).click()
@@ -242,7 +244,8 @@ test('link selected writing to multiple reflections and mention at the caret', a
   week.savedScreen = 'takeaway'
   await page.goto(origin+'/?week='+week.start)
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
-  await click('Data & backup')
+  await click('Profile')
+  await page.getByRole('menuitem', {name: 'Manage data'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
   await page.getByRole('button', {name: 'Replace all weeks'}).click()

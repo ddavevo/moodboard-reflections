@@ -17,7 +17,8 @@ test('completed weeks open Summary and keep an explicit Board choice across week
   })
   const weekUrl = origin+'/?week='+weeks[1].start
   await page.goto(weekUrl)
-  await page.getByRole('button',{name:'Data & backup'}).click()
+  await page.getByRole('button',{name:'Profile'}).click()
+  await page.getByRole('menuitem', {name: 'Manage data'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'weeks.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks}))})
   await page.getByRole('button', {name: 'Replace all weeks'}).click()
@@ -36,7 +37,7 @@ test('completed weeks open Summary and keep an explicit Board choice across week
   await link('Previous week').click()
   await expect(page).toHaveURL(weekUrl+'&view=board')
   await expect(link('Board')).toHaveAttribute('aria-current','page')
-  await page.getByText('Browse weeks').click()
+  await page.getByRole('button', {name: 'Browse weeks'}).click()
   await page.getByRole('combobox', {name: 'Jump to a saved week'}).click()
   await page.locator(`[role="option"][data-week="${weeks[2].start}"]`).click()
   await expect(page).toHaveURL(origin+'/?week='+weeks[2].start+'&view=board')

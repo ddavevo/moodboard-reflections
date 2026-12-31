@@ -12,7 +12,8 @@ test('binder flushes direct jumps, shares answers and restores collective writin
   week.savedScreen = 'annotate:1'
   await page.goto(origin+'/?week='+week.start)
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
-  await click('Data & backup')
+  await click('Profile')
+  await page.getByRole('menuitem', {name: 'Manage data'}).click()
   await page.locator('input[type=file]').setInputFiles({name:'week.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({version:2,weeks:[week]}))})
   await page.getByRole('button', {name: 'Replace all weeks'}).click()
