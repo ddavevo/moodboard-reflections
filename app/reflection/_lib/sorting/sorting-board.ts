@@ -141,7 +141,7 @@ export class SortingBoard {
     this.changed()
   }
   organizeSelection() {
-    if (this.mode || this.selected.length < 2) return
+    if (this.mode || this.selected.length < 2) return false
     const { positions } = this.state
     const order = [...this.selected].sort((a, b) =>
       positions[a].y - positions[b].y || positions[a].x - positions[b].x)
@@ -155,10 +155,11 @@ export class SortingBoard {
     const next = order.map((i, j) => ({
       i, x: left + j % columns * 180, y: top + Math.floor(j / columns) * 222
     }))
-    if (next.every(({ i, x, y }) => positions[i].x === x && positions[i].y === y)) return
+    if (next.every(({ i, x, y }) => positions[i].x === x && positions[i].y === y)) return false
     this.change(() => {
       for (const { i, x, y } of next) positions[i] = { x, y }
     }, false)
+    return true
   }
   organizeAllPins(board: HTMLElement) {
     const { gridPinIndexes, positions } = this.state

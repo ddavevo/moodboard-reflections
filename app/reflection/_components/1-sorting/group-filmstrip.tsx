@@ -8,13 +8,13 @@
  * - board: SortPins supplies the model with the current groups and pin list.
  *
  * Manages:
- * - editingGroupUid identifies the inline field. previousActiveRef restores the tray after a double-click.
+ * - editingGroupUid identifies the inline field. previousViewRef restores the tray, selection and filter after a double-click.
  * - input and rail reference the name field and filmstrip. Each group owns its menu.
  * - renameRef directs focus to the name field after the action menu closes.
  * - carry remembers a dragged group or a pin and its original group.
  *
  * Sends out:
- * - Sends names, membership edits and drop positions to the board model.
+ * - Sends Canvas organization requests, names, membership edits and drop positions to the board model.
  *
  * Used by:
  * - SortPins. GroupChip and FilmstripPin also render individual samples in ApplicationExamples.
@@ -34,7 +34,7 @@ import { Identity, PinImage, SourceLink } from './pin'
 
 export function GroupFilmstrip({board}:{board:SortingBoard}){
   const [editingGroupUid,setEditingGroupUid]=useState<string | null>(null)
-  const previousActiveRef=useRef(-1)
+  const previousViewRef=useRef({active: board.state.active, selected: board.selected, filter: board.filter})
   const renameRef = useRef(false)
   const input=useRef<HTMLInputElement>(null)
   const rail=useRef<HTMLElement>(null)
@@ -82,6 +82,10 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
       before=active.members[active.members.indexOf(before)+1]
     board.movePin(to,pin,before)
   }
+  function selectGroupPins(k:number){
+    board.selected=board.groups[k].members.slice()
+    board.filter=0
+  }
   function activate(k:number){
     board.state.active=j===k?-1:k
     board.changed()
@@ -128,7 +132,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
                 if(e.key==='Escape'||e.key==='Enter') e.currentTarget.blur()
               }}/>
           </div>
-          <div><Button onClick={()=>{board.selected=active.members.slice();board.filter=0;board.changed()}}>Select pins</Button></div>
+          <div><Button onClick={()=>{selectGroupPins(j);board.changed()}}>Select pins</Button></div>
         </div>
         <div data-slot="group-pins" className="lane" data-j={j}>
           {active.members.map(i => <FilmstripPin key={i} board={board} i={i} j={j} />)}
@@ -163,10 +167,14 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
             </div>
           ) : <GroupChip board={board} k={k} onClick={e => {
             if(e.detail!==2){
-              previousActiveRef.current=j
+              previousViewRef.current={active:j,selected:board.selected,filter:board.filter}
+              selectGroupPins(k)
               return activate(k)
             }
-            board.state.active=previousActiveRef.current
+            const previous=previousViewRef.current
+            board.state.active=previous.active
+            board.selected=previous.selected
+            board.filter=previous.filter
             board.changed()
             setEditingGroupUid(g.uid)
           }} />}
@@ -186,6 +194,15 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
                 input.current?.select()
               }}>
               <DropdownMenuGroup>
+                {!board.mode && g.members.length >= 2 && (
+                  <DropdownMenuItem onSelect={() => {
+                    selectGroupPins(k)
+                    // Already organized groups still need to show the new selection.
+                    if (!board.organizeSelection()) board.changed()
+                  }}>
+                    Organize group
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onSelect={()=>{
                   if(j!==k) activate(k)
                   renameRef.current = true
