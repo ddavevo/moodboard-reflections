@@ -58,7 +58,7 @@ test.describe('phone sorting',()=>{
     await page.getByRole('button',{name:'Grid',exact:true}).tap()
     await pin.tap()
     await expect(pin).toHaveAttribute('data-selected','true')
-    await page.getByRole('button',{name:'Group selection',exact:true}).tap()
+    await page.getByRole('button',{name:'Create new group',exact:true}).tap()
     for(const mode of ['Grid','Canvas']){
       await page.getByRole('button',{name:mode,exact:true}).tap()
       await pin.locator('.membership').tap()

@@ -37,7 +37,7 @@ test('a saved reflection survives a browser restart and backup restore', async (
     const next = page.getByRole('button',{name:'Continue',exact:true})
     await expect(next).toBeVisible()
     await expect(next).toBeDisabled()
-    await click('Group selection')
+    await click('Create new group')
     await expect(next).toBeEnabled()
     await page.getByLabel('Group name').fill('Color')
     await page.getByLabel('Group name').press('Enter')

@@ -94,7 +94,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      await undo.click()
      await pin.click()
    }
-   await btn(actions,'Group selection').click()
+   await btn(actions,'Create new group').click()
    if(!i){
      await undo.click()
      await expect(f.locator('.chip')).toHaveCount(0)

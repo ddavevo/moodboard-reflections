@@ -163,6 +163,7 @@ nav .grow{flex-basis:100%}
 .swatches button[aria-pressed=true]{border-color:var(--color-workspace-active);box-shadow:var(--shadow-workspace-active)}
 .groupPair{display:flex;flex:none;align-items:stretch}
 .groupPair .chip{border-radius:var(--radius-lg) 0 0 var(--radius-lg);border-right:0;box-shadow:none}
+.groupPair .identity > span{max-width:9rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .groupPair .more{border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:0 9px;color:var(--color-group-actions-text)}
 .groupPair:has([aria-pressed=true]){outline:1px solid var(--color-workspace-active);outline-offset:-1px;border-radius:var(--radius-lg)}
 dialog[data-kind="remove"]{width:min(410px,92vw);overflow-wrap:anywhere;color:var(--color-remove-group-text)}

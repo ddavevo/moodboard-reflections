@@ -172,7 +172,7 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
       </TooltipProvider>
       {board && selected > 0 && <div data-slot="board-actions" className="boardActions" role="group" aria-label="Board actions">
         {board.groups.length > 0 && <GroupPicker board={board} />}
-        <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Group selection</Button>
+        <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Create new group</Button>
       </div>}
     </div>
     {board && <>
