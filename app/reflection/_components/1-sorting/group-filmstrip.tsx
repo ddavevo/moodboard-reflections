@@ -5,6 +5,7 @@
  * Lets the user inspect, rename and rearrange groups and their members.
  *
  * Receives:
+ * - onOrganize arranges the selected members using the current board dimensions.
  * - board: SortPins supplies the model with the current groups and pin list.
  *
  * Manages:
@@ -32,7 +33,7 @@ import { label } from '../../_lib/sorting/icons'
 import { Mark } from '../mark'
 import { Identity, PinImage, SourceLink } from './pin'
 
-export function GroupFilmstrip({board}:{board:SortingBoard}){
+export function GroupFilmstrip({board, onOrganize}:{board:SortingBoard, onOrganize:()=>void}){
   const [editingGroupUid,setEditingGroupUid]=useState<string | null>(null)
   const previousViewRef=useRef({active: board.state.active, selected: board.selected, filter: board.filter})
   const renameRef = useRef(false)
@@ -197,8 +198,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
                 {g.members.length >= 2 && (
                   <DropdownMenuItem onSelect={() => {
                     selectGroupPins(k)
-                    // Already organized groups still need to show the new selection.
-                    if (!board.organizeSelection()) board.changed()
+                    onOrganize()
                   }}>
                     Organize group
                   </DropdownMenuItem>

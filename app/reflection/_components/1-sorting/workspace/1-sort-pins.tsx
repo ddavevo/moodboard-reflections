@@ -99,6 +99,10 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
   const filterLabel = filters.find(([, value]) => filter === value)?.[0] ?? 'Filter'
   const selected = board?.selected.length ?? 0
   const zoom = (factor: number) => board?.zoom(factor, canvas.current!)
+  const organizeSelection = () => {
+    // A group action can change the selection even when the layout already fits.
+    if (board && canvas.current && !board.organizeSelection(canvas.current)) board.changed()
+  }
   const style = {
     '--w': Math.round(164 * (board?.state.gridZoom ?? 1)) + 'px'
   } as CSSProperties
@@ -172,13 +176,13 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
       {board && selected > 0 && <div data-slot="board-actions" className="boardActions" role="group" aria-label="Board actions">
         {!board.mode && selected >= 2 && <Button data-slot="organize-selection"
           title="Bring selected pins together in a compact grid"
-          onClick={() => board.organizeSelection()}>Organize selection</Button>}
+          onClick={organizeSelection}>Organize selection</Button>}
         {board.groups.length > 0 && <GroupPicker board={board} />}
         <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Create new group</Button>
       </div>}
     </div>
     {board && <>
-      <GroupFilmstrip board={board} />
+      <GroupFilmstrip board={board} onOrganize={organizeSelection} />
       <footer data-slot="sorting-footer" id="bar">
         <span className="grow">{selected ? selected + ' selected' :
           board.source.filter((_, i) => board.reviewed(i)).length + ' / ' + pins.length + ' reviewed'}</span>

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect,type Page} from '@playwright/test'
 
 const origin = process.env.TEST_ORIGIN ?? 'http://127.0.0.1:3000'
 
@@ -213,6 +213,18 @@ test('Canvas raises the pressed pin and preserves previous layers',async({page})
   expect(await third.evaluate(el=>Number(getComputedStyle(el).zIndex))).toBeGreaterThan(Number(layer))
 })
 
+async function expectCenteredPair(page: Page) {
+  const board = (await page.locator('#board').boundingBox())!
+  const pin = (i: number) => page.locator('#board [data-pin="' + i + '"]').boundingBox()
+  const first = (await pin(0))!, middle = (await pin(1))!, last = (await pin(2))!
+  expect(Math.abs((first.x + last.x + last.width) / 2 - board.x - board.width / 2)).toBeLessThan(1)
+  expect(Math.abs(first.y + first.height / 2 - board.y - board.height / 2)).toBeLessThan(1)
+  expect(first.width).not.toBe(160)
+  expect(first.height).toBeLessThan(board.height)
+  expect(last.x - first.x).toBeCloseTo(first.width * 180 / 160, 1)
+  expect(middle.x - first.x).toBeCloseTo((last.x - first.x) / 2, 1)
+}
+
 test('Organize selection moves only selected Canvas pins in one undo step', async ({ page }) => {
   await page.setViewportSize({ width: 1131, height: 699 })
   await page.goto(origin + '/reflection/simulate')
@@ -223,15 +235,13 @@ test('Organize selection moves only selected Canvas pins in one undo step', asyn
   await expect(organize).toBeHidden()
   await pin(0).click()
   await organize.click()
-  await expect(pin(0)).toHaveCSS('left', '122px')
-  await expect(pin(2)).toHaveCSS('left', '302px')
-  await expect(pin(1)).toHaveCSS('left', '212px')
+  await expectCenteredPair(page)
   await expect(page.locator('#board [data-selected="true"]')).toHaveCount(2)
   await organize.click()
   await button('Undo').click()
   await expect(pin(0)).toHaveCSS('left', '32px')
   await button('Redo').click()
-  await expect(pin(0)).toHaveCSS('left', '122px')
+  await expectCenteredPair(page)
   await button('Organize all pins').click()
   await expect(pin(0)).toHaveCSS('left', '20px')
 })
@@ -260,9 +270,7 @@ test('Organize group arranges only filmstrip members on Canvas', async ({ page }
   await organize.click()
   await expect(selected).toHaveCount(2)
   await expect(pin(1)).toHaveAttribute('data-selected', 'false')
-  await expect(pin(0)).toHaveCSS('left', '122px')
-  await expect(pin(1)).toHaveCSS('left', '212px')
-  await expect(pin(2)).toHaveCSS('left', '302px')
+  await expectCenteredPair(page)
   await expect(page.locator('.chip .total')).toHaveText('2')
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(pin(0)).toHaveCSS('left', '32px')
@@ -271,7 +279,7 @@ test('Organize group arranges only filmstrip members on Canvas', async ({ page }
   await expect(selected).toHaveCount(2)
 })
 
-test('Organize group keeps Grid order within the group and selects its members', async ({ page }) => {
+test('Organize group moves selected members to the beginning in Grid order', async ({ page }) => {
   await page.setViewportSize({ width: 1131, height: 699 })
   await page.goto(origin + '/reflection/simulate')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -279,13 +287,13 @@ test('Organize group keeps Grid order within the group and selects its members',
   const pins = page.locator('#board [data-pin]')
   const order = () => pins.evaluateAll(items => items.map(item => item.getAttribute('data-pin')))
   await pins.nth(2).click()
-  await pins.first().click()
+  await pins.nth(1).click()
   await button('Create new group').click()
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.keyboard.press('Escape')
     await page.locator('[data-slot="group-actions-trigger"]').click()
     await page.getByRole('menuitem', { name: 'Organize group' }).click()
-    await expect.poll(order).toEqual(['0', '2', '1'])
+    await expect.poll(order).toEqual(['1', '2', '0'])
     await expect(pins.nth(0)).toHaveAttribute('data-selected', 'true')
     await expect(pins.nth(1)).toHaveAttribute('data-selected', 'true')
     await expect(pins.nth(2)).toHaveAttribute('data-selected', 'false')
@@ -293,7 +301,7 @@ test('Organize group keeps Grid order within the group and selects its members',
   await button('Undo').click()
   await expect.poll(order).toEqual(['0', '1', '2'])
   await button('Redo').click()
-  await expect.poll(order).toEqual(['0', '2', '1'])
+  await expect.poll(order).toEqual(['1', '2', '0'])
   await button('Canvas').click()
   await expect(pins.nth(2)).toHaveCSS('left', '392px')
 })

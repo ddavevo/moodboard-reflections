@@ -140,14 +140,15 @@ export class SortingBoard {
     this.dialog = null
     this.changed()
   }
-  organizeSelection() {
+  organizeSelection(board: HTMLElement) {
     if (this.selected.length < 2) return false
     if (this.mode) {
-      // Keep the first member in place and gather the rest in current Grid order.
+      // Reveal the group even when its members are already first.
+      if (this.state.scroll) this.state = { ...this.state, scroll: 0 }
       const order = this.state.gridPinIndexes
       const selected = new Set(this.selected)
       const moving = order.filter(i => selected.has(i))
-      return this.reorderGrid(order, moving, order.indexOf(moving[0]))
+      return this.reorderGrid(order, moving, 0)
     }
     const { positions } = this.state
     const order = [...this.selected].sort((a, b) =>
@@ -162,8 +163,18 @@ export class SortingBoard {
     const next = order.map((i, j) => ({
       i, x: left + j % columns * 180, y: top + Math.floor(j / columns) * 222
     }))
-    if (next.every(({ i, x, y }) => positions[i].x === x && positions[i].y === y)) return false
+    // Fit only the organized cards, with room for the floating controls on both edges.
+    const width = (columns - 1) * 180 + 160
+    const height = (rows - 1) * 222 + 200
+    const w = board.clientWidth, h = board.clientHeight
+    const inset = Math.min(historyInset, h / 4)
+    const z = Math.max(.01, Math.min(4, (w - 40) / width, (h - 2 * inset) / height))
+    const x = w / 2 - (left + width / 2) * z
+    const y = h / 2 - (top + height / 2) * z
+    if (this.state.x === x && this.state.y === y && this.state.z === z &&
+        next.every(({ i, x, y }) => positions[i].x === x && positions[i].y === y)) return false
     this.change(() => {
+      Object.assign(this.state, { x, y, z })
       for (const { i, x, y } of next) positions[i] = { x, y }
     }, false)
     return true
