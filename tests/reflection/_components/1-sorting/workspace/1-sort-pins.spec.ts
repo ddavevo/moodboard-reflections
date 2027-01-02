@@ -177,7 +177,7 @@ test('double-click names groups and dragging reorders them without changing the 
   await expect(chips.last()).toHaveAttribute('aria-pressed','true')
 })
 
-test('Canvas raises only the dragged pin and preserves previous layers',async({page})=>{
+test('Canvas raises the pressed pin and preserves previous layers',async({page})=>{
   await page.goto(origin+'/reflection/simulate')
   const pins=page.locator('#board [data-pin]')
   const first=pins.first()
@@ -193,16 +193,19 @@ test('Canvas raises only the dragged pin and preserves previous layers',async({p
   expect(await topPin()).toBe(await first.getAttribute('data-pin'))
   await page.mouse.up()
   expect(await topPin()).toBe(await first.getAttribute('data-pin'))
-  await page.mouse.click(b.x+b.width*0.75,y)
-  expect(await topPin()).toBe(await first.getAttribute('data-pin'))
-  const layer=await first.evaluate(el=>getComputedStyle(el).zIndex)
+  await page.mouse.move(b.x+b.width*0.75,y)
+  await page.mouse.down()
+  expect(await topPin()).toBe(await second.getAttribute('data-pin'))
+  await page.mouse.up()
+  expect(await topPin()).toBe(await second.getAttribute('data-pin'))
+  const layer=await second.evaluate(el=>getComputedStyle(el).zIndex)
   const third=pins.nth(2)
   const c=(await third.boundingBox())!
   await page.mouse.move(c.x+20,c.y+20)
   await page.mouse.down()
   await page.mouse.move(c.x+35,c.y+20,{steps:3})
-  await expect(first).toHaveCSS('z-index',layer)
+  await expect(second).toHaveCSS('z-index',layer)
   await page.mouse.up()
-  expect(await topPin()).toBe(await first.getAttribute('data-pin'))
+  expect(await topPin()).toBe(await second.getAttribute('data-pin'))
   expect(await third.evaluate(el=>Number(getComputedStyle(el).zIndex))).toBeGreaterThan(Number(layer))
 })

@@ -7,7 +7,7 @@
  * - root: Workspace element. board: Canvas element. model: Live SortingBoard instance.
  *
  * Manages:
- * - topLayer increases once per canvas pin drag, preserving every other pin’s layer.
+ * - topLayer increases once per canvas pin press, preserving every other pin’s layer.
  * - outsideStart tracks clicks that clear selection even with the filmstrip closed.
  * - fingers tracks active pointers. drag records the current move, grid insertion slot or selection rectangle.
  *
@@ -137,8 +137,10 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     drag={id:e.pointerId,pan,pin,pins,start:point(e),origin:{x,y},initial:model.selected,
       scroll:board.scrollTop,extend:e.shiftKey,moved:false,moving:[],bounds:[]}
     if(pan) board.setAttribute('data-panning', '')
-    else if(pin) drag.moving=model.selected.includes(index(pin))?pins.filter(el=>model.selected.includes(index(el))):[pin]
-    else{
+    else if(pin){
+      if(!model.mode) pin.style.setProperty('--pin-layer',String(++topLayer))
+      drag.moving=model.selected.includes(index(pin))?pins.filter(el=>model.selected.includes(index(el))):[pin]
+    }else{
       drag.box=document.createElement('div')
       drag.box.dataset.slot = 'selection-marquee'
       board.append(drag.box)
@@ -169,7 +171,6 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     const {start,origin,pin,moving,box}=drag
     const dx=e.clientX-start.x,dy=e.clientY-start.y
     if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:4)) return
-    if(!drag.moved && pin && !drag.pan && !model.mode) pin.style.setProperty('--pin-layer',String(++topLayer))
     drag.moved=true
     outsideStart=undefined
     if(drag.pan) return panTo(origin.x+dx,origin.y+dy)
