@@ -128,36 +128,41 @@ export default function Reflection(
     </span>
 
   if (currentScreen === 'sort') return (
-    <PageLayout data-slot="sorting-page" className="reflection h-dvh" contentClassName="mt-0 min-h-0"
-      headerClassName="flex flex-wrap items-center justify-between gap-4 border-b border-divider bg-background py-6 pl-10 pr-8 text-sm font-medium text-zinc-950 max-sm:px-4 max-sm:py-3
-        [&_nav_a]:size-6 [&_nav_button:disabled]:size-6"
-      header={
-        <>
-          <WeekNavigation weekStart={weekStart} weekLabel={formatWeekLabel(weekStart)} weeks={weeks ?? []} query=""
-            onCalendarOpenChange={setCalendarOpen}
-            onClick={event => {
-              if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-              const link = event.target instanceof Element && event.target.closest('a')
-              if (!link) return
-              event.preventDefault()
-              void leave(link.href)
-            }} />
-          <div className="flex items-center gap-4">
-            {status.startsWith('Save failed') ? feedback :
-              <span role="status" className="flex h-10 items-center gap-2 px-4 text-zinc-500 max-sm:px-0">
-                {status === 'Saving…'
-                  ? <><Rotate3D size={16} aria-hidden />Saving…</>
-                  : <><BookCheck size={16} aria-hidden />Saved</>}
-              </span>}
-            <Button data-slot="reflection-exit" variant="secondary" onClick={exit}
-              className="h-10 rounded-lg border-zinc-200 px-4 py-2 hover:bg-zinc-100">Exit</Button>
+    <SortPins key={weekStart + ':' + pins.map(pinRecord => pinRecord.id).join(',')} pins={pins}
+      groups={currentWeek.pinGroups ?? []} layout={currentWeek.layout} hidden={false}
+      onBack={exit} flushRef={flushRef} onSaveProgress={saveBoard} onContinue={(groups, layout) => saveBoard(groups, layout, true)}
+      renderLayout={(controls, workspace) => {
+        const header = <>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-divider bg-background py-6 pl-10 pr-8 text-sm font-medium text-zinc-950 max-sm:px-4 max-sm:py-3
+            [&_nav_a]:size-6 [&_nav_button:disabled]:size-6">
+            <WeekNavigation weekStart={weekStart} weekLabel={formatWeekLabel(weekStart)} weeks={weeks ?? []} query=""
+              onCalendarOpenChange={setCalendarOpen}
+              onClick={event => {
+                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                const link = event.target instanceof Element && event.target.closest('a')
+                if (!link) return
+                event.preventDefault()
+                void leave(link.href)
+              }} />
+            <div className="flex items-center gap-4">
+              {status.startsWith('Save failed') ? feedback :
+                <span role="status" className="flex h-10 items-center gap-2 px-4 text-zinc-500 max-sm:px-0">
+                  {status === 'Saving…'
+                    ? <><Rotate3D size={16} aria-hidden />Saving…</>
+                    : <><BookCheck size={16} aria-hidden />Saved</>}
+                </span>}
+              <Button data-slot="reflection-exit" variant="secondary" onClick={exit}
+                className="h-10 rounded-lg border-zinc-200 px-4 py-2 hover:bg-zinc-100">Exit</Button>
+            </div>
           </div>
+          {controls}
         </>
-      }>
-      <SortPins key={weekStart + ':' + pins.map(pinRecord => pinRecord.id).join(',')} pins={pins}
-        groups={currentWeek.pinGroups ?? []} layout={currentWeek.layout} hidden={false}
-        onBack={exit} flushRef={flushRef} onSaveProgress={saveBoard} onContinue={(groups, layout) => saveBoard(groups, layout, true)} />
-    </PageLayout>
+        return (
+          <PageLayout data-slot="sorting-page" className="reflection h-dvh" contentClassName="mt-0 min-h-0" header={header}>
+            {workspace}
+          </PageLayout>
+        )
+      }} />
   );
 
   const destination = reflectionState.destinations.find(item => item.key === currentScreen)

@@ -14,15 +14,6 @@ button:disabled{opacity:.45;cursor:default}
 h1,h2{font:normal var(--text-workspace-title) var(--font-heading);letter-spacing:-1px;margin:0 0 6px}
 p{font-size:var(--text-body);color:var(--color-workspace-muted);line-height:1.45}
 .grow{flex:1}
-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 32px 12px 24px;border-bottom:1px solid var(--color-divider);background:var(--color-background);color:#09090b;font:500 14px/20px var(--font-body);white-space:nowrap}
-nav img{width:24px;height:16px;object-fit:cover}
-nav button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:transparent;border-radius:999px}
-nav button[data-slot="sorting-continue"]{background:#18181b;color:#fafafa;border-radius:8px}
-@media(max-width:480px){
-  nav{padding-inline:8px}
-  nav button,nav li{padding-inline:8px}
-  nav img{display:none}
-}
 .boardFrame{position:relative;flex:1;min-height:130px}
 #board{position:absolute;inset:0;overflow:auto;background:var(--color-grid)}
 #board[data-view="grid"]{padding-block:74px;cursor:crosshair;user-select:none}
@@ -199,3 +190,15 @@ dialog[data-kind="remove"]{width:min(410px,92vw);overflow-wrap:anywhere;color:va
 
 /* Leave room for the development toolbar beside the review controls. */
 body:has([data-agentation-portal]) #visual-sorting #bar {padding-right:84px}
+
+:is(#visual-sorting, [data-slot="sorting-page"] > header) {
+nav[data-slot="sorting-controls"]{display:flex;user-select:none;align-items:center;justify-content:space-between;padding:12px 32px 12px 24px;border-bottom:1px solid var(--color-divider);background:var(--color-background);color:#09090b;font:500 14px/20px var(--font-body);white-space:nowrap}
+nav[data-slot="sorting-controls"] img{width:24px;height:16px;object-fit:cover}
+nav[data-slot="sorting-controls"] button{font:inherit;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:transparent;border-radius:999px}
+nav[data-slot="sorting-controls"] button[data-slot="sorting-continue"]{background:#18181b;color:#fafafa;border-radius:8px}
+@media(max-width:480px){
+  nav[data-slot="sorting-controls"]{padding-inline:8px}
+  nav[data-slot="sorting-controls"] button,nav[data-slot="sorting-controls"] li{padding-inline:8px}
+  nav[data-slot="sorting-controls"] img{display:none}
+}
+}

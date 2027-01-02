@@ -6,6 +6,7 @@
  * Receives:
  * - pins: Active items. groups: Their saved memberships and choices.
  * - layout: Optional positions and view settings. hidden: Whether to hide the workspace.
+ * - renderLayout: Lets Reflection place the controls in the page header. Practice keeps them inline.
  * - onBack: Return to the weekly board.
  * - onSaveProgress: Optional progress callback. onContinue: Callback for continuing to the next step.
  * - flushRef: Optional parent ref that lets Exit trigger a delayed save.
@@ -43,13 +44,14 @@ type Pins = ReturnType<typeof getReflectionState>['pins']
 
 type Props = {
   pins: Pins, groups: Group[], layout?: Layout, hidden: boolean,
+  renderLayout?: (controls: React.ReactElement, workspace: React.ReactElement) => React.ReactNode
   onBack: () => void,
   onContinue: (groups: Group[], layout: Layout) => void,
   flushRef?: React.RefObject<(() => void) | null>
   onSaveProgress?: (groups: Group[], layout: Layout) => void
 }
 
-export function SortPins({ pins, groups, layout, onBack, onContinue, onSaveProgress, hidden, flushRef }: Props) {
+export function SortPins({ pins, groups, layout, renderLayout, onBack, onContinue, onSaveProgress, hidden, flushRef }: Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(() => ({ pins, groups, layout }))
   const root = useRef<HTMLElement>(null)
@@ -108,7 +110,7 @@ export function SortPins({ pins, groups, layout, onBack, onContinue, onSaveProgr
   const style = {
     '--w': Math.round(164 * (board?.state.gridZoom ?? 1)) + 'px'
   } as CSSProperties
-  return <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
+  const controls = (
     <nav data-slot="sorting-controls" aria-label="Sorting controls">
       <Button variant="ghost" className="rounded-full" onClick={onBack}>
         <ChevronLeft size={16} aria-hidden="true" />Back
@@ -126,6 +128,9 @@ export function SortPins({ pins, groups, layout, onBack, onContinue, onSaveProgr
         Continue<ChevronRight size={16} aria-hidden="true" />
       </Button>
     </nav>
+  )
+  const workspace = <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
+    {!renderLayout && controls}
     <div data-slot="board-frame" className="boardFrame">
       <div data-slot="sorting-board" id="board" ref={canvas} style={style}
         data-view={board?.mode ? 'grid' : 'canvas'} data-group-open={!!board?.active}
@@ -217,4 +222,5 @@ export function SortPins({ pins, groups, layout, onBack, onContinue, onSaveProgr
       <Notification variant="toast">{board.toast}</Notification>
     </>}
   </section>
+  return renderLayout ? renderLayout(controls, workspace) : workspace
 }
