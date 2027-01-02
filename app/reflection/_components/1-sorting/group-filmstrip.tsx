@@ -14,7 +14,7 @@
  * - carry remembers a dragged group or a pin and its original group.
  *
  * Sends out:
- * - Sends Canvas organization requests, names, membership edits and drop positions to the board model.
+ * - Sends Canvas and Grid organization requests, names, membership edits and drop positions to the board model.
  *
  * Used by:
  * - SortPins. GroupChip and FilmstripPin also render individual samples in ApplicationExamples.
@@ -194,7 +194,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
                 input.current?.select()
               }}>
               <DropdownMenuGroup>
-                {!board.mode && g.members.length >= 2 && (
+                {g.members.length >= 2 && (
                   <DropdownMenuItem onSelect={() => {
                     selectGroupPins(k)
                     // Already organized groups still need to show the new selection.

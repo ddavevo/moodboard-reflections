@@ -141,7 +141,14 @@ export class SortingBoard {
     this.changed()
   }
   organizeSelection() {
-    if (this.mode || this.selected.length < 2) return false
+    if (this.selected.length < 2) return false
+    if (this.mode) {
+      // Keep the first member in place and gather the rest in current Grid order.
+      const order = this.state.gridPinIndexes
+      const selected = new Set(this.selected)
+      const moving = order.filter(i => selected.has(i))
+      return this.reorderGrid(order, moving, order.indexOf(moving[0]))
+    }
     const { positions } = this.state
     const order = [...this.selected].sort((a, b) =>
       positions[a].y - positions[b].y || positions[a].x - positions[b].x)
@@ -200,13 +207,14 @@ export class SortingBoard {
     const selected = new Set(moving)
     const keep = (i: number) => !selected.has(i)
     const next = [...visible.slice(0, slot).filter(keep), ...moving, ...visible.slice(slot).filter(keep)]
-    if (next.every((i, j) => i === visible[j])) return
+    if (next.every((i, j) => i === visible[j])) return false
     // Keep filtered-out pins in their original slots.
     const shown = new Set(visible)
     this.change(() => {
       let j = 0
       this.state.gridPinIndexes = this.state.gridPinIndexes.map(i => shown.has(i) ? next[j++] : i)
     }, false)
+    return true
   }
   restore(direction: 'undo' | 'redo') {
     const saved = this.history.restore(this.state, direction)
