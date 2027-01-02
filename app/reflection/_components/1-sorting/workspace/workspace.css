@@ -1,3 +1,5 @@
+#visual-sorting{-webkit-user-select:none;user-select:none}
+#visual-sorting :is(input,textarea,[contenteditable="true"]){-webkit-user-select:text;user-select:text}
 #visual-sorting[hidden]{display:none}
 :is(#visual-sorting, [data-slot="sorting-sample"]) {
 & img{width:auto;aspect-ratio:auto;background:transparent;object-fit:fill}

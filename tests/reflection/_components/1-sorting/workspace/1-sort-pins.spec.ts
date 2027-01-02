@@ -10,7 +10,13 @@ test('Canvas movement, group actions and undo survive React updates',async({page
   const button=(name:string)=>board.getByRole('button',{name,exact:true})
   const pin=board.locator('[data-pin]').first()
   await expect(pin).toBeVisible()
+  const title=(await board.getByText('What caught your eye?', {exact:true}).boundingBox())!
   const box=(await pin.boundingBox())!
+  await page.mouse.move(title.x+5,title.y+title.height/2)
+  await page.mouse.down()
+  await page.mouse.move(box.x+50,box.y+50,{steps:5})
+  await page.mouse.up()
+  expect(await page.evaluate(()=>window.getSelection()?.isCollapsed)).toBe(true)
   await page.mouse.move(box.x+50,box.y+50)
   await page.mouse.down()
   await page.mouse.move(box.x+85,box.y+75,{steps:4})
