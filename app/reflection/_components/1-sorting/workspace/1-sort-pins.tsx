@@ -122,8 +122,8 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         {board && <Pins board={board} />}
       </div>
       <div data-slot="board-filters" className="boardFilter">
-        <Button data-slot="organize-pins" title="Keep each group together in filmstrip order, with unreviewed pins last"
-          onClick={() => board?.organizePins(canvas.current!)}>Organize pins</Button>
+        <Button data-slot="organize-all-pins" title="Arrange all pins by group and review status"
+          onClick={() => board?.organizeAllPins(canvas.current!)}>Organize all pins</Button>
         <Popover>
           <PopoverTrigger asChild>
             <Button id="filter" data-slot="pin-filter-trigger" data-active={!!filter}
@@ -170,6 +170,9 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         </div>}
       </TooltipProvider>
       {board && selected > 0 && <div data-slot="board-actions" className="boardActions" role="group" aria-label="Board actions">
+        {!board.mode && selected >= 2 && <Button data-slot="organize-selection"
+          title="Bring selected pins together in a compact grid"
+          onClick={() => board.organizeSelection()}>Organize selection</Button>}
         {board.groups.length > 0 && <GroupPicker board={board} />}
         <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Create new group</Button>
       </div>}

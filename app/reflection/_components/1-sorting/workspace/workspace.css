@@ -27,10 +27,11 @@ nav h1{margin:0}
 [data-view="grid"] .pin[data-insert="before"]::before{left:-8px}
 [data-view="grid"] .pin[data-insert="after"]::before{right:-8px}
 .boardHistory{bottom:12px;left:12px}
-.boardActions{bottom:12px;left:50%;transform:translateX(-50%)}
+.boardActions{width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;bottom:12px;left:50%;transform:translateX(-50%)}
 .boardZoom{bottom:12px;right:12px}
 .boardFilter{top:12px;right:12px}
 @media(max-width:640px){.boardActions{bottom:66px}}
+@media(max-width:900px){.boardActions:has([data-slot="organize-selection"]){bottom:66px}}
 #filter svg{width:16px;height:16px}
 #filter[data-active=true]{background:var(--color-workspace-active);color:var(--color-primary-foreground);border-color:transparent}
 #filter{display:flex;align-items:center;gap:var(--spacing-compact)}

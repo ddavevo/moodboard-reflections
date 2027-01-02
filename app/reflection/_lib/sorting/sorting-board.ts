@@ -140,7 +140,27 @@ export class SortingBoard {
     this.dialog = null
     this.changed()
   }
-  organizePins(board: HTMLElement) {
+  organizeSelection() {
+    if (this.mode || this.selected.length < 2) return
+    const { positions } = this.state
+    const order = [...this.selected].sort((a, b) =>
+      positions[a].y - positions[b].y || positions[a].x - positions[b].x)
+    const columns = Math.ceil(Math.sqrt(order.length))
+    const rows = Math.ceil(order.length / columns)
+    // Center the new rows on the old bounds in canvas coordinates.
+    const xs = order.map(i => positions[i].x)
+    const ys = order.map(i => positions[i].y)
+    const left = (Math.min(...xs) + Math.max(...xs) - (columns - 1) * 180) / 2
+    const top = (Math.min(...ys) + Math.max(...ys) - (rows - 1) * 222) / 2
+    const next = order.map((i, j) => ({
+      i, x: left + j % columns * 180, y: top + Math.floor(j / columns) * 222
+    }))
+    if (next.every(({ i, x, y }) => positions[i].x === x && positions[i].y === y)) return
+    this.change(() => {
+      for (const { i, x, y } of next) positions[i] = { x, y }
+    }, false)
+  }
+  organizeAllPins(board: HTMLElement) {
     const { gridPinIndexes, positions } = this.state
     // Give each group two consecutive slots, exclusive pins then shared pins.
     const ranks = new Map<number, number>()
