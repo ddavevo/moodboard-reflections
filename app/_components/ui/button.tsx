@@ -2,9 +2,10 @@
  * Button — shared control for the weekly board and reflection screens.
  * Receives a visual variant, size and native button or link props, including refs and events.
  * Icon sizes center a single SVG. data-icon="only" also works on text sizes. The caller supplies aria-label.
- * Header supplies href for native links. Buttons retain native form behavior.
+ * asChild forwards styling and events to one child. Header supplies href for native links. Buttons retain native form behavior.
  * No local state, internal refs or saves. Callers own their actions.
  */
+import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/app/_lib/utils'
@@ -47,14 +48,16 @@ export function Button({
   className,
   variant = 'default',
   size = 'default',
+  asChild = false,
   ...props
-}: ((ComponentProps<'button'> & { href?: never }) | (ComponentProps<'a'> & { href: string })) & VariantProps<typeof buttonVariants>) {
+}: ((ComponentProps<'button'> & { href?: never }) | (ComponentProps<'a'> & { href: string })) & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
   const shared = {
     'data-slot': 'button',
     'data-variant': variant,
     'data-size': size,
     className: cn(buttonVariants({ variant, size }), className),
   }
+  if (asChild) return <Slot.Root {...shared} {...props} />
   if (props.href !== undefined) return <a {...shared} {...props} />
   return <button {...shared} {...props} />
 }

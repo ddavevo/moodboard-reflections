@@ -22,6 +22,10 @@ When changing components, props, state, refs, data structures or save behavior, 
 
 Keep a structured file header in each app TypeScript file. Explain its purpose, inputs or props, local state and refs, outputs or callbacks, save path and callers where applicable. Use the WeeklyTakeaway header as a component example.
 
+## shadcn components
+
+Before adding or updating a shared control, check `npx shadcn@latest view <component>` for the configured style and inspect any inherited variants. For existing files, preview `npx shadcn@latest add <component> --diff`. Verify exports, props, sizes and variants against the registry after merging. Preserve local styling, extensions and caller behavior.
+
 ## Naming
 
 Before making changes, read and follow [Naming conventions](docs/NAMING-CONVENTIONS.md). Update the guide when introducing or changing shared vocabulary. Preserve compatibility with existing saved weeks and backups.

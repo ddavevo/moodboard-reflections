@@ -62,7 +62,7 @@ Search for `week-checkbox` to edit simulation choices, `pin-filter-options` for 
 
 Search for `week-browser` to edit the Browse weeks panel and WeekCalendar for saved shortcuts and month navigation. The grid starts on Sunday and highlights the selected Monday through Sunday. Dates beyond the current week are disabled. Choosing a week preserves the explicit Board or Summary view. The sorting filter and group picker use inline popovers so clicks inside them stay within the workspace.
 
-[ToggleGroup](../app/_components/ui/toggle-group.tsx) styles view choices. The sorting workspace also styles its compact tabs in `workspace.css`. [Notification](../app/_components/ui/notification.tsx) styles weekly results and sorting messages. Closing “Import complete.” hides the banner until reload without changing the URL or pins. The board clears its temporary message after 2.3 seconds.
+[ToggleGroup](../app/_components/ui/toggle-group.tsx) keeps one view pressed when given a label without a type. Explicit single and multiple types delegate selection to Radix. Dialog content includes a close icon by default. Panels with their own close action set `showCloseButton={false}`. The sorting workspace also styles its compact tabs in `workspace.css`. [Notification](../app/_components/ui/notification.tsx) styles weekly results and sorting messages. Closing “Import complete.” hides the banner until reload without changing the URL or pins. The board clears its temporary message after 2.3 seconds.
 
 ## Follow one edit
 

@@ -127,7 +127,7 @@ export function DataBackup() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <DialogContent data-slot="backup-dialog" className="max-w-[440px]"
+      <DialogContent showCloseButton={false} data-slot="backup-dialog" className="max-w-[440px]"
         onCloseAutoFocus={event => {
           event.preventDefault()
           profile.current?.focus()

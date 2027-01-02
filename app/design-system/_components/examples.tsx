@@ -108,7 +108,7 @@ export function Examples() {
       <Example files="dialog.tsx · alert-dialog.tsx">
         <Dialog>
           <DialogTrigger asChild><Button>Open dialog</Button></DialogTrigger>
-          <DialogContent className="grid gap-4">
+          <DialogContent showCloseButton={false} className="grid gap-4">
             <DialogTitle>Weekly notes</DialogTitle>
             <DialogDescription>This sample has no saved data.</DialogDescription>
             <DialogClose asChild><Button>Close</Button></DialogClose>
