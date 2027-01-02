@@ -32,7 +32,7 @@ import { PinImport } from './_components/weekly-board/pin-import'
 import { WeeklyBoard } from './_components/weekly-board/weekly-board'
 import { SimulationBoard } from './reflection/simulate/_components/summary'
 import { startReflection } from './reflection/_lib/actions'
-import { monday, shift } from './_lib/week'
+import { monday, formatWeekLabel } from './_lib/week'
 
 async function check(weekStart: string) {
   return missingPinCount(weekStart, await arenaPins(weekStart))
@@ -48,12 +48,6 @@ async function save(weekStart: string) {
   window.location.assign('/?week=' + weekStart + '&result=saved')
 }
 
-function label(weekStart: string) {
-  const format = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
-  const end = new Date(shift(weekStart, 6))
-  return `${format.format(new Date(weekStart))} - ${format.format(end)}, ${end.getUTCFullYear()}`
-}
-
 export default function Home({ searchParams }: { searchParams: Promise<{ week?: string, result?: string, view?: string, simulation?: string }> }) {
   const { week, result, view, simulation } = use(searchParams)
   const weekStart = monday(week)
@@ -62,8 +56,8 @@ export default function Home({ searchParams }: { searchParams: Promise<{ week?: 
   if (!data) return <p className="p-8"> Loading board… </p>
 
   const currentWeek = data.find(weekRecord => weekRecord.start === weekStart) ?? emptyWeek(weekStart)
-  const weeks = data.filter(weekRecord => weekRecord.pins.some(pinRecord => pinRecord.active)).map(weekRecord => weekRecord.start).map(date => ({ start: date, label: label(date) }))
-  const props = { weekStart, weekLabel: label(weekStart), weeks, result, view }
+  const weeks = data.filter(weekRecord => weekRecord.pins.some(pinRecord => pinRecord.active)).map(weekRecord => weekRecord.start).map(date => ({ start: date, label: formatWeekLabel(date) }))
+  const props = { weekStart, weekLabel: formatWeekLabel(weekStart), weeks, result, view }
 
   if (process.env.NODE_ENV === 'development' && simulation === 'true') {
     return <SimulationBoard {...props} />

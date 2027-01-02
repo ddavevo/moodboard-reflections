@@ -7,6 +7,7 @@
  * - searchParams: Next.js supplies week, review and simulation from the URL.
  *
  * Manages:
+ * - weeks supplies saved dates to the sorting calendar.
  * - currentWeek follows the selected week. getReflectionState(currentWeek) computes screen and progress.
  * - status reports writes. flushRef starts a delayed save, pending tracks the latest write.
  * - retry holds the operation to repeat after a failure.
@@ -24,6 +25,8 @@
  */
 'use client'
 
+import { BookCheck, Rotate3D } from 'lucide-react'
+import { WeekNavigation } from '../_components/weekly-board/header'
 import { PageLayout } from '@/app/_components/page-layout'
 import { Button } from '@/app/_components/ui/button'
 import { use, useRef, useState } from 'react'
@@ -37,7 +40,7 @@ import { SortPins } from './_components/1-sorting/workspace/1-sort-pins'
 import { PrioritizeGroups } from './_components/2-3-prioritizing/2-prioritize-groups'
 import type { Group, Layout } from '../_lib/history'
 import { getReflectionState, updateWeek, db, emptyWeek } from '../_lib/store'
-import { monday, shift } from '../_lib/week'
+import { formatWeekLabel, monday, shift } from '../_lib/week'
 import { steps } from './_lib/steps'
 import { togglePriority, navigateReflection } from './_lib/actions'
 
@@ -54,6 +57,14 @@ export default function Reflection(
 
   const weekStart = monday(week)
   const currentWeek = useLiveQuery(async () => await db.weeks.get(weekStart) ?? emptyWeek(weekStart), [weekStart])
+
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const weeks = useLiveQuery(async () => {
+    if (!calendarOpen) return []
+    const records = await db.weeks.orderBy('start').reverse().toArray()
+    return records.filter(record => record.pins.some(pin => pin.active))
+      .map(({ start }) => ({ start, label: formatWeekLabel(start) }))
+  }, [calendarOpen])
 
   if (!currentWeek || currentWeek.start !== weekStart) return null
 
@@ -96,11 +107,14 @@ export default function Reflection(
     }))
   }
   // Ask Sort to start any delayed save before waiting for the write to finish.
-  async function exit() {
+  function exit() {
+    return leave(boardUrl)
+  }
+  async function leave(url: string) {
     flushRef.current?.()
     try {
       await pending.current
-      window.location.assign(boardUrl)
+      window.location.assign(url)
     } catch {
       // The save status provides a retry without discarding the current board.
     }
@@ -114,20 +128,29 @@ export default function Reflection(
     </span>
 
   if (currentScreen === 'sort') return (
-    <PageLayout data-slot="sorting-page" className="reflection h-dvh" contentClassName="min-h-0"
-      headerClassName="flex border-b border-divider text-header tracking-header items-center justify-between gap-4 px-4 py-3"
+    <PageLayout data-slot="sorting-page" className="reflection h-dvh" contentClassName="mt-0 min-h-0"
+      headerClassName="flex flex-wrap items-center justify-between gap-4 border-b border-divider bg-background py-6 pl-10 pr-8 text-sm font-medium text-zinc-950 max-sm:px-4 max-sm:py-3
+        [&_nav_a]:size-6 [&_nav_button:disabled]:size-6"
       header={
         <>
-          <div>
-            <strong>
-              Moodboard Reflections
-            </strong>
-            <p>{weekLabel}</p>
-          </div>
-
+          <WeekNavigation weekStart={weekStart} weekLabel={formatWeekLabel(weekStart)} weeks={weeks ?? []} query=""
+            onCalendarOpenChange={setCalendarOpen}
+            onClick={event => {
+              if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              const link = event.target instanceof Element && event.target.closest('a')
+              if (!link) return
+              event.preventDefault()
+              void leave(link.href)
+            }} />
           <div className="flex items-center gap-4">
-            {feedback}
-            <Button data-slot="reflection-exit" size="lg" variant="secondary" onClick={exit}> Exit </Button>
+            {status.startsWith('Save failed') ? feedback :
+              <span role="status" className="flex h-10 items-center gap-2 px-4 text-zinc-500 max-sm:px-0">
+                {status === 'Saving…'
+                  ? <><Rotate3D size={16} aria-hidden />Saving…</>
+                  : <><BookCheck size={16} aria-hidden />Saved</>}
+              </span>}
+            <Button data-slot="reflection-exit" variant="secondary" onClick={exit}
+              className="h-10 rounded-lg border-zinc-200 px-4 py-2 hover:bg-zinc-100">Exit</Button>
           </div>
         </>
       }>

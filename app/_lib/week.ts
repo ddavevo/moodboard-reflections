@@ -6,6 +6,7 @@
  * Inputs:
  * - localDay accepts a Date. 
  * - monday takes a date string. 
+ * - formatWeekLabel displays the Monday through Sunday range for board and sorting headers.
  * - shift takes a day and day count.
  *
  * Outputs:
@@ -32,4 +33,10 @@ export function monday(day = '') {
   if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(Date.parse(day)) || shift(day, 0) !== day)
     day = localDay()
   return shift(day, -((new Date(day).getUTCDay() + 6) % 7))
+}
+
+export function formatWeekLabel(weekStart: string) {
+  const format = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  const end = new Date(shift(weekStart, 6))
+  return `${format.format(new Date(weekStart))} - ${format.format(end)}, ${end.getUTCFullYear()}`
 }
