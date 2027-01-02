@@ -163,4 +163,10 @@ test('double-click names groups and dragging reorders them without changing the 
   await expect(chips.last()).toHaveAttribute('aria-pressed','true')
   await page.getByRole('button',{name:'Undo',exact:true}).click()
   await expect(chips).toHaveText([/Renamed/,/Second/])
+  // Release in the empty space past the last group.
+  const row=page.locator('#rail .chips')
+  const bounds=(await row.boundingBox())!
+  await chips.first().dragTo(row,{targetPosition:{x:bounds.width-15,y:bounds.height/2}})
+  await expect(chips).toHaveText([/Second/,/Renamed/],{timeout:1500})
+  await expect(chips.last()).toHaveAttribute('aria-pressed','true')
 })

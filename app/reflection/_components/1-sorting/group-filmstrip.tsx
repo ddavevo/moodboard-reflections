@@ -42,19 +42,38 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
   useLayoutEffect(()=>{
     rail.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
   },[active?.uid])
+  function clearInsertion(){
+    rail.current?.querySelector('[data-insert]')?.removeAttribute('data-insert')
+  }
+  function groupDestination(e:DragEvent<HTMLElement>,from:number){
+    const row=(e.target as Element).closest('.chips')
+    if(!row) return
+    const pairs=Array.from(row.querySelectorAll<HTMLElement>('.groupPair'))
+    // Dropping on a group takes its position. In a gap, account for removing the source first.
+    const index=pairs.findIndex(pair=>e.clientX<=pair.getBoundingClientRect().right)
+    if(index===-1) return pairs.length-1
+    if(index>from && e.clientX<pairs[index].getBoundingClientRect().left) return index-1
+    return index
+  }
   function clear(){
+    clearInsertion()
     carry.current=null
     rail.current?.querySelectorAll('[data-drag-over]').forEach(el=>el.removeAttribute('data-drag-over'))
   }
   function drop(e:DragEvent<HTMLElement>){
     e.preventDefault()
     const target=e.target as HTMLElement
-    const zone=target.closest<HTMLElement>('[data-j]')
-    if(!zone||!carry.current || (carry.current.pin===undefined && !zone.matches('.chip'))) return
+    if(!carry.current) return
     const {pin,from}=carry.current
     clear()
+    if(pin===undefined){
+      const to=groupDestination(e,from)
+      if(to!==undefined) board.moveGroup(from,to)
+      return
+    }
+    const zone=target.closest<HTMLElement>('[data-j]')
+    if(!zone) return
     const to=Number(zone.dataset.j)
-    if(pin===undefined) return board.moveGroup(from,to)
     if(from!==to) return board.add(to,[pin])
     const img=target.closest('.stripPin')?.querySelector('img')
     let before=img ? Number(img.dataset.id) : undefined
@@ -69,7 +88,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
   return (
     <section data-slot="group-filmstrip" id="rail" ref={rail} onDragStart={e=>{
       const img=(e.target as Element).closest<HTMLImageElement>('img[data-id]')
-      const chip=(e.target as Element).closest<HTMLElement>('.chip')
+      const chip=(e.target as Element).closest<HTMLElement>('.chip[data-j]')
       if(chip){
         carry.current={from:Number(chip.dataset.j)}
         e.dataTransfer.setData('text/plain',chip.textContent ?? '')
@@ -80,8 +99,19 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
       carry.current={pin:Number(img.dataset.id),from:Number(img.dataset.src)}
       e.dataTransfer.setData('text/plain',String(carry.current.pin))
     }} onDragEnd={clear} onDragOver={e=>{
+      if(!carry.current) return
+      if(carry.current.pin===undefined){
+        const {from}=carry.current
+        const to=groupDestination(e,from)
+        clearInsertion()
+        if(to===undefined) return
+        e.preventDefault()
+        e.dataTransfer.dropEffect='move'
+        if(to!==from) rail.current?.querySelectorAll('.groupPair')[to]?.setAttribute('data-insert',to<from?'before':'after')
+        return
+      }
       const zone=(e.target as Element).closest('[data-j]')
-      if(zone && carry.current && (carry.current.pin!==undefined || zone.matches('.chip'))){e.preventDefault();zone.setAttribute('data-drag-over', '')}
+      if(zone){e.preventDefault();zone.setAttribute('data-drag-over', '')}
     }} onDragLeave={e=>(e.target as Element).closest('[data-j]')?.removeAttribute('data-drag-over')} onDrop={drop}>
       {active && <div data-slot="active-group" className="tray" key={active.uid}>
         <div data-slot="group-tools" className="tools">
@@ -105,7 +135,9 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
         </div>
         <Button data-slot="collapse-filmstrip" className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}><X data-icon="only" aria-hidden="true" /></Button>
       </div>}
-      {board.groups.length>0 && <div data-slot="group-list" className="chips">
+      {board.groups.length>0 && <div data-slot="group-list" className="chips" onDragLeave={e=>{
+        if(!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) clearInsertion()
+      }}>
         {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
           {editingGroupUid===g.uid ? (
             <div className="chip">

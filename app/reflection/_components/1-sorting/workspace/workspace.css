@@ -162,6 +162,11 @@ nav .grow{flex-basis:100%}
 .swatches button{padding:var(--spacing-control);font-size:21px;line-height:1}
 .swatches button[aria-pressed=true]{border-color:var(--color-workspace-active);box-shadow:var(--shadow-workspace-active)}
 .groupPair{display:flex;flex:none;align-items:stretch}
+.groupPair .chip[draggable=true]{cursor:grab;user-select:none}
+.groupPair[data-insert]{position:relative}
+.groupPair[data-insert]::after{content:"";position:absolute;inset-block:0;width:3px;border-radius:3px;background:var(--color-workspace-active);pointer-events:none}
+.groupPair[data-insert=before]::after{left:-4px}
+.groupPair[data-insert=after]::after{right:-4px}
 .groupPair .chip{border-radius:var(--radius-lg) 0 0 var(--radius-lg);border-right:0;box-shadow:none}
 .groupPair .identity > span{max-width:9rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .groupPair .more{border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:0 9px;color:var(--color-group-actions-text)}
