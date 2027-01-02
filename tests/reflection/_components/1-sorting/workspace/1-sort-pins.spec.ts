@@ -147,11 +147,14 @@ test('filter choices support arrow keys and clearing', async ({page}) => {
 test('double-click names groups and dragging reorders them without changing the active group', async ({page}) => {
   await page.setViewportSize({width:1131,height:699})
   await page.goto(origin+'/reflection/simulate')
+  const hint=page.locator('#rail .chips [data-slot="group-hint"]')
+  await expect(hint).toBeVisible()
   const chips=page.locator('#rail .chip')
   const input=page.locator('#rail .chips input')
   for(const [index,name] of ['First','Second'].entries()){
     await page.locator('#board [data-pin]').nth(index).click()
     await page.keyboard.press('g')
+    await expect(hint).toHaveCount(0)
     await chips.nth(index).dblclick()
     await expect(input).toBeFocused()
     await input.fill(name)

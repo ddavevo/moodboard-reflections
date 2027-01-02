@@ -96,7 +96,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | Name | Meaning |
 | --- | --- |
 | `pins`, `categories` | Active stored pins and the week's category list. |
-| `groups`, `prioritizedGroups` | Groups in saved filmstrip order with their pin objects attached, then only ranked groups in priority order. |
+| `groups`, `prioritizedGroups` | The empty filmstrip hint is never stored. Groups in saved filmstrip order with their pin objects attached, then only ranked groups in priority order. |
 | `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
 | `reflections` | Step 5 cards derived from binder destinations in order, excluding repeated pin visits. Each card has a key, group flag, group context, pins and question/answer pairs. The search query and card expansion are temporary. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |

@@ -123,11 +123,10 @@ Here `board` means the [SortingBoard class instance](../app/reflection/_lib/sort
 
 | Component | Props | Local behavior |
 | --- | --- | --- |
-| [GroupFilmstrip](../app/reflection/_components/1-sorting/group-filmstrip.tsx) | `board` | Each group owns a dropdown for renaming, changing icons and removal. Refs `input` and `rail` point to the name field and filmstrip. `renameRef` requests name selection when the menu closes. `carry` tracks a dragged group or pin and its source group. GroupChip forwards click details. `editingGroupUid` replaces the double-clicked chip with an inline field. |
+| [GroupFilmstrip](../app/reflection/_components/1-sorting/group-filmstrip.tsx) | `board` | The empty row shows a grouping hint. Each group owns a dropdown for renaming, changing icons and removal. Refs `input` and `rail` point to the name field and filmstrip. `renameRef` requests name selection when the menu closes. `carry` tracks a dragged group or pin and its source group. GroupChip forwards click details. `editingGroupUid` replaces the double-clicked chip with an inline field. |
 | [GroupPicker](../app/reflection/_components/1-sorting/group-actions.tsx) | `board` | An inline Popover lists groups and applies the selection to a group. |
 | BoardDialog | `board` | `ref` points to the native dialog. Renders Contents for the model's prompt. |
 | Contents | `board` | Chooses controls based on `board.dialog` and sends decisions back. |
-| Guide | `persistent` (boolean) | Explains whether progress survives reload. |
 | [Pins](../app/reflection/_components/1-sorting/pin.tsx) | `board` | `tip` identifies a pin and badge. `timer` holds a delayed tooltip action. |
 | MembershipTip | `board`, `i`, `badge` (element), `close`, `hold`, `leave` (callbacks) | `ref` positions the tooltip beside the badge. Callbacks dismiss it, keep it open or schedule closing. |
 | PinImage | `board`, `i`, `group?` (numeric drag origin) | `failed` selects a generated fallback image. |

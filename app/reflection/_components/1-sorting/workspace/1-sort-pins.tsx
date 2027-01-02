@@ -114,7 +114,6 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         <ToggleGroupItem data-slot="canvas-view" value="canvas">Canvas</ToggleGroupItem>
         <ToggleGroupItem data-slot="grid-view" value="grid">Grid</ToggleGroupItem>
       </ToggleGroup>
-      <Button data-slot="sorting-guide" onClick={() => board?.show({ kind: 'guide' })}>Guide</Button>
     </nav>
     <div data-slot="board-frame" className="boardFrame">
       <div data-slot="sorting-board" id="board" ref={canvas} style={style}

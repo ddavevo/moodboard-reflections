@@ -1,6 +1,7 @@
 /**
  * Sorting — Group filmstrip
  *
+ * Shows a grouping hint until the first group is created.
  * Lets the user inspect, rename and rearrange groups and their members.
  *
  * Receives:
@@ -135,9 +136,14 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
         </div>
         <Button data-slot="collapse-filmstrip" className="closeStrip" aria-label="Collapse filmstrip" onClick={()=>activate(j)}><X data-icon="only" aria-hidden="true" /></Button>
       </div>}
-      {board.groups.length>0 && <div data-slot="group-list" className="chips" onDragLeave={e=>{
+      <div data-slot="group-list" className="chips" onDragLeave={e=>{
         if(!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) clearInsertion()
       }}>
+        {board.groups.length===0 && (
+          <p data-slot="group-hint" className="py-2 text-sm text-muted-foreground">
+            Select related pins and press G to group them together.
+          </p>
+        )}
         {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
           {editingGroupUid===g.uid ? (
             <div className="chip">
@@ -194,7 +200,7 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
             </DropdownMenuContent>
           </DropdownMenu>
         </div>)}
-      </div>}
+      </div>
     </section>
   )
 }

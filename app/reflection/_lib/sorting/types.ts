@@ -29,7 +29,6 @@ export type BoardState = Point & {
   gridPinIndexes:number[], z:number, gridZoom:number, scroll:number
 }
 export type Dialog =
-  | {kind:'guide'}
   | {kind:'continue', count:number}
   | {kind:'share', pin:number}
   | {kind:'remove', group:number}
