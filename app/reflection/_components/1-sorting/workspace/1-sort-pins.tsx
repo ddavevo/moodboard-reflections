@@ -174,8 +174,8 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         </div>}
       </TooltipProvider>
       {board && selected > 0 && <div data-slot="board-actions" className="boardActions" role="group" aria-label="Board actions">
-        {!board.mode && selected >= 2 && <Button data-slot="organize-selection"
-          title="Bring selected pins together in a compact grid"
+        {selected >= 2 && <Button data-slot="organize-selection"
+          title={board.mode ? 'Move selected pins to the beginning of the grid' : 'Bring selected pins together in a compact grid'}
           onClick={organizeSelection}>Organize selection</Button>}
         {board.groups.length > 0 && <GroupPicker board={board} />}
         <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Create new group</Button>

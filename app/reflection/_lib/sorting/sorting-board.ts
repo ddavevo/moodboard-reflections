@@ -143,9 +143,9 @@ export class SortingBoard {
   organizeSelection(board: HTMLElement) {
     if (this.selected.length < 2) return false
     if (this.mode) {
-      // Reveal the group even when its members are already first.
+      // Reveal the selection even when the pins are already first.
       if (this.state.scroll) this.state = { ...this.state, scroll: 0 }
-      const order = this.state.gridPinIndexes
+      const order = this.state.gridPinIndexes.filter(i => this.matchesFilter(i))
       const selected = new Set(this.selected)
       const moving = order.filter(i => selected.has(i))
       return this.reorderGrid(order, moving, 0)
