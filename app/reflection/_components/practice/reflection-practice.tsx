@@ -137,7 +137,7 @@ export function ReflectionPractice({ boardUrl, weekLabel, pins, categories }: Pr
         </div>
       </>
     }>
-    <SortPins pins={pins} hidden={step !== 0} groups={pinGroups}
+    <SortPins onBack={() => router.push(boardUrl)} pins={pins} hidden={step !== 0} groups={pinGroups}
       onContinue={next => { setPinGroups(next); go('categories') }} />
     {step !== 0 && <>
       <div data-slot="practice-progress" className="mt-6 h-1 bg-step-divider" role="progressbar" aria-label="Reflection progress"

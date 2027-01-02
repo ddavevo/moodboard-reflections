@@ -81,6 +81,7 @@ Reflection supplies the live versions. ReflectionPractice reuses controls with l
 | --- | --- |
 | `pins`, `groups`, `layout?` | Active stored pins, Group array and optional saved Layout |
 | `hidden` | Boolean controlling workspace visibility |
+| `onBack` | Returns to the weekly board through the page’s exit handler or leaves practice. |
 | `onSaveProgress?` | Callback receiving groups and layout for an intermediate save |
 | `onContinue` | Callback receiving groups and layout when continuing |
 | `flushRef?` | Parent ref where SortPins installs the board's save function for Exit |

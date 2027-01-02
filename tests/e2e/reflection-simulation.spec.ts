@@ -57,7 +57,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
  for(let i=0;i<2;i++){
    await pin.click()
    await expect(pin).toHaveAttribute('data-selected','true')
-   await f.getByRole('heading',{name:'What caught your eye?'}).click()
+   await f.locator('[aria-current=step]').click()
    await expect(f.locator('.pin[data-selected="true"]')).toHaveCount(0)
    await pin.click()
    if(i){
@@ -73,7 +73,7 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','false')
      await expect(f.locator('.tray')).toHaveCount(0)
      await f.locator('.chip').click()
-     await pin.click()
+     await expect(pin).toHaveAttribute('data-selected','true')
    }
    const actions=f.getByRole('group',{name:'Board actions'})
    await expect(btn(f,'Continue')).toBeDisabled()
@@ -105,6 +105,8 @@ for (const retry of [false,true]) test('a pin prioritized in two groups has one 
      await expect(f.locator('.tray')).toHaveCount(0)
      await expect(f.locator('.chip')).toHaveAttribute('aria-pressed','false')
      await f.locator('.chip').click()
+     await expect(btn(f,'Continue')).toBeDisabled()
+     await f.locator('[aria-current=step]').click()
      await expect(pin).toHaveCSS('outline-style','none')
    }
  }

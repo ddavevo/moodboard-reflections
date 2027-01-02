@@ -5,8 +5,8 @@
 & img{width:auto;aspect-ratio:auto;background:transparent;object-fit:fill}
 *{box-sizing:border-box}
 &{margin:0;background:var(--color-workspace);color:var(--color-workspace-text);font:var(--text-body) var(--font-body);display:flex;flex-direction:column;flex:1;min-height:0}
-nav,footer,.line{display:flex;align-items:center;gap:var(--spacing-control);flex-wrap:wrap}
-nav,footer{padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3)} 
+footer,.line{display:flex;align-items:center;gap:var(--spacing-control);flex-wrap:wrap}
+footer{padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3)}
 button:where(:not([role=radio])),select,input,textarea{min-width:0;font:inherit;color:inherit;padding:9px 13px;border:1px solid var(--color-workspace-border);background:var(--color-workspace-surface);border-radius:var(--radius-lg);cursor:pointer}
 button:where(:not([role=radio])):hover{background:var(--color-workspace-hover)}
 button:disabled{opacity:.45;cursor:default}
@@ -14,8 +14,15 @@ button:disabled{opacity:.45;cursor:default}
 h1,h2{font:normal var(--text-workspace-title) var(--font-heading);letter-spacing:-1px;margin:0 0 6px}
 p{font-size:var(--text-body);color:var(--color-workspace-muted);line-height:1.45}
 .grow{flex:1}
-nav{padding-block:20px}
-nav h1{margin:0}
+nav{display:flex;align-items:center;justify-content:space-between;padding:12px 32px 12px 24px;border-bottom:1px solid var(--color-divider);background:var(--color-background);color:#09090b;font:500 14px/20px var(--font-body);white-space:nowrap}
+nav img{width:24px;height:16px;object-fit:cover}
+nav button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:transparent;border-radius:999px}
+nav button[data-slot="sorting-continue"]{background:#18181b;color:#fafafa;border-radius:8px}
+@media(max-width:480px){
+  nav{padding-inline:8px}
+  nav button,nav li{padding-inline:8px}
+  nav img{display:none}
+}
 .boardFrame{position:relative;flex:1;min-height:130px}
 #board{position:absolute;inset:0;overflow:auto;background:var(--color-grid)}
 #board[data-view="grid"]{padding-block:74px;cursor:crosshair;user-select:none}
@@ -79,7 +86,7 @@ dialog::backdrop{background:var(--color-workspace-overlay)}
 dialog input,textarea{width:100%;margin:7px 0 16px;cursor:text}
 .thumb{width:82px;display:block}
 dialog .line{margin:10px 0}
- @media(max-width:760px){nav,footer{padding:var(--spacing-compact);gap:5px}
+ @media(max-width:760px){footer{padding:var(--spacing-compact);gap:5px}
 button:where(:not([role=radio])),select{padding:var(--spacing-compact);font-size:var(--text-small)}
 nav .grow{flex-basis:100%}
 #board[data-view="grid"]{gap:var(--spacing-row)}
@@ -190,5 +197,5 @@ dialog[data-kind="remove"]{width:min(410px,92vw);overflow-wrap:anywhere;color:va
 [data-kind="remove"] .danger:hover{background:var(--color-remove-group-hover)}
 }
 
-/* Leave room for the development toolbar beside Continue. */
+/* Leave room for the development toolbar beside the review controls. */
 body:has([data-agentation-portal]) #visual-sorting #bar {padding-right:84px}

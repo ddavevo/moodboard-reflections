@@ -6,6 +6,7 @@
  * Receives:
  * - pins: Active items. groups: Their saved memberships and choices.
  * - layout: Optional positions and view settings. hidden: Whether to hide the workspace.
+ * - onBack: Return to the weekly board.
  * - onSaveProgress: Optional progress callback. onContinue: Callback for continuing to the next step.
  * - flushRef: Optional parent ref that lets Exit trigger a delayed save.
  *
@@ -22,7 +23,7 @@
  * Used by:
  * - Reflection and ReflectionPractice
  */
-import { Group as GroupIcon, LayoutGrid, SquareDashedMousePointer, ListFilter, Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Group as GroupIcon, LayoutGrid, SquareDashedMousePointer, ListFilter, Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
 import { Tooltip, TooltipProvider } from '@/app/_components/ui/tooltip'
 import { RadioGroup, RadioGroupItem } from '@/app/_components/ui/radio-group'
 import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
@@ -42,12 +43,13 @@ type Pins = ReturnType<typeof getReflectionState>['pins']
 
 type Props = {
   pins: Pins, groups: Group[], layout?: Layout, hidden: boolean,
+  onBack: () => void,
   onContinue: (groups: Group[], layout: Layout) => void,
   flushRef?: React.RefObject<(() => void) | null>
   onSaveProgress?: (groups: Group[], layout: Layout) => void
 }
 
-export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hidden, flushRef }: Props) {
+export function SortPins({ pins, groups, layout, onBack, onContinue, onSaveProgress, hidden, flushRef }: Props) {
   // Live queries return new objects after every save. Mount once per week and pin set.
   const [initial] = useState(() => ({ pins, groups, layout }))
   const root = useRef<HTMLElement>(null)
@@ -108,7 +110,21 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
   } as CSSProperties
   return <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
     <nav data-slot="sorting-controls" aria-label="Sorting controls">
-      <h1 data-slot="sorting-title" className="grow">What caught your eye?</h1>
+      <Button variant="ghost" className="rounded-full" onClick={onBack}>
+        <ChevronLeft size={16} aria-hidden="true" />Back
+      </Button>
+      <ol className="flex" aria-label="Reflection progress">
+        <li aria-current="step" className="flex items-center gap-1.5 px-4">
+          <img src="/paper.png" alt="" width="24" height="16" />
+          <span>1 \ Sort</span>
+        </li>
+        {['Narrow', 'Prioritize', 'Reflect', 'Takeaway'].map((step, index) =>
+          <li key={step} className="hidden px-4 opacity-50 min-[850px]:block">{index + 2} \ {step}</li>
+        )}
+      </ol>
+      <Button data-slot="sorting-continue" disabled={!board || selected > 0} onClick={() => board?.advance()}>
+        Continue<ChevronRight size={16} aria-hidden="true" />
+      </Button>
     </nav>
     <div data-slot="board-frame" className="boardFrame">
       <div data-slot="sorting-board" id="board" ref={canvas} style={style}
@@ -196,7 +212,6 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         <span className="grow">{selected ? selected + ' selected' :
           board.source.filter((_, i) => board.reviewed(i)).length + ' / ' + pins.length + ' reviewed'}</span>
         {filter === pinFilters.Unreviewed && board.selected.some(i => !board.reviewed(i)) && <Button data-slot="mark-reviewed" onClick={() => board.markReviewed()}>Mark reviewed</Button>}
-        <Button data-slot="sorting-continue" className="on" disabled={selected > 0} onClick={() => board.advance()}>Continue</Button>
       </footer>
       {board.dialog && <BoardDialog board={board} />}
       <Notification variant="toast">{board.toast}</Notification>

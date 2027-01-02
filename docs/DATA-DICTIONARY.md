@@ -18,7 +18,7 @@ The Are.na account’s `avatar` is optional and never stored in weeks or backups
 
 Button exposes its size as `data-size` (`xs`, `sm`, `default`, `lg`, `icon-xs`, `icon-sm`, `icon` or `icon-lg`). This is a styling choice and is never saved.
 
-ToggleGroup with `type="single"` takes a string and `type="multiple"` takes a string array. Neither adds stored fields. The labeled view switch uses `canvas` and `grid` for the sorting toolbar’s view switch and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
+ToggleGroup with `type="single"` takes a string and `type="multiple"` takes a string array. Neither adds stored fields. The labeled view switch uses `canvas` and `grid` for the sorting toolbar’s view switch and `pins` and `groups` for the summary view. The sorting ribbon shows Sort as the current step without storing a separate step number. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
 
 Field slots identify where a value is edited. For example, `binder-group-name`, `group-chip-name` and `filmstrip-group-name` all edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
 

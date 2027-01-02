@@ -133,7 +133,7 @@ export default function Reflection(
       }>
       <SortPins key={weekStart + ':' + pins.map(pinRecord => pinRecord.id).join(',')} pins={pins}
         groups={currentWeek.pinGroups ?? []} layout={currentWeek.layout} hidden={false}
-        flushRef={flushRef} onSaveProgress={saveBoard} onContinue={(groups, layout) => saveBoard(groups, layout, true)} />
+        onBack={exit} flushRef={flushRef} onSaveProgress={saveBoard} onContinue={(groups, layout) => saveBoard(groups, layout, true)} />
     </PageLayout>
   );
 
