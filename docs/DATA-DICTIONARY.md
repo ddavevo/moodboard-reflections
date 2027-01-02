@@ -19,7 +19,7 @@ Button exposes its size as `data-size` (`xs`, `sm`, `default`, `lg`, `icon-xs`, 
 
 ToggleGroup uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
 
-Field slots identify where a value is edited. For example, `binder-group-name` and `filmstrip-group-name` both edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
+Field slots identify where a value is edited. For example, `binder-group-name`, `group-chip-name` and `filmstrip-group-name` all edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
 
 Tooltip accepts an optional `label` for the hint shown on hover or focus. It is never saved.
 
@@ -95,7 +95,7 @@ Imagine the first pin on screen has local ID 17 and Are.na block ID 812. Its boa
 | Name | Meaning |
 | --- | --- |
 | `pins`, `categories` | Active stored pins and the week's category list. |
-| `groups`, `prioritizedGroups` | Groups with their pin objects attached, then only ranked groups in priority order. |
+| `groups`, `prioritizedGroups` | Groups in saved filmstrip order with their pin objects attached, then only ranked groups in priority order. |
 | `binder`, `destinations` | Ordered sections and their rows. Each section carries the group icon number or null for Ungrouped. Each visit to a shared pin counts toward progress and has its own bookmark. All visits share one draft. Completion is derived from the draft. |
 | `reflections` | Step 5 cards derived from binder destinations in order, excluding repeated pin visits. Each card has a key, group flag, group context, pins and question/answer pairs. The search query and card expansion are temporary. |
 | `pinReflections` | One per prioritized pin, plus saved ungrouped notes in completed weeks. `pin` is the item, `category` joins group names, `key` identifies the screen, `draft` holds answers or a blank form. |

@@ -213,6 +213,15 @@ export class SortingBoard {
     this.change(() => { group.members = group.members.filter(id => id !== i) })
     this.message('Removed from ' + label(group) + ' · Undo available')
   }
+  moveGroup(from: number, to: number) {
+    if (from === to) return
+    const active = this.active
+    this.change(() => {
+      const [group] = this.groups.splice(from, 1)
+      this.groups.splice(to, 0, group)
+      this.state.active = this.groups.indexOf(active)
+    }, false)
+  }
   movePin(j: number, i: number, before?: number) {
     const group = this.groups[j]
     if (before !== i) this.change(() => { group.members = reorder(group.members, i, before) })

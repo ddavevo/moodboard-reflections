@@ -7,9 +7,10 @@
  * - board: SortPins supplies the model with the current groups and pin list.
  *
  * Manages:
+ * - editingGroupUid identifies the inline field. previousActiveRef restores the tray after a double-click.
  * - input and rail reference the name field and filmstrip. Each group owns its menu.
  * - renameRef directs focus to the name field after the action menu closes.
- * - carry remembers the dragged pin and its original group.
+ * - carry remembers a dragged group or a pin and its original group.
  *
  * Sends out:
  * - Sends names, membership edits and drop positions to the board model.
@@ -24,17 +25,19 @@ import {
 } from '@/app/_components/ui/dropdown-menu'
 import { Input } from '@/app/_components/ui/input'
 import { Button } from '@/app/_components/ui/button'
-import { useLayoutEffect, useRef, type DragEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type MouseEvent, type DragEvent } from 'react'
 import type { SortingBoard } from '../../_lib/sorting/sorting-board'
 import { label } from '../../_lib/sorting/icons'
 import { Mark } from '../mark'
 import { Identity, PinImage, SourceLink } from './pin'
 
 export function GroupFilmstrip({board}:{board:SortingBoard}){
+  const [editingGroupUid,setEditingGroupUid]=useState<string | null>(null)
+  const previousActiveRef=useRef(-1)
   const renameRef = useRef(false)
   const input=useRef<HTMLInputElement>(null)
   const rail=useRef<HTMLElement>(null)
-  const carry=useRef<{pin:number,from:number} | null>(null)
+  const carry=useRef<{pin?:number,from:number} | null>(null)
   const active=board.active, j=board.state.active
   useLayoutEffect(()=>{
     rail.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -47,10 +50,11 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
     e.preventDefault()
     const target=e.target as HTMLElement
     const zone=target.closest<HTMLElement>('[data-j]')
-    if(!zone||!carry.current) return
+    if(!zone||!carry.current || (carry.current.pin===undefined && !zone.matches('.chip'))) return
     const {pin,from}=carry.current
     clear()
     const to=Number(zone.dataset.j)
+    if(pin===undefined) return board.moveGroup(from,to)
     if(from!==to) return board.add(to,[pin])
     const img=target.closest('.stripPin')?.querySelector('img')
     let before=img ? Number(img.dataset.id) : undefined
@@ -65,12 +69,19 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
   return (
     <section data-slot="group-filmstrip" id="rail" ref={rail} onDragStart={e=>{
       const img=(e.target as Element).closest<HTMLImageElement>('img[data-id]')
+      const chip=(e.target as Element).closest<HTMLElement>('.chip')
+      if(chip){
+        carry.current={from:Number(chip.dataset.j)}
+        e.dataTransfer.setData('text/plain',chip.textContent ?? '')
+        e.dataTransfer.effectAllowed='move'
+        return
+      }
       if(!img) return
       carry.current={pin:Number(img.dataset.id),from:Number(img.dataset.src)}
       e.dataTransfer.setData('text/plain',String(carry.current.pin))
     }} onDragEnd={clear} onDragOver={e=>{
       const zone=(e.target as Element).closest('[data-j]')
-      if(zone && carry.current){e.preventDefault();zone.setAttribute('data-drag-over', '')}
+      if(zone && carry.current && (carry.current.pin!==undefined || zone.matches('.chip'))){e.preventDefault();zone.setAttribute('data-drag-over', '')}
     }} onDragLeave={e=>(e.target as Element).closest('[data-j]')?.removeAttribute('data-drag-over')} onDrop={drop}>
       {active && <div data-slot="active-group" className="tray" key={active.uid}>
         <div data-slot="group-tools" className="tools">
@@ -96,7 +107,31 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
       </div>}
       {board.groups.length>0 && <div data-slot="group-list" className="chips">
         {board.groups.map((g,k)=><div className="groupPair" key={g.uid}>
-          <GroupChip board={board} k={k} onClick={() => activate(k)} />
+          {editingGroupUid===g.uid ? (
+            <div className="chip">
+              <Mark icon={g.icon}/>
+              <Input data-slot="group-chip-name" className="w-36" aria-label="Group chip name"
+                placeholder="Name group" defaultValue={g.name} autoFocus onFocus={e=>e.currentTarget.select()}
+                onBlur={e=>{
+                  const value=e.currentTarget.value.trim()
+                  setEditingGroupUid(null)
+                  if(value!==g.name) board.change(()=>{g.name=value},false)
+                }}
+                onKeyDown={e=>{
+                  if(e.key==='Escape') e.currentTarget.value=g.name
+                  if(e.key==='Escape'||e.key==='Enter') e.currentTarget.blur()
+                }}/>
+              <span data-slot="group-count" className="total">{g.members.length}</span>
+            </div>
+          ) : <GroupChip board={board} k={k} onClick={e => {
+            if(e.detail!==2){
+              previousActiveRef.current=j
+              return activate(k)
+            }
+            board.state.active=previousActiveRef.current
+            board.changed()
+            setEditingGroupUid(g.uid)
+          }} />}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button data-slot="group-actions-trigger" className="more" aria-label={'Actions for '+label(g)} title="Group actions">
@@ -132,11 +167,11 @@ export function GroupFilmstrip({board}:{board:SortingBoard}){
   )
 }
 
-export function GroupChip({ board, k, onClick }: { board: SortingBoard, k: number, onClick?: () => void }) {
+export function GroupChip({ board, k, onClick }: { board: SortingBoard, k: number, onClick?: (e:MouseEvent<HTMLButtonElement>) => void }) {
   const g = board.groups[k]
   const j = board.state.active
   return (
-    <Button data-slot="group-chip" className="chip" data-j={k} aria-pressed={j===k} onClick={onClick}>
+    <Button data-slot="group-chip" className="chip" draggable={!!onClick} data-j={k} aria-pressed={j===k} onClick={onClick}>
       <Identity group={g}/><span data-slot="group-count" className="total">{g.members.length}</span>
     </Button>
   )
