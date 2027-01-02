@@ -18,7 +18,7 @@ The Are.na account’s `avatar` is optional and never stored in weeks or backups
 
 Button exposes its size as `data-size` (`xs`, `sm`, `default`, `lg`, `icon-xs`, `icon-sm`, `icon` or `icon-lg`). This is a styling choice and is never saved.
 
-ToggleGroup with `type="single"` takes a string and `type="multiple"` takes a string array. Neither adds stored fields. The labeled view switch uses `canvas` and `grid` for the sorting view and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
+ToggleGroup with `type="single"` takes a string and `type="multiple"` takes a string array. Neither adds stored fields. The labeled view switch uses `canvas` and `grid` for the sorting toolbar’s view switch and `pins` and `groups` for the summary view. SortPins converts the selection to the existing numeric `mode`. ReflectionSummary keeps `byGroup` locally. Notification variants (`success`, `error`, `toast`) affect presentation and announcements only. When `dismissible` is set, `isDismissed` tracks visibility locally.
 
 Field slots identify where a value is edited. For example, `binder-group-name`, `group-chip-name` and `filmstrip-group-name` all edit a group name. `pin-answer` and `group-answer` repeat for each question. The surrounding label identifies the question.
 
@@ -38,7 +38,7 @@ Tooltip accepts an optional `label` for the hint shown on hover or focus. It is 
 | `currentScreen` | Which step to display. Actions check `expectedScreen` to avoid saving a stale form. |
 | `reflectionState` | Calculated progress from `getReflectionState(currentWeek)`. |
 | `boardUrl` | Return link. Inside sorting controls, `board` is the SortingBoard instance. |
-| `selected` | Temporary canvas indexes (cleared on outside click with or without a filmstrip) or checked practice dates. `prioritizedItems` contains ranked choices. |
+| `selected` | Temporary pin indexes that determine which board actions appear in Canvas and Grid (cleared on outside click with or without a filmstrip) or checked practice dates. `prioritizedItems` contains ranked choices. |
 | `canContinue` | Whether the reflection choices meet the rules. `ready` in SavedWeeks and TakeawayExit means handlers are attached. |
 
 ## Why two lists of prioritized pins?

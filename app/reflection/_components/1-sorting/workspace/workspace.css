@@ -11,9 +11,6 @@ button:where(:not([role=radio])),select,input,textarea{min-width:0;font:inherit;
 button:where(:not([role=radio])):hover{background:var(--color-workspace-hover)}
 button:disabled{opacity:.45;cursor:default}
 .on,.on:hover{background:var(--color-workspace-active);color:var(--color-primary-foreground);border-color:transparent}
-.tabs{display:flex;background:var(--color-workspace-tabs);padding:4px;border-radius:11px}
-.tabs button{border:0;background:transparent}
-.tabs button[data-state=on]{background:var(--color-surface);color:var(--color-tab-text);box-shadow:var(--shadow-control)}
 h1,h2{font:normal var(--text-workspace-title) var(--font-heading);letter-spacing:-1px;margin:0 0 6px}
 p{font-size:var(--text-body);color:var(--color-workspace-muted);line-height:1.45}
 .grow{flex:1}
@@ -32,9 +29,7 @@ nav h1{margin:0}
 .boardFilter{top:12px;right:12px}
 @media(max-width:640px){.boardActions{bottom:66px}}
 @media(max-width:900px){.boardActions:has([data-slot="organize-selection"]){bottom:66px}}
-#filter svg{width:16px;height:16px}
 #filter[data-active=true]{background:var(--color-workspace-active);color:var(--color-primary-foreground);border-color:transparent}
-#filter{display:flex;align-items:center;gap:var(--spacing-compact)}
 #pinFilters{padding:5px;border:0;border-radius:var(--radius-xl);background:var(--color-workspace-surface);box-shadow:var(--shadow-filter)}
 #pinFilters > button{display:block;width:100%;border:0;text-align:left}
 #pinFilters label{display:flex;align-items:center;gap:var(--spacing-control);padding:9px 13px;cursor:pointer;border-radius:var(--radius-lg)}
@@ -42,6 +37,21 @@ nav h1{margin:0}
 #pinFilters > button{border-top:1px solid var(--color-workspace-border);border-radius:0}
 @media(max-width:420px){#filter span{display:none}}
 .boardFilter,.boardHistory,.boardZoom,.boardActions{position:absolute;display:flex;gap:var(--spacing-tight);white-space:nowrap;padding:5px;border-radius:13px;background:var(--color-workspace-surface);box-shadow:var(--shadow-toolbar)}
+.boardFilter{gap:var(--spacing-compact);max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
+.boardFilter .tabs{display:flex;background:#f4f4f5;padding:4px;border-radius:11px}
+.boardActions > button,.boardFilter :is(.tabs button,[data-slot="organize-all-pins"],[data-slot="pin-filter-trigger"]){display:inline-flex;align-items:center;justify-content:center;gap:var(--spacing-compact);height:40px;padding:0 16px;font:500 14px/20px var(--font-body);border-radius:8px;border-color:#e4e4e7;box-shadow:none}
+.boardActions > button svg,.boardFilter button svg{width:16px;height:16px}
+.boardActions{gap:var(--spacing-compact)}
+.boardActions > button{color:#09090b;padding-inline:15px;flex:none}
+.boardActions > [data-slot="group-selection"]{background:#18181b;color:#fafafa;border-color:transparent}
+.boardActions > [data-slot="organize-selection"]{position:relative;margin-left:16px}
+.boardActions > [data-slot="organize-selection"]::before{content:"";position:absolute;left:-13px;height:40px;width:1px;background:#e4e4e7}
+@media(max-width:560px){
+  .boardActions > [data-slot="organize-selection"]{margin-left:0}
+  .boardActions > [data-slot="organize-selection"]::before{display:none}
+}
+.boardFilter .tabs button{height:32px;border:0;background:transparent;color:#71717a}
+.boardFilter .tabs button[data-state=on]{background:#fafafa;color:#18181b}
 .boardHistory button:disabled{opacity:.55}
 #board[data-view="canvas"]{background:radial-gradient(var(--color-canvas-dot) .8px,transparent 1px) 0 0/18px 18px,var(--color-canvas);cursor:grab;touch-action:none}
 #board[data-view="grid"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));padding-inline:3vw;gap:18px}
@@ -71,8 +81,6 @@ dialog input,textarea{width:100%;margin:7px 0 16px;cursor:text}
 dialog .line{margin:10px 0}
  @media(max-width:760px){nav,footer{padding:var(--spacing-compact);gap:5px}
 button:where(:not([role=radio])),select{padding:var(--spacing-compact);font-size:var(--text-small)}
-.tabs{order:3;width:100%}
-.tabs button{flex:1}
 nav .grow{flex-basis:100%}
 #board[data-view="grid"]{gap:var(--spacing-row)}
 .pin a{opacity:1}

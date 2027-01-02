@@ -22,7 +22,7 @@
  * Used by:
  * - Reflection and ReflectionPractice
  */
-import { ListFilter, Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
+import { Group as GroupIcon, LayoutGrid, SquareDashedMousePointer, ListFilter, Minus, Plus, Redo2, Scan, Undo2 } from 'lucide-react'
 import { Tooltip, TooltipProvider } from '@/app/_components/ui/tooltip'
 import { RadioGroup, RadioGroupItem } from '@/app/_components/ui/radio-group'
 import { ToggleGroup, ToggleGroupItem } from '@/app/_components/ui/toggle-group'
@@ -109,15 +109,6 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
   return <section data-slot="sorting-workspace" id="visual-sorting" aria-label="Visual sorting" hidden={hidden} ref={root}>
     <nav data-slot="sorting-controls" aria-label="Sorting controls">
       <h1 data-slot="sorting-title" className="grow">What caught your eye?</h1>
-      <ToggleGroup label="Sorting view" className="tabs" value={board?.mode ? 'grid' : 'canvas'}
-        onValueChange={value => {
-          if (!board) return
-          board.mode = value === 'grid' ? 1 : 0
-          board.changed()
-        }}>
-        <ToggleGroupItem data-slot="canvas-view" value="canvas">Canvas</ToggleGroupItem>
-        <ToggleGroupItem data-slot="grid-view" value="grid">Grid</ToggleGroupItem>
-      </ToggleGroup>
     </nav>
     <div data-slot="board-frame" className="boardFrame">
       <div data-slot="sorting-board" id="board" ref={canvas} style={style}
@@ -126,11 +117,23 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         {board && <Pins board={board} />}
       </div>
       <div data-slot="board-filters" className="boardFilter">
-        <Button data-slot="organize-all-pins" title="Arrange all pins by group and review status"
-          onClick={() => board?.organizeAllPins(canvas.current!)}>Organize all pins</Button>
+        <ToggleGroup label="Sorting view" className="tabs" value={board?.mode ? 'grid' : 'canvas'}
+          onValueChange={value => {
+            if (!board) return
+            board.mode = value === 'grid' ? 1 : 0
+            board.changed()
+          }}>
+          <ToggleGroupItem data-slot="canvas-view" value="canvas"><SquareDashedMousePointer aria-hidden="true" />Canvas</ToggleGroupItem>
+          <ToggleGroupItem data-slot="grid-view" value="grid"><LayoutGrid aria-hidden="true" />Grid</ToggleGroupItem>
+        </ToggleGroup>
+        <Button variant="outline" data-slot="organize-all-pins" title="Arrange all pins by group and review status"
+          onClick={() => board?.organizeAllPins(canvas.current!)}>
+          <GroupIcon data-icon="inline-start" aria-hidden="true" />
+          Organize all pins
+        </Button>
         <Popover>
           <PopoverTrigger asChild>
-            <Button id="filter" data-slot="pin-filter-trigger" data-active={!!filter}
+            <Button variant="outline" id="filter" data-slot="pin-filter-trigger" data-active={!!filter}
               aria-label={filter ? 'Filter, ' + filterLabel : 'Filter'} title={filterLabel}>
               <ListFilter data-icon="inline-start" aria-hidden="true" />
               <span>{filterLabel}</span>
@@ -174,11 +177,17 @@ export function SortPins({ pins, groups, layout, onContinue, onSaveProgress, hid
         </div>}
       </TooltipProvider>
       {board && selected > 0 && <div data-slot="board-actions" className="boardActions" role="group" aria-label="Board actions">
+        <Button data-slot="group-selection" onClick={() => board.add(board.groups.length)}>
+          <Plus data-icon="inline-start" aria-hidden="true" />
+          Create new group
+        </Button>
+        {board.groups.length > 0 && <GroupPicker board={board} />}
         {selected >= 2 && <Button data-slot="organize-selection"
           title={board.mode ? 'Move selected pins to the beginning of the grid' : 'Bring selected pins together in a compact grid'}
-          onClick={organizeSelection}>Organize selection</Button>}
-        {board.groups.length > 0 && <GroupPicker board={board} />}
-        <Button data-slot="group-selection" className="on" onClick={() => board.add(board.groups.length)}>Create new group</Button>
+          onClick={organizeSelection}>
+          <GroupIcon data-icon="inline-start" aria-hidden="true" />
+          Organize selection
+        </Button>}
       </div>}
     </div>
     {board && <>
