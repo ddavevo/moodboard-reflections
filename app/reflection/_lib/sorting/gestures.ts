@@ -7,6 +7,7 @@
  * - root: Workspace element. board: Canvas element. model: Live SortingBoard instance.
  *
  * Manages:
+ * - topLayer increases once per canvas pin drag, preserving every other pin’s layer.
  * - outsideStart tracks clicks that clear selection even with the filmstrip closed.
  * - fingers tracks active pointers. drag records the current move, grid insertion slot or selection rectangle.
  *
@@ -31,6 +32,7 @@ const point=(e:PointerEvent)=>({x:e.clientX,y:e.clientY})
 
 export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingBoard){
   const events=new AbortController()
+  let topLayer=0
   const options={signal:events.signal}
   const capture={...options,capture:true}
   const fingers=new Map<number,Point>()
@@ -167,6 +169,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     const {start,origin,pin,moving,box}=drag
     const dx=e.clientX-start.x,dy=e.clientY-start.y
     if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:4)) return
+    if(!drag.moved && pin && !drag.pan && !model.mode) pin.style.setProperty('--pin-layer',String(++topLayer))
     drag.moved=true
     outsideStart=undefined
     if(drag.pan) return panTo(origin.x+dx,origin.y+dy)
@@ -184,7 +187,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
         drag.ghost.style.transform=`translate(${e.clientX+8}px,${e.clientY-42}px)`
         if(model.mode) return showInsertion(drag,e)
       }else{drag.ghost?.remove();drag.ghost=undefined}
-      for(const el of moving) Object.assign(el.style,{transform:`translate(${dx}px,${dy}px)`,zIndex:'3'})
+      for(const el of moving) el.style.transform=`translate(${dx}px,${dy}px)`
     }else if(box){
       const rect=board.getBoundingClientRect()
       const y=e.clientY+board.scrollTop-drag.scroll
@@ -203,7 +206,7 @@ export function attachGestures(root:HTMLElement,board:HTMLElement,model:SortingB
     ghost?.remove()
     box?.remove()
     clearDrops()
-    for(const el of moving) Object.assign(el.style,{transform:'',zIndex:''})
+    for(const el of moving) el.style.transform=''
     board.removeAttribute('data-panning')
     if(board.hasPointerCapture(id)) board.releasePointerCapture(id)
     if(pan){

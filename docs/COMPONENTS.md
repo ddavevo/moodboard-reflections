@@ -85,7 +85,7 @@ Reflection supplies the live versions. ReflectionPractice reuses controls with l
 | `onContinue` | Callback receiving groups and layout when continuing |
 | `flushRef?` | Parent ref where SortPins installs the board's save function for Exit |
 
-`initial` keeps the mounting inputs stable across live updates. `board` holds the interactive model. `root` and `canvas` reference DOM elements for [gestures](../app/reflection/_lib/sorting/gestures.ts). `refresh` increments a reducer counter to redraw after model changes. `save` reconciles membership with existing group ranks and prioritized pins before calling the parent.
+Dragging raises only the pin under the pointer. Other selected pins move with it and retain their layers. `initial` keeps the mounting inputs stable across live updates. `board` holds the interactive model. `root` and `canvas` reference DOM elements for [gestures](../app/reflection/_lib/sorting/gestures.ts). `refresh` increments a reducer counter to redraw after model changes. `save` reconciles membership with existing group ranks and prioritized pins before calling the parent.
 
 ### 2. [PrioritizeGroups](../app/reflection/_components/2-3-prioritizing/2-prioritize-groups.tsx)
 
